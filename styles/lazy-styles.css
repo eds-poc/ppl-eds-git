@@ -1,0 +1,49 @@
+/* add global styles that can be loaded post LCP here */
+
+/* back to top (scripts/back-to-top.js): a 40px maroon circle 5px from the right and 120px from
+   the bottom, as the source's #back-top; fades in and out in 0.4s (source jQuery fade) */
+.back-to-top {
+  position: fixed;
+  right: var(--spacing-2);
+  bottom: 120px;
+
+  /* just below the header, so its menus and the mobile drawer cover it */
+  z-index: calc(var(--z-header) - 1);
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background-color: var(--color-brand-primary-action);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+
+  /* one-off: the source's 0.4s jQuery fade */
+  transition: opacity 0.4s var(--ease-standard), visibility 0s linear 0.4s;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s var(--ease-standard), visibility 0s;
+}
+
+/* the source's up chevron: 18 x 10px, a pointed tip and round ends, 14.75px from the top */
+.back-to-top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: currentcolor;
+  mask: url('../icons/angle-up.svg') 50% 49.2% / 18px 10px no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top.is-visible {
+    transition: none;
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "definitions": [
+    {
+      "title": "Cancel Booking",
+      "id": "cancel-booking",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Cancel Booking",
+              "model": "cancel-booking",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "cancel-booking",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading",
+          "label": "Heading"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "back",
+          "label": "Back (a link to the bookings page; its text for screen readers)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "summary",
+          "label": "Summary"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "location",
+          "label": "Location"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "datetime",
+          "label": "Date time"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "date",
+          "label": "Date"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "time",
+          "label": "Time"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "hours",
+          "label": "Hours"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "guests",
+          "label": "Guests"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "adults",
+          "label": "Adults"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "children",
+          "label": "Children"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "services",
+          "label": "Services"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "price",
+          "label": "Price"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "tocancel",
+          "label": "To cancel"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "total",
+          "label": "Total"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "fee",
+          "label": "Fee"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "refund",
+          "label": "Refund"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "button",
+          "label": "Button"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "noticetitle",
+          "label": "Notice title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "notice",
+          "label": "Notice ({amount} is the refund amount)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "noticeconfirm",
+          "label": "Notice confirm"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "noticecancel",
+          "label": "Notice cancel"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "confirmtitle",
+          "label": "Confirm title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "confirmtext",
+          "label": "Confirm text"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "confirmyes",
+          "label": "Confirm yes"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "confirmno",
+          "label": "Confirm no"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancellationreason",
+          "label": "Cancellation reason"
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "confirmationpage",
+          "label": "Confirmation page (Order Cancelled!)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "notcancellable",
+          "label": "Not cancellable"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "loading",
+          "label": "Loading"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "notfound",
+          "label": "Not found"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "error",
+          "label": "Error"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

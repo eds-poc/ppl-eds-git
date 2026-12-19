@@ -1,0 +1,96 @@
+{
+  "definitions": [
+    {
+      "title": "Partner Festival Content",
+      "id": "partner-festival-content",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Partner Festival Content",
+              "model": "partner-festival-content",
+              "filter": "partner-festival-content"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Partner Festival CTA",
+      "id": "partner-festival-cta",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Partner Festival CTA",
+              "model": "partner-festival-cta"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "partner-festival-content",
+      "fields": [
+        {
+          "component": "richtext",
+          "name": "text",
+          "value": "",
+          "label": "Content (eyebrow line, heading, description, italic small print)",
+          "valueType": "string"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image (optional, beside the text)",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Image alt text",
+          "value": ""
+        },
+        {
+          "component": "hidden",
+          "valueType": "string",
+          "name": "imageMimeType",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "partner-festival-cta",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "label",
+          "label": "Label (e.g. Campaign Period)",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "name": "value",
+          "value": "",
+          "label": "Value (link it to make the CTA clickable)",
+          "valueType": "string"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "partner-festival-content",
+      "components": [
+        "partner-festival-cta"
+      ]
+    }
+  ]
+}

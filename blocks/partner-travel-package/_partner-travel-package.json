@@ -1,0 +1,103 @@
+{
+  "definitions": [
+    {
+      "title": "Partner Travel Package",
+      "id": "partner-travel-package",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Partner Travel Package",
+              "model": "partner-travel-package",
+              "filter": "partner-travel-package",
+              "header_titleType": "h3"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Partner Travel Package Step",
+      "id": "partner-travel-package-step",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Partner Travel Package Step",
+              "model": "partner-travel-package-step"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "partner-travel-package",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "header_eyebrow",
+          "label": "Section eyebrow",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "header_title",
+          "label": "Section heading",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "name": "header_titleType",
+          "value": "h3",
+          "label": "Section heading level",
+          "valueType": "string",
+          "options": [
+            { "name": "H2", "value": "h2" },
+            { "name": "H3", "value": "h3" },
+            { "name": "H4", "value": "h4" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "partner-travel-package-step",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "number",
+          "label": "Step number (optional; empty: numbered in order)",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "title",
+          "label": "Step title",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "name": "description",
+          "value": "",
+          "label": "Step description",
+          "valueType": "string"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "partner-travel-package",
+      "components": [
+        "partner-travel-package-step"
+      ]
+    }
+  ]
+}

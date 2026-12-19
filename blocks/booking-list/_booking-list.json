@@ -1,0 +1,253 @@
+{
+  "definitions": [
+    {
+      "title": "Booking List",
+      "id": "booking-list",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Booking List",
+              "model": "booking-list",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "booking-list",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "upcoming-tab",
+          "label": "Upcoming tab",
+          "description": "e.g. Upcoming. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "past-tab",
+          "label": "Past tab",
+          "description": "e.g. Past Bookings. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancelled-tab",
+          "label": "Cancelled tab",
+          "description": "e.g. Cancelled. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "tabs-label",
+          "label": "Tabs label",
+          "description": "e.g. Bookings (screen readers only). Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "order",
+          "label": "Order",
+          "description": "e.g. Order No. {id}. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "date",
+          "label": "Date",
+          "description": "e.g. Date:. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "time",
+          "label": "Time",
+          "description": "e.g. Time:. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "guests",
+          "label": "Guests",
+          "description": "e.g. Guests:. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "services",
+          "label": "Services",
+          "description": "e.g. Services:. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "additional-services",
+          "label": "Additional services",
+          "description": "e.g. Additional Services:. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "adult",
+          "label": "Adult",
+          "description": "e.g. 1 Adult. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "adults",
+          "label": "Adults",
+          "description": "e.g. {n} Adults. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "child",
+          "label": "Child",
+          "description": "e.g. 1 Child. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "children",
+          "label": "Children",
+          "description": "e.g. {n} Children. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "price-note",
+          "label": "Price note",
+          "description": "e.g. (Includes applicable taxes and fees). Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "resend",
+          "label": "Resend",
+          "description": "e.g. Resend Booking Confirmation. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "view-and-modify",
+          "label": "View and modify",
+          "description": "e.g. View/Modify Booking. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "view",
+          "label": "View",
+          "description": "e.g. View Booking. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancel",
+          "label": "Cancel",
+          "description": "e.g. Cancel Booking. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancel-title",
+          "label": "Cancel title",
+          "description": "e.g. Confirmation. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancel-confirm",
+          "label": "Cancel confirm",
+          "description": "e.g. Are you sure you wish to Cancel the Lounge Booking of Order No.# {id}. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancel-yes",
+          "label": "Cancel yes",
+          "description": "e.g. Confirm. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "cancel-no",
+          "label": "Cancel no",
+          "description": "e.g. Cancel. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "resent",
+          "label": "Resent",
+          "description": "e.g. The booking confirmation was sent again.. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "action-error",
+          "label": "Action error",
+          "description": "e.g. That didn't work. Please try again.. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "no-upcoming",
+          "label": "No upcoming",
+          "description": "e.g. You have no upcoming bookings.. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "no-past",
+          "label": "No past",
+          "description": "e.g. You have no past bookings.. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "no-cancelled",
+          "label": "No cancelled",
+          "description": "e.g. You have no cancelled bookings.. Left empty: not shown"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "error",
+          "label": "Error",
+          "description": "e.g. We couldn't load your bookings.. Left empty: not shown"
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "view-page",
+          "label": "View page",
+          "description": "Optional. The page that shows one booking. Default: the language site's /view-booking"
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "cancel-page",
+          "label": "Cancel page",
+          "description": "Optional. The page that cancels a booking. Default: the language site's /cancel-your-booking"
+        },
+        {
+          "component": "number",
+          "valueType": "number",
+          "name": "page-size",
+          "label": "Page size",
+          "description": "Optional. Bookings per page (default 10)",
+          "min": 1
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

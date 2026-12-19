@@ -1,0 +1,54 @@
+{
+  "definitions": [
+    {
+      "title": "Pass Finder",
+      "id": "pass-finder",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Pass Finder",
+              "model": "pass-finder",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "pass-finder",
+      "fields": [
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "header",
+          "value": "",
+          "label": "Header",
+          "description": "Optional. A heading and an intro line, shown centred above the finder"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "propertycode",
+          "value": "",
+          "label": "Property code",
+          "required": true,
+          "description": "The property code the passes service is asked with (e.g. PRPRTY1235)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "iata-code",
+          "value": "",
+          "label": "Airport (IATA) code",
+          "required": true,
+          "description": "The airport code the passes service is asked with (e.g. HKG)"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

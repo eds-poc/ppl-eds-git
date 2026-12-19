@@ -1,0 +1,675 @@
+.cards>ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
+  gap: var(--grid-gutter);
+}
+
+.cards>ul>li {
+  border: 1px solid var(--base-border);
+  background-color: var(--color-background);
+}
+
+.cards .cards-card-body {
+  margin: 16px;
+}
+
+.cards .cards-card-image {
+  line-height: 0;
+}
+
+.cards>ul>li img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+/* an icon cell: no paragraph margin around the icon */
+.cards-card-icon {
+  p {
+    margin: 0;
+  }
+}
+
+/* option large: big image cards on the page background, as the source "Plaza Premium Group
+   Entertainment" news listing (`.newsListing`): a 5:3 image with 15px corners and a soft shadow,
+   20px above the title (18px, 24px from 1200px) and the text (14px, 16px from 768px); no card
+   box. 1 per row on mobile, 2 from 768px (24px apart), 48px between rows; cards keep their own
+   height. An italic paragraph (e.g. "The service is available at…") stays italic */
+.cards.large>ul {
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: var(--spacing-bootstrap-5) var(--grid-gutter);
+}
+
+.cards.large>ul>li {
+  border: 0;
+  background: none;
+}
+
+.cards.large .cards-card-image {
+  overflow: hidden;
+  margin-bottom: var(--spacing-7);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-image);
+}
+
+.cards.large>ul>li img {
+  display: block;
+  aspect-ratio: 5 / 3;
+}
+
+.cards.large .cards-card-body {
+  margin: 0;
+}
+
+/* the title looks the same at every heading level */
+.cards.large .cards-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--heading-card-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+}
+
+.cards.large .cards-card-body p {
+  margin: 0 0 var(--spacing-6);
+  color: var(--color-text);
+  font-size: var(--body-font-size);
+  line-height: var(--line-height-body);
+}
+
+@media (width >=768px) {
+  .cards.large>ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* option connectivity: wide white cards, as the source offer pages' connectivity grid (Rogers Bank
+   "Extended Journey Privileges", `.connectivity-grid`): a gold-tinted icon box (an icon or image in
+   cell 1), a maroon title, grey text and an optional footnote (an italic paragraph) under a thin
+   line at the bottom. 1 per row on mobile, 2 from 768px; cards in a row are the same height */
+.cards.connectivity>ul {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-7);
+}
+
+.cards.connectivity>ul>li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-9);
+  border: var(--base-border-width) solid var(--color-campaign-line);
+  border-radius: var(--radius-campaign);
+  background-color: var(--color-background);
+  box-shadow: var(--shadow-campaign-card);
+  color: var(--color-campaign-ink);
+  font-family: var(--font-family-campaign);
+}
+
+/* the media cell: a rounded gold-tinted box, the icon or image inside */
+.cards.connectivity .cards-card-image {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: var(--size-campaign-icon-box);
+  height: var(--size-campaign-icon-box);
+  margin: 0 0 var(--spacing-7);
+  border-radius: var(--radius-campaign-sm);
+  background-color: var(--color-campaign-gold-tint);
+}
+
+.cards.connectivity .cards-card-image picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards.connectivity>ul>li .cards-card-image img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.cards.connectivity>ul>li .cards-card-icon img {
+  object-fit: contain;
+}
+
+/* the body fills the card, so the footnote sits at the bottom */
+.cards.connectivity .cards-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+}
+
+.cards.connectivity .cards-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-4);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-campaign-card-title);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+.cards.connectivity .cards-card-body p {
+  margin: 0 0 var(--spacing-stack);
+  color: var(--color-campaign-grey);
+  font-size: var(--font-size-campaign-text);
+  line-height: var(--line-height-loose);
+}
+
+.cards.connectivity .cards-card-body p.cards-card-footnote {
+  margin: auto 0 0;
+  padding-top: var(--spacing-bootstrap-3);
+  border-top: var(--base-border-width) solid var(--color-campaign-divider);
+  color: var(--color-campaign-note);
+  font-size: var(--font-size-campaign-note);
+  line-height: var(--line-height-body);
+}
+
+/* authored in italic to mark it, shown upright as the source */
+.cards.connectivity .cards-card-footnote :is(em, i) {
+  font-style: normal;
+}
+
+@media (width >=768px) {
+  .cards.connectivity>ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-9);
+  }
+
+  .cards.connectivity>ul>li {
+    padding: var(--spacing-campaign-card);
+  }
+}
+
+/* option badge: small facility cards, as the source West Kowloon offer facilities (`__facilities`):
+   white cards with a thin border, cell 1's badge image (or icon) beside a short bold Arial label, centred.
+   At most 900px wide and centred, 12px below what's above it; 1 per row on mobile, 2 from 601px,
+   3 from 769px */
+.cards.badge {
+  --cards-badge-max-width: 900px;
+  --cards-badge-size: 40px;
+  --cards-badge-gap: 14px;
+  --cards-badge-radius: 10px;
+}
+
+.cards.badge>ul {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-5);
+  max-width: var(--cards-badge-max-width);
+  margin: var(--spacing-5) auto 0;
+}
+
+.cards.badge>ul>li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cards-badge-gap);
+  padding: var(--spacing-campaign-gap);
+  border: var(--base-border-width) solid var(--color-campaign-outline);
+  border-radius: var(--cards-badge-radius);
+  background-color: var(--color-background);
+  color: var(--color-campaign-ink);
+}
+
+.cards.badge .cards-card-image {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--cards-badge-size);
+  height: var(--cards-badge-size);
+}
+
+.cards.badge .cards-card-image picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards.badge>ul>li .cards-card-image img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cards.badge .cards-card-icon .icon {
+  width: 100%;
+  height: 100%;
+}
+
+.cards.badge .cards-card-body {
+  margin: 0;
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-sm);
+
+  /* the source asks for an undefined "PolySans Median" at 600, so it shows Arial bold */
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+/* the label is the same whether written as a heading or a paragraph */
+.cards.badge .cards-card-body :is(h1, h2, h3, h4, h5, h6, p) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+/* breakpoint-exception: the source facilities grid has 2 columns above 600px and 3 above 768px */
+@media (width > 600px) {
+  .cards.badge>ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-bootstrap-3);
+  }
+}
+
+@media (width > 768px) {
+  .cards.badge>ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* option steps: numbered step cards (source CTBC Reward "How It Works", `.process-timeline`):
+   white cards with a thin border, 8px corners and a soft shadow, an orange number badge on the top
+   left corner (the card's position, counted automatically), cell 1's icon at 32px, a bold navy
+   title and grey text, centred. 1 per row on mobile, 2 from 768px, 4 from 992px; cards in a row
+   are the same height; the same at every heading level */
+.cards.steps {
+  --cards-steps-badge: 30px;
+  --cards-steps-badge-offset: -12px;
+  --cards-steps-badge-shadow: 0 2px 6px color-mix(in srgb, var(--color-campaign-orange) 30%, transparent);
+  --cards-steps-icon: 32px;
+  --cards-steps-icon-row: 40px;
+
+  counter-reset: cards-step;
+}
+
+.cards.steps>ul {
+  grid-template-columns: 1fr;
+  gap: var(--grid-gutter);
+}
+
+.cards.steps>ul>li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-9) var(--spacing-7);
+  border: var(--base-border-width) solid var(--color-campaign-border);
+  border-radius: var(--radius-campaign-sm);
+  background-color: var(--color-background);
+  box-shadow: var(--shadow-campaign-soft);
+  color: var(--color-text);
+  font-family: var(--font-family-campaign);
+  text-align: center;
+  counter-increment: cards-step;
+}
+
+/* the step number */
+.cards.steps>ul>li::before {
+  content: counter(cards-step);
+  position: absolute;
+  inset-block-start: var(--cards-steps-badge-offset);
+  inset-inline-start: var(--cards-steps-badge-offset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cards-steps-badge);
+  height: var(--cards-steps-badge);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-campaign-orange);
+  box-shadow: var(--cards-steps-badge-shadow);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-loose);
+}
+
+/* the media cell: the icon (or an image) centred in a 40px row */
+.cards.steps .cards-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cards-steps-icon-row);
+  margin: 0 0 var(--spacing-campaign-gap);
+}
+
+.cards.steps .cards-card-icon .icon,
+.cards.steps>ul>li .cards-card-image img {
+  width: var(--cards-steps-icon);
+  height: var(--cards-steps-icon);
+}
+
+.cards.steps>ul>li .cards-card-image img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cards.steps .cards-card-body {
+  width: 100%;
+  margin: 0;
+}
+
+.cards.steps .cards-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-4);
+  color: var(--color-campaign-navy);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+.cards.steps .cards-card-body p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+@media (width >=768px) {
+  .cards.steps>ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >=992px) {
+  .cards.steps>ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* option top-accent: benefit cards (source CTBC Reward "Travel Benefits", `.benefits-grid`): white
+   cards with a 4px navy line on top, 8px corners and a soft shadow, cell 1's icon at 36px, a bold
+   navy title and grey text, centred. A card whose heading is written in italic is highlighted: an
+   orange line, the heading shown upright. 1 per row on mobile, 3 from 768px; cards in a row are the
+   same height; the same at every heading level */
+.cards.top-accent {
+  --cards-top-accent-line: 4px;
+  --cards-top-accent-icon: 36px;
+  --cards-top-accent-icon-row: 40px;
+}
+
+.cards.top-accent>ul {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-7);
+}
+
+.cards.top-accent>ul>li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-9) var(--spacing-7);
+  border: 0;
+  border-top: var(--cards-top-accent-line) solid var(--color-campaign-navy);
+  border-radius: var(--radius-campaign-sm);
+  background-color: var(--color-background);
+  box-shadow: var(--shadow-campaign-soft);
+  color: var(--color-text);
+  font-family: var(--font-family-campaign);
+  text-align: center;
+}
+
+.cards.top-accent>ul>li.cards-card-highlight {
+  border-top-color: var(--color-campaign-orange);
+}
+
+/* the media cell: the icon (or an image) centred in a 40px row */
+.cards.top-accent .cards-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cards-top-accent-icon-row);
+  margin: 0 0 var(--spacing-campaign-gap);
+}
+
+.cards.top-accent .cards-card-icon .icon,
+.cards.top-accent>ul>li .cards-card-image img {
+  width: var(--cards-top-accent-icon);
+  height: var(--cards-top-accent-icon);
+}
+
+.cards.top-accent>ul>li .cards-card-image img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cards.top-accent .cards-card-body {
+  width: 100%;
+  margin: 0;
+}
+
+.cards.top-accent .cards-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-4);
+  color: var(--color-campaign-navy);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+/* authored in italic to mark the highlight, shown upright as the source */
+.cards.top-accent .cards-card-body :is(h1, h2, h3, h4, h5, h6) :is(em, i) {
+  font-style: normal;
+}
+
+.cards.top-accent .cards-card-body p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+@media (width >=768px) {
+  .cards.top-accent>ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* option privilege: icon cards, as the source offer pages' privileges grid (Rogers Bank "Exquisite
+   Comfort", `.privileges-grid`): cream cards with a round icon badge (an icon or image in cell 1),
+   a maroon title and grey text, that lift on hover. 1 per row on mobile, 2 from 550px, 4 from
+   992px; the same at every heading level */
+.cards.privilege {
+  --cards-privilege-badge: var(--size-campaign-icon-box);
+  --cards-privilege-icon: 22px;
+  --cards-privilege-title-size: var(--font-size-campaign-md);
+  --cards-privilege-lift: -4px;
+  --cards-privilege-shadow-hover: 0 12px 28px rgb(83 14 42 / 8%);
+}
+
+.cards.privilege>ul {
+  grid-template-columns: 1fr;
+  gap: var(--spacing-7);
+}
+
+.cards.privilege>ul>li {
+  padding: var(--spacing-stack);
+  border: var(--base-border-width) solid var(--color-campaign-line);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-campaign-cream);
+  color: var(--color-campaign-ink);
+  font-family: var(--font-family-campaign);
+  transition: transform var(--duration-medium) ease, box-shadow var(--duration-medium) ease;
+}
+
+/* the media cell: a round badge with a faint maroon wash, the icon or image inside */
+.cards.privilege .cards-card-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: var(--cards-privilege-badge);
+  height: var(--cards-privilege-badge);
+  margin: 0 0 var(--spacing-bootstrap-3);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-campaign-maroon-wash);
+}
+
+.cards.privilege .cards-card-image picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards.privilege>ul>li .cards-card-image img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.cards.privilege .cards-card-icon .icon {
+  width: var(--cards-privilege-icon);
+  height: var(--cards-privilege-icon);
+}
+
+.cards.privilege>ul>li .cards-card-icon img {
+  object-fit: contain;
+}
+
+.cards.privilege .cards-card-body {
+  margin: 0;
+}
+
+.cards.privilege .cards-card-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-brand-primary);
+  font-size: var(--cards-privilege-title-size);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+.cards.privilege .cards-card-body p {
+  margin: 0;
+  color: var(--color-campaign-grey);
+  font-size: var(--font-size-campaign-small);
+  line-height: var(--line-height-relaxed);
+}
+
+.cards.privilege>ul>li:hover {
+  box-shadow: var(--cards-privilege-shadow-hover);
+  transform: translateY(var(--cards-privilege-lift));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cards.privilege>ul>li {
+    transition: none;
+  }
+
+  .cards.privilege>ul>li:hover {
+    transform: none;
+  }
+}
+
+/* breakpoint-exception: the source privileges grid has 2 columns from 550px */
+@media (width >=550px) {
+  .cards.privilege>ul {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-stack);
+  }
+}
+
+@media (width >=992px) {
+  .cards.privilege>ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* option icon-list: a list of features with no card boxes (source lounge passes
+   `#ppl-gtm-usp-swap`): cell 1's icon at 34px beside the title (16.5px, maroon) and its text
+   (15.5px); links small, bold and underlined. 1 per row on mobile, 3 from 640px (28px apart, 32px
+   between rows), at most 980px wide and centred, 24px above and 40px below. The same at every
+   heading level */
+.cards.icon-list {
+  --cards-icon-list-max-width: 980px;
+  --cards-icon-list-icon: 34px;
+  --cards-icon-list-gap: var(--spacing-bootstrap-3);
+  --cards-icon-list-column-gap: 28px;
+  --cards-icon-list-row-gap: 32px;
+  --cards-icon-list-title-size: 16.5px;
+  --cards-icon-list-title-weight: var(--font-weight-bold);
+  --cards-icon-list-text-size: 15.5px;
+  --cards-icon-list-text-color: #2a1017;
+  --cards-icon-list-link-size: 13px;
+  --cards-icon-list-link-color: #7c0040;
+  --cards-icon-list-space-above: 24px;
+  --cards-icon-list-space-below: 40px;
+
+  max-width: var(--cards-icon-list-max-width);
+  margin: var(--cards-icon-list-space-above) auto var(--cards-icon-list-space-below);
+  padding-bottom: var(--spacing-3);
+}
+
+.cards.icon-list>ul {
+  grid-template-columns: 1fr;
+  gap: var(--cards-icon-list-row-gap) var(--cards-icon-list-column-gap);
+}
+
+.cards.icon-list>ul>:is(li) {
+  display: flex;
+  gap: var(--cards-icon-list-gap);
+  align-items: flex-start;
+  border: 0;
+  background: none;
+}
+
+.cards.icon-list .cards-card-image {
+  flex: none;
+  width: var(--cards-icon-list-icon);
+  height: var(--cards-icon-list-icon);
+}
+
+.cards.icon-list .cards-card-image picture,
+.cards.icon-list .cards-card-icon .icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards.icon-list>ul>li .cards-card-image img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.cards.icon-list .cards-card-body {
+  margin: 0;
+  color: var(--cards-icon-list-text-color);
+  font-size: var(--cards-icon-list-text-size);
+  line-height: var(--line-height-relaxed);
+}
+
+.cards.icon-list .cards-card-body> :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 calc(2 * var(--spacing-1));
+  color: var(--color-brand-primary);
+  font-size: var(--cards-icon-list-title-size);
+  font-weight: var(--cards-icon-list-title-weight);
+  line-height: var(--line-height-relaxed);
+}
+
+.cards.icon-list .cards-card-body p {
+  margin: 0;
+}
+
+/* (the links' line, after the text) */
+.cards.icon-list .cards-card-body p+p {
+  margin-top: calc(3 * var(--spacing-1));
+}
+
+.cards.icon-list .cards-card-body a:any-link {
+  color: var(--cards-icon-list-link-color);
+  font-size: var(--cards-icon-list-link-size);
+  font-weight: var(--cards-icon-list-title-weight);
+  text-decoration: underline;
+}
+
+/* breakpoint-exception: the source list's 3 columns start at 640px */
+@media (width >=640px) {
+  .cards.icon-list>ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

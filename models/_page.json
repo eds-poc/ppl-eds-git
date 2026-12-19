@@ -1,0 +1,116 @@
+{
+  "models": [
+    {
+      "id": "page-metadata",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:title",
+          "label": "Title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:description",
+          "label": "Description"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "keywords",
+          "multi": true,
+          "label": "Keywords"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "template",
+          "label": "Template",
+          "description": "Page template, added as a class on the page body"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "theme",
+          "label": "Theme",
+          "description": "Page theme, added as a class on the page body"
+        },
+        {
+          "component": "multiselect",
+          "name": "header",
+          "label": "Header style",
+          "options": [
+            {
+              "name": "Transparent (over the hero)",
+              "value": "transparent"
+            },
+            {
+              "name": "Checkout (no Book Now or cart)",
+              "value": "checkout"
+            }
+          ]
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "breadcrumb",
+          "label": "Show breadcrumb"
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "hide-newsletter",
+          "label": "Hide newsletter"
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "members-only",
+          "label": "Members only"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "language",
+          "label": "Language",
+          "description": "Page language (e.g. zh-CN). Leave empty to use the site folder"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "language-code",
+          "label": "API language code",
+          "description": "Language sent to the booking services. Leave empty to use the site folder"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "page-name",
+          "label": "Analytics page name"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "site-section",
+          "label": "Analytics site section"
+        },
+        {
+          "component": "multiselect",
+          "name": "cq:robotsTags",
+          "label": "Robots",
+          "options": [
+            {
+              "name": "No index",
+              "value": "noindex"
+            },
+            {
+              "name": "No follow",
+              "value": "nofollow"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "definitions": [
+    {
+      "title": "Title",
+      "id": "title-block",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Title",
+              "model": "title-block"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "title-block",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading_eyebrow",
+          "label": "Eyebrow (small line above the heading)",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading_title",
+          "label": "Heading",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "heading_titleType",
+          "label": "Heading level",
+          "value": "h2",
+          "options": [
+            {
+              "name": "h1",
+              "value": "h1"
+            },
+            {
+              "name": "h2",
+              "value": "h2"
+            },
+            {
+              "name": "h3",
+              "value": "h3"
+            },
+            {
+              "name": "h4",
+              "value": "h4"
+            },
+            {
+              "name": "h5",
+              "value": "h5"
+            },
+            {
+              "name": "h6",
+              "value": "h6"
+            }
+          ]
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "intro",
+          "label": "Intro",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "link",
+          "label": "Heading link (option Back link)"
+        },
+        {
+          "component": "multiselect",
+          "valueType": "string",
+          "name": "classes",
+          "label": "Options",
+          "options": [
+            {
+              "name": "Center (from 768px)",
+              "value": "center"
+            },
+            {
+              "name": "Compact (600px wide)",
+              "value": "compact"
+            },
+            {
+              "name": "Large (h2 32px on mobile)",
+              "value": "large"
+            },
+            {
+              "name": "Large multiline heading",
+              "value": "large-multiline-heading"
+            },
+            {
+              "name": "Text large",
+              "value": "text-lg"
+            },
+            {
+              "name": "Lead intro",
+              "value": "lead"
+            },
+            {
+              "name": "Editorial",
+              "value": "editorial"
+            },
+            {
+              "name": "Plum (list page title)",
+              "value": "plum"
+            },
+            {
+              "name": "Small gap below",
+              "value": "gap-small"
+            },
+            {
+              "name": "Center at every width",
+              "value": "center-all"
+            },
+            {
+              "name": "Tagline",
+              "value": "tagline"
+            },
+            {
+              "name": "Callout",
+              "value": "callout"
+            },
+            {
+              "name": "Fluid",
+              "value": "fluid"
+            },
+            {
+              "name": "Intro wide",
+              "value": "intro-wide"
+            },
+            {
+              "name": "Intro full width",
+              "value": "intro-full"
+            },
+            {
+              "name": "Highlight",
+              "value": "highlight"
+            },
+            {
+              "name": "Headline",
+              "value": "headline"
+            },
+            {
+              "name": "Page title band",
+              "value": "page-title"
+            },
+            {
+              "name": "Back link (heading links to the Link)",
+              "value": "back"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

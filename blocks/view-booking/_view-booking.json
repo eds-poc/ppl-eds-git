@@ -1,0 +1,220 @@
+{
+  "definitions": [
+    {
+      "title": "View Booking",
+      "id": "view-booking",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "View Booking",
+              "model": "view-booking",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "view-booking",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "heading",
+          "label": "Heading"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "back",
+          "label": "Back (a link to the bookings page; its text for screen readers)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "orderno",
+          "label": "Order no"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "details",
+          "label": "Details"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "location",
+          "label": "Location"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "datetime",
+          "label": "Date time"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "date",
+          "label": "Date"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "time",
+          "label": "Time"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "hours",
+          "label": "Hours"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "guests",
+          "label": "Guests"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "adults",
+          "label": "Adults"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "children",
+          "label": "Children"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "services",
+          "label": "Services"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "additionalservices",
+          "label": "Additional services"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "price",
+          "label": "Price"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "edit",
+          "label": "Edit (a link to the Edit Booking page)"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "cancel",
+          "label": "Cancel (a link to the Cancel Booking page)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "purchaser",
+          "label": "Purchaser"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "title",
+          "label": "Title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "firstname",
+          "label": "First name"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "lastname",
+          "label": "Last name"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "countryofresidence",
+          "label": "Country of residence"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "contactnumber",
+          "label": "Contact number"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "email",
+          "label": "Email"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "subtotal",
+          "label": "Subtotal"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "discount",
+          "label": "Discount (when the API gives no name)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "total",
+          "label": "Total"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "taxes",
+          "label": "Taxes"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "terms",
+          "label": "Terms"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "loading",
+          "label": "Loading"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "notfound",
+          "label": "Not found"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "error",
+          "label": "Error"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

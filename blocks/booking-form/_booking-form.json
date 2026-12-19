@@ -1,0 +1,246 @@
+{
+  "definitions": [
+    {
+      "title": "Booking Form",
+      "id": "booking-form",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Booking Form",
+              "model": "booking-form",
+              "filter": "booking-form"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Booking Form Field",
+      "id": "booking-form-field",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Booking Form Field",
+              "model": "booking-form-field"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Booking Form Text",
+      "id": "booking-form-text",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Booking Form Text",
+              "model": "booking-form-text"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "booking-form",
+      "fields": [
+        {
+          "component": "select",
+          "name": "classes",
+          "label": "Form",
+          "valueType": "string",
+          "value": "",
+          "options": [
+            {
+              "name": "Lounge booking request",
+              "value": ""
+            },
+            {
+              "name": "Group booking request",
+              "value": "group-form"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking-form-field",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "field",
+          "label": "Field",
+          "options": [
+            {
+              "name": "Location of service (locationOfService)",
+              "value": "locationOfService"
+            },
+            {
+              "name": "Area of service (areaOfService)",
+              "value": "areaOfService"
+            },
+            {
+              "name": "Email address (emailAddress)",
+              "value": "emailAddress"
+            },
+            {
+              "name": "Contact number (contactNumber)",
+              "value": "contactNumber"
+            },
+            {
+              "name": "Smart traveller membership number (smartTravellerMembershipNumber)",
+              "value": "smartTravellerMembershipNumber"
+            },
+            {
+              "name": "Title (title)",
+              "value": "title"
+            },
+            {
+              "name": "First name (firstName)",
+              "value": "firstName"
+            },
+            {
+              "name": "Last name (lastName)",
+              "value": "lastName"
+            },
+            {
+              "name": "Services required (servicesRequired)",
+              "value": "servicesRequired"
+            },
+            {
+              "name": "Number of private resting areas (numberOfPrivateRestingAreas)",
+              "value": "numberOfPrivateRestingAreas"
+            },
+            {
+              "name": "Travel type (travelType)",
+              "value": "travelType"
+            },
+            {
+              "name": "No of adults (noOfAdults)",
+              "value": "noOfAdults"
+            },
+            {
+              "name": "No of children (noOfChildren)",
+              "value": "noOfChildren"
+            },
+            {
+              "name": "Service start date (serviceStartDate)",
+              "value": "serviceStartDate"
+            },
+            {
+              "name": "Service start time (serviceStartTime)",
+              "value": "serviceStartTime"
+            },
+            {
+              "name": "Service end date (serviceEndDate)",
+              "value": "serviceEndDate"
+            },
+            {
+              "name": "Service end time (serviceEndTime)",
+              "value": "serviceEndTime"
+            },
+            {
+              "name": "Length of stay (lengthOfStay)",
+              "value": "lengthOfStay"
+            },
+            {
+              "name": "Remarks (remarks)",
+              "value": "remarks"
+            },
+            {
+              "name": "Subscribe newsletter (subscribeNewsletter)",
+              "value": "subscribeNewsletter"
+            },
+            {
+              "name": "Consent (consent)",
+              "value": "consent"
+            },
+            {
+              "name": "People (row)",
+              "value": "people"
+            },
+            {
+              "name": "Captcha (row)",
+              "value": "captcha"
+            },
+            {
+              "name": "Submit (row)",
+              "value": "submit"
+            },
+            {
+              "name": "Success (row)",
+              "value": "success"
+            },
+            {
+              "name": "Error (row)",
+              "value": "error"
+            }
+          ]
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "label",
+          "label": "Label (the button text or message for submit, success and error rows)"
+        },
+        {
+          "component": "textarea",
+          "valueType": "string",
+          "name": "placeholder",
+          "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "validation_required",
+          "label": "Required",
+          "value": "",
+          "options": [
+            {
+              "name": "No (✱ fields are always required)",
+              "value": ""
+            },
+            {
+              "name": "Yes",
+              "value": "yes"
+            }
+          ]
+        },
+        {
+          "component": "textarea",
+          "valueType": "string",
+          "name": "validation_error",
+          "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+        }
+      ]
+    },
+    {
+      "id": "booking-form-text",
+      "fields": [
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Text"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "booking-form",
+      "components": [
+        "booking-form-field",
+        "booking-form-text"
+      ]
+    }
+  ]
+}

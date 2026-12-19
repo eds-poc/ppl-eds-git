@@ -1,0 +1,312 @@
+/* accordion: flush items with a line under each, as the source accordions (About "Awards and
+   Milestones"): 20px question, an arrow that turns down when open, grey answer text. Mobile-first:
+   1 item per row; option columns-2: 2 from 576px; option columns-3: 2 from 576px, 3 from 768px */
+.accordion {
+  /* the open/close height animation (browsers without it open instantly) */
+  interpolate-size: allow-keywords;
+  display: flex;
+  flex-direction: column;
+}
+
+/* text right before the accordion (About "Explore"): the source's 20px spacer below it */
+.default-content-wrapper + .accordion-wrapper > .accordion {
+  /* padding, so it adds to the text's own margin rather than collapsing into it */
+  padding-top: var(--spacing-7);
+}
+
+.accordion .accordion-item {
+  border-bottom: var(--base-border-width) solid var(--color-border-subtle);
+  background-color: var(--color-background);
+}
+
+/* the darker line above the first row */
+.accordion .accordion-item:first-child {
+  /* one-off: the source's #999 top line */
+  border-top: var(--base-border-width) solid #999;
+}
+
+.accordion .accordion-question {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-8) 0;
+  color: var(--color-text-control);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.accordion .accordion-question::-webkit-details-marker {
+  display: none;
+}
+
+/* the arrow (source Font Awesome arrow-right), turning down when open */
+.accordion .accordion-question::after {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 var(--spacing-6) 0 auto;
+  background-color: currentcolor;
+  mask: url('../../icons/nav-arrow-right.svg') center / contain no-repeat;
+  transition: transform var(--duration-short) var(--ease-standard);
+}
+
+.accordion .accordion-question:focus-visible {
+  outline-offset: -2px;
+}
+
+.accordion .accordion-item[open] > .accordion-question {
+  color: var(--color-brand-primary);
+}
+
+.accordion .accordion-item[open] > .accordion-question::after {
+  transform: rotate(90deg);
+}
+
+/* the answer slides open and closed (source Bootstrap collapse: 0.35s ease) */
+.accordion .accordion-item::details-content {
+  block-size: 0;
+  overflow: hidden;
+
+  /* one-off: the source's 0.35s collapse */
+  transition: block-size 0.35s ease, content-visibility 0.35s ease allow-discrete;
+}
+
+.accordion .accordion-item[open]::details-content {
+  block-size: auto;
+}
+
+.accordion .accordion-answer {
+  padding: var(--spacing-4) 0 var(--spacing-7);
+  color: var(--color-text-secondary);
+  font-size: var(--body-font-size);
+  line-height: var(--line-height-body);
+}
+
+.accordion .accordion-answer ul,
+.accordion .accordion-answer ol {
+  margin: 0;
+  padding-left: var(--spacing-7);
+}
+
+/* source list items: 2px 5px padding */
+.accordion .accordion-answer li {
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+/* a list with a nested list has its item text in paragraphs: no gap below them */
+.accordion .accordion-answer li > p {
+  margin: 0;
+}
+
+.accordion .accordion-answer > :last-child {
+  margin-bottom: 0;
+}
+
+/* columns: items side by side with 20px between them, filling the rows in authored order */
+.accordion.columns-2,
+.accordion.columns-3 {
+  flex-flow: row wrap;
+  margin: 0 calc(-1 * var(--spacing-4));
+}
+
+.accordion.columns-2 .accordion-item,
+.accordion.columns-3 .accordion-item {
+  flex: 0 1 auto;
+  width: 100%;
+  margin: 0 var(--spacing-4);
+}
+
+/* option detail: the source lounge detail panels (`#lounge-detail`): no darker line above or
+   below, a medium-weight question (#212529 closed, #333 open), the first question flush with the top;
+   on phones 14px uppercase questions, no lines, 30px between items */
+.accordion.detail .accordion-item:first-child {
+  border-top: 0;
+}
+
+.accordion.detail .accordion-item > .accordion-question {
+  color: var(--color-text-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.accordion.detail .accordion-item:last-child {
+  border-bottom: 0;
+}
+
+.accordion.detail .accordion-item:first-child > .accordion-question {
+  padding-top: 0;
+}
+
+.accordion.detail .accordion-item[open] > .accordion-question {
+  color: var(--color-text);
+}
+
+.accordion.detail .accordion-item > .accordion-question::after {
+  margin-right: 0;
+}
+
+.accordion.detail .accordion-answer {
+  font-size: var(--font-size-md);
+}
+
+@media (width < 768px) {
+  .accordion.detail .accordion-item {
+    margin-bottom: var(--spacing-9);
+    padding-top: var(--spacing-4);
+    border-bottom: 0;
+  }
+
+  .accordion.detail .accordion-item > .accordion-question {
+    padding: 0 0 var(--spacing-6);
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--letter-spacing-label);
+    text-transform: uppercase;
+  }
+
+  .accordion.detail .accordion-item > .accordion-question::after {
+    width: var(--font-size-sm);
+    height: var(--font-size-sm);
+  }
+
+  .accordion.detail .accordion-answer {
+    padding: 0;
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* option lounges: an airport's lounges in Property Filter (lounge name only), as the source's card and
+   bank pages' lists (/en-uk/cmb .airport-list): no lines, a dot before each light 16px name and a
+   small plum arrow right after its last word (down when closed, up when open); an open lounge is a
+   maroon box with white text, its details (opening hours, location) below the name, 10px between
+   lounges */
+.accordion.lounges {
+  /* one-off: the source's 5px dot and 4px corners; its arrow, Font Awesome Light arrow-down at 12px:
+     9px by 10.5px, on the text's baseline (0.75px below it), a space and 3px after the name */
+  --accordion-lounge-dot: 5px;
+  --accordion-lounge-arrow-width: 9px;
+  --accordion-lounge-arrow-height: 10.5px;
+  --accordion-lounge-arrow-drop: -0.75px;
+  --accordion-lounge-arrow-gap: calc(0.29em + 3px);
+  --accordion-lounge-radius: 4px;
+  --accordion-lounge-indent: calc(var(--accordion-lounge-dot) + var(--spacing-4));
+}
+
+/* (:nth-child(n): every item, at the specificity of the other options' item rules) */
+.accordion.lounges .accordion-item:nth-child(n) {
+  margin-bottom: var(--spacing-4);
+  padding: 3px var(--spacing-5);
+  border: 0;
+  border-radius: var(--accordion-lounge-radius);
+  background-color: transparent;
+  color: var(--color-text-strong);
+}
+
+.accordion.lounges .accordion-item[open] {
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+.accordion.lounges .accordion-item:nth-child(n) > .accordion-question {
+  align-items: flex-start;
+  padding: 0;
+  color: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+}
+
+/* the dot, centred on the first line */
+.accordion.lounges .accordion-item:nth-child(n) > .accordion-question::before {
+  content: '';
+  flex: none;
+  width: var(--accordion-lounge-dot);
+  height: var(--accordion-lounge-dot);
+  margin: calc(var(--line-height-body) * 0.5em - var(--accordion-lounge-dot) / 2) var(--spacing-4) 0 0;
+  border-radius: var(--radius-circle);
+  background-color: currentcolor;
+}
+
+/* the arrow is at the end of the name's text (below), not at the far end */
+.accordion.lounges .accordion-item:nth-child(n) > .accordion-question::after {
+  content: none;
+}
+
+/* the source's thin arrow, in line after the last word (a long name's last line), plum in both
+   states; up at once when open, as the source swaps its icon */
+.accordion.lounges .accordion-question-text::after {
+  content: '';
+  display: inline-block;
+  width: var(--accordion-lounge-arrow-width);
+  height: var(--accordion-lounge-arrow-height);
+  margin-left: var(--accordion-lounge-arrow-gap);
+  vertical-align: var(--accordion-lounge-arrow-drop);
+  background-color: var(--color-brand-primary-action);
+  mask: url('../../icons/arrow-down-light.svg') center / contain no-repeat;
+}
+
+.accordion.lounges .accordion-item[open] .accordion-question-text::after {
+  transform: rotate(180deg);
+}
+
+.accordion.lounges .accordion-answer {
+  padding: var(--spacing-2) 0 0 var(--accordion-lounge-indent);
+  color: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-light);
+}
+
+.accordion.lounges .accordion-answer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accordion.lounges .accordion-answer li {
+  margin: 0 0 var(--spacing-2);
+  padding: 0;
+}
+
+.accordion.lounges .accordion-answer a:any-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion .accordion-question,
+  .accordion .accordion-question::after,
+  .accordion .accordion-item::details-content {
+    transition: none;
+  }
+}
+
+/* breakpoint-exception: the source accordion columns go to two per row at 576px */
+@media (width >= 576px) {
+  .accordion.columns-2 .accordion-item {
+    /* source .twoCol: two growing items per row */
+    flex: 1 0 40%;
+  }
+
+  .accordion.columns-3 .accordion-item {
+    /* source .threeCol: two per row until 768px */
+    width: 46%;
+  }
+
+  .accordion.columns-2 .accordion-item:nth-child(-n+2),
+  .accordion.columns-3 .accordion-item:nth-child(-n+2) {
+    border-top: var(--base-border-width) solid #999;
+  }
+}
+
+@media (width >= 768px) {
+  .accordion.columns-3 .accordion-item {
+    /* source .threeCol: three per row */
+    width: 30%;
+  }
+
+  .accordion.columns-3 .accordion-item:nth-child(-n+3) {
+    border-top: var(--base-border-width) solid #999;
+  }
+}

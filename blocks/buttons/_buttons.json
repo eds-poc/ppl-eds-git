@@ -1,0 +1,187 @@
+{
+  "definitions": [
+    {
+      "title": "Buttons",
+      "id": "buttons",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Buttons",
+              "model": "buttons",
+              "filter": "buttons"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Button",
+      "id": "buttons-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Button",
+              "model": "buttons-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "buttons",
+      "fields": [
+        {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Options (default style for every button, and layout)",
+          "valueType": "string",
+          "options": [
+            {
+              "name": "Primary (filled maroon)",
+              "value": "primary"
+            },
+            {
+              "name": "Outline",
+              "value": "outline"
+            },
+            {
+              "name": "Tint",
+              "value": "tint"
+            },
+            {
+              "name": "Tertiary",
+              "value": "tertiary"
+            },
+            {
+              "name": "White",
+              "value": "white"
+            },
+            {
+              "name": "Large",
+              "value": "large"
+            },
+            {
+              "name": "Pill",
+              "value": "pill"
+            },
+            {
+              "name": "Arrow",
+              "value": "arrow"
+            },
+            {
+              "name": "Full width",
+              "value": "full-width"
+            },
+            {
+              "name": "Disabled",
+              "value": "disabled"
+            },
+            {
+              "name": "Center",
+              "value": "center"
+            },
+            {
+              "name": "Stacked",
+              "value": "stacked"
+            },
+            {
+              "name": "Full width on mobile",
+              "value": "full-width-mobile"
+            },
+            {
+              "name": "Video dialog",
+              "value": "video-dialog"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buttons-item",
+      "fields": [
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "link",
+          "label": "Link"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "linkText",
+          "label": "Label",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "linkTitle",
+          "label": "Title",
+          "value": ""
+        },
+        {
+          "component": "multiselect",
+          "valueType": "string",
+          "name": "style",
+          "label": "Style (leave empty to use the block's style)",
+          "options": [
+            {
+              "name": "Primary (filled maroon)",
+              "value": "primary"
+            },
+            {
+              "name": "Outline",
+              "value": "outline"
+            },
+            {
+              "name": "Tint",
+              "value": "tint"
+            },
+            {
+              "name": "Tertiary",
+              "value": "tertiary"
+            },
+            {
+              "name": "White",
+              "value": "white"
+            },
+            {
+              "name": "Large",
+              "value": "large"
+            },
+            {
+              "name": "Pill",
+              "value": "pill"
+            },
+            {
+              "name": "Arrow",
+              "value": "arrow"
+            },
+            {
+              "name": "Full width",
+              "value": "full-width"
+            },
+            {
+              "name": "Disabled",
+              "value": "disabled"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "buttons",
+      "components": [
+        "buttons-item"
+      ]
+    }
+  ]
+}

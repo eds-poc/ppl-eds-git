@@ -1,0 +1,349 @@
+/* the shared form styles (the guest's details), loaded with the block's own */
+@import url('../../styles/forms.css');
+
+/* the Booking Summary card (shared with Book Your Visit) */
+@import url('../../styles/booking-summary.css');
+
+/* checkout: the source guest checkout (/en-uk/guest-checkout), after the page's Booking Steps,
+   Title (back) and Promo (card) blocks: the guest form (two thirds) beside the Booking Summary card
+   (a third) from 992px; below it the summary first, then the form, and a bar with the total and
+   Payment fixed at the bottom of the screen. Sizes, colours and spacing as the source's
+   (.guest-checkout-summary-layout, .booking-summary-wrapper, .guest-checkout-mobile-reserve) */
+.checkout {
+  --checkout-terms-text: var(--color-text-secondary);
+
+  /* the source's layout: 40px more at each side from 768px than the page's container, until the
+     container is centred (its 1390px) */
+  --checkout-inset: 0px;
+  --checkout-inset-max: 40px;
+
+  /* a member's locked field, as the source's disabled fields (style.min.css) */
+  --checkout-locked-opacity: 0.55;
+
+  /* the boxes 1px down from their line's top, the tick over a ticked one (the source's 12px check,
+     10.5px wide); a field with an error: the red "!" (16.5px) 8.25px in from its right (36px in a
+     dropdown, left of the arrow), its text kept clear of it; the dropdowns' arrow 12px in, 16 x 12px */
+  --checkout-box: 14px;
+  --checkout-box-top: 1px;
+  --checkout-tick: 10.5px;
+  --checkout-invalid-icon: 16.5px;
+  --checkout-invalid-inset: 8.25px;
+  --checkout-invalid-select-inset: calc(3 * var(--spacing-5));
+  --checkout-select-arrow: 16px 12px;
+  --checkout-error-gap: 1px;
+
+  /* the source's gaps: after the intro, above the Privacy box, between the boxes (each box's row
+     at least 24px tall, as the source's form-check), then 2px and a line of the terms (12px, 14px
+     from 768px) before them */
+  --checkout-intro-after: 14px;
+  --checkout-consent-before: 46px;
+  --checkout-newsletter-before: var(--spacing-stack);
+  --checkout-terms-before: var(--spacing-7);
+  --checkout-box-row: var(--spacing-stack);
+  --checkout-terms-slot-before: calc(var(--spacing-1) + var(--font-size-xs) * var(--line-height-body));
+
+  /* Contact No.: the dial code 15px in, a small ▾ after it, 15px to the line (55px for +1, wider
+     for longer codes, as the source's), the number 10px after the line */
+  --checkout-dial-inset: 15px;
+  --checkout-dial-caret: 4px;
+  --checkout-number-inset: 10px;
+
+  /* (the end of the page clear of the phone bar: --checkout-bar-space, the Booking Summary's,
+     styles/booking-summary.css; 30px from 992px, with no bar) */
+  padding: 0 var(--checkout-inset) var(--checkout-bar-space);
+  color: var(--color-text);
+}
+
+/* after the page's banner (a Promo card before it): 24px, as the source's */
+.promo-wrapper+.checkout-wrapper {
+  margin-top: var(--spacing-stack);
+}
+
+.checkout .checkout-layout {
+  display: grid;
+  gap: var(--spacing-stack) var(--grid-gutter);
+}
+
+.checkout .checkout-details {
+  min-width: 0;
+}
+
+/* the form: its intro (14px, 16px from 768px, 20px under it), the fields (styles/forms.css), the
+   boxes and the terms */
+.checkout .checkout-form .form-content {
+  margin-bottom: var(--checkout-intro-after);
+  font-size: var(--checkout-text);
+  font-weight: var(--font-weight-regular);
+}
+
+.checkout .checkout-form .form-content p {
+  margin: 0;
+}
+
+.checkout .checkout-form .form-field[hidden] {
+  display: none;
+}
+
+/* the dropdowns (Title, Country of Residence): the arrow 12px in from the right, 25px of room */
+.checkout .checkout-form .form-select:not(.form-phone-code) {
+  padding-right: var(--spacing-8);
+  background-position: right var(--spacing-5) center;
+  background-size: var(--checkout-select-arrow);
+}
+
+/* a logged-in member's names and email, filled and locked (disabled), as the source's disabled
+   fields (its `.form-control[disabled]`): the whole field at 55% on its warm grey, its text in the
+   field's own colour, the arrow cursor (not the text cursor, nor the shared forms' "loading" one) */
+.checkout .checkout-form .form-input.checkout-locked:disabled {
+  background-color: var(--color-surface-warm);
+  color: var(--form-input-color);
+  opacity: var(--checkout-locked-opacity);
+  cursor: default;
+}
+
+/* a field with an error, as the source's: no red ring, the red "!" inside it at the right; its
+   message right under it */
+.checkout .checkout-form .form-field.has-error :is(.form-input, .form-phone) {
+  box-shadow: none;
+}
+
+.checkout .checkout-form .form-field.has-error :is(.form-control-wrap, .form-phone) {
+  position: relative;
+}
+
+.checkout .checkout-form .form-field.has-error :is(.form-control-wrap, .form-phone)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: var(--checkout-invalid-inset);
+  width: var(--checkout-invalid-icon);
+  height: var(--checkout-invalid-icon);
+  background-color: var(--color-error);
+  transform: translateY(-50%);
+  pointer-events: none;
+  mask: url('../../icons/circle-exclamation-outline.svg') center / contain no-repeat;
+}
+
+.checkout .checkout-form .form-field.has-error .form-control-wrap:has(.form-select)::after {
+  right: var(--checkout-invalid-select-inset);
+}
+
+.checkout .checkout-form .form-field.has-error .form-input:not(.form-phone-code, .form-select) {
+  padding-right: calc(var(--checkout-invalid-icon) + 2 * var(--checkout-invalid-inset));
+}
+
+.checkout .checkout-form .form-field.has-error .form-select:not(.form-phone-code) {
+  padding-right: calc(var(--checkout-invalid-select-inset) + var(--checkout-invalid-icon) + var(--spacing-5));
+}
+
+.checkout .checkout-form .form-field:not(.form-field-checkbox) .form-error {
+  margin-top: var(--checkout-error-gap);
+}
+
+/* Contact No.: one rounded field, the dial code short at its left, as the source's */
+.checkout .checkout-form .form-phone {
+  position: relative;
+}
+
+/* the dial code's box: as wide as the code shown in it, the line at its right; the select over
+   the whole box (it opens the list and takes the focus) */
+.checkout .checkout-form .checkout-dial-box {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-right: 1px solid var(--color-border);
+
+  /* (the line within the source's 15px after the code) */
+  padding: 0 calc(var(--checkout-dial-inset) - 1px) 0 var(--checkout-dial-inset);
+}
+
+.checkout .checkout-form .form-phone-code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background-image: none;
+  color: transparent;
+}
+
+.checkout .checkout-form .form-phone-code option {
+  color: var(--color-text-control);
+}
+
+.checkout .checkout-form .form-phone-number {
+  padding-left: var(--checkout-number-inset);
+}
+
+.checkout .checkout-dial {
+  display: flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.checkout .checkout-dial::after {
+  content: '';
+  border-top: var(--checkout-dial-caret) solid currentcolor;
+  border-right: var(--checkout-dial-caret) solid transparent;
+  border-left: var(--checkout-dial-caret) solid transparent;
+}
+
+/* the boxes: 14px labels, the newsletter's and the Terms & Conditions' grey, as the source's; a
+   ticked box filled maroon with the white check over it */
+.checkout .checkout-form .form-field-checkbox {
+  position: relative;
+  min-height: var(--checkout-box-row);
+}
+
+.checkout .checkout-form .form-check-input {
+  margin-top: var(--checkout-box-top);
+}
+
+.checkout .checkout-form .form-check-input:checked {
+  box-shadow: none;
+}
+
+.checkout .checkout-form .form-check-input:checked+.form-check-label::before {
+  content: '';
+  position: absolute;
+  top: var(--checkout-box-top);
+  left: 0;
+  width: var(--checkout-box);
+  height: var(--checkout-box);
+  background-color: var(--color-text-inverse);
+  pointer-events: none;
+  mask: url('../../icons/check.svg') center / var(--checkout-tick) auto no-repeat;
+}
+
+.checkout .checkout-form .form-field-checkbox .form-check-label {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+}
+
+.checkout .checkout-form :is([data-key='newsletter'], [data-key='termsAgreed']) .form-check-label {
+  color: var(--checkout-terms-text);
+}
+
+.checkout .checkout-form [data-key='consent'] {
+  margin-top: calc(var(--checkout-consent-before) - var(--form-row-gap));
+}
+
+.checkout .checkout-form [data-key='newsletter'] {
+  margin-top: calc(var(--checkout-newsletter-before) - var(--form-row-gap));
+}
+
+.checkout .checkout-form [data-key='termsAgreed'] {
+  margin-top: calc(var(--checkout-terms-before) - var(--form-row-gap));
+}
+
+.checkout .checkout-form .checkout-terms-slot {
+  margin-top: calc(var(--checkout-terms-slot-before) - var(--form-row-gap));
+}
+
+.checkout .checkout-form .form-check-label a:any-link {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+}
+
+/* the cart's terms: 12px grey (14px from 768px), each policy's name as the booking system has it */
+.checkout .checkout-terms {
+  --checkout-terms-size: var(--font-size-xs);
+
+  color: var(--checkout-terms-text);
+  font-size: var(--checkout-terms-size);
+  line-height: var(--line-height-body);
+}
+
+.checkout .checkout-terms-heading {
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+}
+
+.checkout .checkout-terms-name {
+  margin: 0;
+  color: inherit;
+  font-size: var(--checkout-terms-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+.checkout .checkout-terms-text {
+  margin-bottom: var(--spacing-6);
+}
+
+.checkout .checkout-terms-text :is(p, ul, ol) {
+  margin: 0 0 var(--spacing-5);
+}
+
+.checkout .checkout-terms-text :is(ul, ol) {
+  margin: 0 0 var(--spacing-6) var(--spacing-7);
+  padding-left: var(--spacing-7);
+}
+
+.checkout .checkout-terms-text li {
+  margin-bottom: var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-2) var(--spacing-3);
+}
+
+.checkout .checkout-terms .checkout-terms-text a:any-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* from 576px: the bar's Payment 14px, as the source's */
+@media (width >=576px) {
+  .checkout {
+    --checkout-bar-button-size: var(--font-size-sm);
+  }
+}
+
+/* from 768px: the summary's 16px text, details side by side 3px apart, 400 amounts, the 18px
+   total, its 14px note; 14px terms; no fold; the source's inset and phone bar sizes */
+@media (width >=768px) {
+  .checkout {
+    --checkout-inset: clamp(0px, calc(var(--checkout-inset-max) - max(0px, (100vw - var(--container-max-width)) / 2)), var(--checkout-inset-max));
+    --checkout-bar-text: var(--font-size-md);
+    --checkout-bar-button-margin: var(--spacing-7);
+    --checkout-bar-amount-size: var(--font-size-lg);
+    --checkout-text: var(--font-size-md);
+    --checkout-detail-gap: calc(2 * var(--spacing-1));
+    --checkout-amount-weight: var(--font-weight-regular);
+    --checkout-total-size: var(--font-size-lg);
+    --checkout-summary-top: var(--spacing-7);
+    --checkout-toggle-height: calc(var(--spacing-7) + var(--spacing-1));
+    --checkout-terms-slot-before: calc(var(--spacing-1) + var(--font-size-sm) * var(--line-height-body));
+    --checkout-error-gap: calc(2 * var(--spacing-1));
+    --checkout-toggle-top: calc(var(--spacing-2) + 1px);
+  }
+
+  .checkout .checkout-terms {
+    --checkout-terms-size: var(--font-size-sm);
+  }
+}
+
+/* from 992px (the source's desktop): the form beside the summary (a third of the row), the intro
+   three quarters of the form's width, no bar */
+@media (width >=992px) {
+  .checkout .checkout-layout {
+    grid-template-columns: calc((100% + var(--grid-gutter)) * 2 / 3 - var(--grid-gutter)) minmax(0, 1fr);
+  }
+
+  .checkout .checkout-form .form-content {
+    max-width: calc((100% + var(--grid-gutter)) * 3 / 4 - var(--grid-gutter));
+  }
+
+  .checkout {
+    padding-bottom: var(--spacing-9);
+  }
+}
+

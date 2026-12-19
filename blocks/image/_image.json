@@ -1,0 +1,105 @@
+{
+  "definitions": [
+    {
+      "title": "Image Banner",
+      "id": "image-block",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Image",
+              "model": "image-block",
+              "filter": "image-block"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Image Banner Item",
+      "id": "image-block-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Image",
+              "model": "image-block-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "image-block",
+      "fields": [
+        {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Options",
+          "valueType": "string",
+          "options": [
+            {
+              "name": "Offer banner (5:2)",
+              "value": "offer-banner"
+            },
+            {
+              "name": "Rounded corners",
+              "value": "border-rounded"
+            },
+            {
+              "name": "Fixed height (400px)",
+              "value": "fixed-height"
+            },
+            {
+              "name": "Carousel (every image, one at a time)",
+              "value": "carousel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image-block-item",
+      "fields": [
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Image",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Alt text (what the image shows, including any text in it)",
+          "value": ""
+        },
+        {
+          "component": "hidden",
+          "valueType": "string",
+          "name": "imageMimeType",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "valueType": "string",
+          "name": "link",
+          "label": "Link (optional)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "image-block",
+      "components": [
+        "image-block-item"
+      ]
+    }
+  ]
+}

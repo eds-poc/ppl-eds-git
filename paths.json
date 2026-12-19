@@ -1,0 +1,11 @@
+{
+  "mappings": [
+    "/content/ppl-poc/:/",
+    "/content/ppl-poc/configuration:/.helix/config.json",
+    "/content/ppl-poc/metadata:/metadata.json"
+  ],
+  "includes": [
+    "/content/ppl-poc/",
+    "/content/dam/ppl-poc/"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "definitions": [
+    {
+      "title": "Tiles",
+      "id": "tiles",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Tiles",
+              "filter": "tiles"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Tile",
+      "id": "tile",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Tile",
+              "model": "tile"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "tile",
+      "fields": [
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "head_tag",
+          "label": "Tag image (optional, top right)",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "head_tagAlt",
+          "label": "Tag image alt text",
+          "value": ""
+        },
+        {
+          "component": "hidden",
+          "valueType": "string",
+          "name": "head_tagMimeType",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "head_title",
+          "label": "Title",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "head_popover",
+          "label": "Popover text (optional, shown by the info icon)",
+          "value": ""
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "body",
+          "label": "Body (bold first line = subtitle, a line with just a link = button)",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "colour",
+          "label": "Colour",
+          "value": "",
+          "options": [
+            {
+              "name": "White",
+              "value": ""
+            },
+            {
+              "name": "Blush (pink)",
+              "value": "blush"
+            },
+            {
+              "name": "Coral (red)",
+              "value": "coral"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "tiles",
+      "components": [
+        "tile"
+      ]
+    }
+  ]
+}

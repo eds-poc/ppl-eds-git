@@ -1,0 +1,90 @@
+{
+  "definitions": [
+    {
+      "title": "Lounge List",
+      "id": "lounge-list",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Lounge List",
+              "model": "lounge-list",
+              "filter": "lounge-list"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Lounge",
+      "id": "lounge-list-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Lounge",
+              "model": "lounge-list-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "lounge-list",
+      "fields": [
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "buttons",
+          "label": "Buttons",
+          "description": "Optional: one link per line, shown as buttons centred below the lounges (e.g. Book Now linking to #book-now)."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "buttons_style",
+          "label": "Buttons style",
+          "description": "Optional style words for the buttons, e.g. primary, outline, tint, large. Empty: a large outline button."
+        }
+      ]
+    },
+    {
+      "id": "lounge-list-item",
+      "fields": [
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Photo",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "imageAlt",
+          "label": "Photo alt text",
+          "description": "Used as the card's name when the label is empty."
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "label": "Label",
+          "description": "The city label on the card. Link it to make the whole card a link."
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "lounge-list",
+      "components": [
+        "lounge-list-item"
+      ]
+    }
+  ]
+}

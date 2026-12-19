@@ -1,0 +1,248 @@
+[
+  {
+    "id": "main",
+    "components": [
+      "section"
+    ]
+  },
+  {
+    "id": "section",
+    "components": [
+      "button",
+      "image",
+      "text",
+      "title",
+      "accordion",
+      "add-ons",
+      "book-now",
+      "book-your-visit",
+      "booking-form",
+      "booking-list",
+      "booking-steps",
+      "booking-widget",
+      "branding-card",
+      "breadcrumb",
+      "buttons",
+      "campaign",
+      "cancel-booking",
+      "cancel-booking-confirmation",
+      "cards",
+      "carousel-cards",
+      "checkout",
+      "columns",
+      "contact-form",
+      "cookie-consent",
+      "directory",
+      "divider",
+      "dropdown",
+      "edit-booking",
+      "embed-code",
+      "featured-carousel",
+      "form",
+      "fragment",
+      "hero",
+      "hsbcoffer",
+      "image-block",
+      "lounge-list",
+      "media-slider",
+      "newsletter",
+      "offer-list",
+      "partner-feature-cards",
+      "partner-festival-content",
+      "partner-password",
+      "partner-travel-package",
+      "pass-finder",
+      "planner",
+      "product-passes",
+      "profile-form",
+      "promo",
+      "property-detail",
+      "property-filter",
+      "property-list",
+      "quick-buy",
+      "responsive-content",
+      "side-nav",
+      "signup-form",
+      "status-page",
+      "tiles",
+      "title-block",
+      "view-booking"
+    ]
+  },
+  {
+    "id": "accordion",
+    "components": [
+      "accordion-item"
+    ]
+  },
+  {
+    "id": "booking-form",
+    "components": [
+      "booking-form-field",
+      "booking-form-text"
+    ]
+  },
+  {
+    "id": "branding-card",
+    "components": [
+      "branding-card-item"
+    ]
+  },
+  {
+    "id": "buttons",
+    "components": [
+      "buttons-item"
+    ]
+  },
+  {
+    "id": "cards",
+    "components": [
+      "card"
+    ]
+  },
+  {
+    "id": "carousel-cards",
+    "components": [
+      "carousel-cards-card",
+      "carousel-cards-setting",
+      "carousel-cards-button"
+    ]
+  },
+  {
+    "id": "checkout",
+    "components": [
+      "checkout-text",
+      "checkout-field",
+      "checkout-message"
+    ]
+  },
+  {
+    "id": "columns",
+    "components": [
+      "column"
+    ]
+  },
+  {
+    "id": "column",
+    "components": [
+      "text",
+      "image",
+      "button",
+      "title"
+    ]
+  },
+  {
+    "id": "contact-form",
+    "components": [
+      "contact-form-field",
+      "contact-form-text"
+    ]
+  },
+  {
+    "id": "directory",
+    "components": [
+      "directory-group"
+    ]
+  },
+  {
+    "id": "embed-code",
+    "components": [
+      "embed-code-item"
+    ]
+  },
+  {
+    "id": "featured-carousel",
+    "components": [
+      "featured-carousel-slide"
+    ]
+  },
+  {
+    "id": "form",
+    "components": [
+      "form-field",
+      "form-text"
+    ]
+  },
+  {
+    "id": "hsbcoffer",
+    "components": [
+      "hsbcoffer-row",
+      "hsbcoffer-logos"
+    ]
+  },
+  {
+    "id": "image-block",
+    "components": [
+      "image-block-item"
+    ]
+  },
+  {
+    "id": "lounge-list",
+    "components": [
+      "lounge-list-item"
+    ]
+  },
+  {
+    "id": "media-slider",
+    "components": [
+      "media-slider-slide"
+    ]
+  },
+  {
+    "id": "newsletter",
+    "components": [
+      "newsletter-field",
+      "newsletter-text"
+    ]
+  },
+  {
+    "id": "partner-feature-cards",
+    "components": [
+      "partner-feature-card"
+    ]
+  },
+  {
+    "id": "partner-festival-content",
+    "components": [
+      "partner-festival-cta"
+    ]
+  },
+  {
+    "id": "partner-travel-package",
+    "components": [
+      "partner-travel-package-step"
+    ]
+  },
+  {
+    "id": "profile-form",
+    "components": [
+      "profile-form-field",
+      "profile-form-text"
+    ]
+  },
+  {
+    "id": "quick-buy",
+    "components": [
+      "quick-buy-pass"
+    ]
+  },
+  {
+    "id": "side-nav",
+    "components": [
+      "side-nav-link"
+    ]
+  },
+  {
+    "id": "signup-form",
+    "components": [
+      "signup-form-field",
+      "signup-form-text"
+    ]
+  },
+  {
+    "id": "tiles",
+    "components": [
+      "tile"
+    ]
+  }
+]

@@ -1,0 +1,1139 @@
+{
+  "$schema": "Plaza Premium Lounge design tokens",
+  "source": "https://www.plazapremiumlounge.com/en-uk",
+  "extracted": "2026-09-30",
+  "status": "declared in styles/styles.css :root; applied to global styles and all blocks (the home banner, blocks/hero, is still in progress)",
+  "approach": "mobile-first: each token value is the mobile (<768px) value; responsive entries are min-width overrides applied in ascending order",
+  "breakpoints": {
+    "sm": "576px",
+    "md": "768px",
+    "lg": "992px",
+    "xl": "1200px",
+    "xxl": "1400px",
+    "note": "Bootstrap 5.3.2 defaults, confirmed in style.css media queries. Desktop navigation switches at 1200px."
+  },
+  "tokens": {
+    "brand colors": {
+      "--color-brand-primary": {
+        "value": "#530e2a",
+        "usage": "Brand maroon: links, active states, scrolled header, newsletter panel, outline buttons, breadcrumb active",
+        "evidence": "style.css (#530e2a x163); computed on 11 pages",
+        "confidence": "High"
+      },
+      "--color-brand-primary-action": {
+        "value": "#681235",
+        "usage": "Filled primary button background (.btn-primary)",
+        "evidence": "style.css .btn-primary; computed rgb(104 18 53)",
+        "confidence": "High"
+      },
+      "--color-brand-first": {
+        "value": "#2a5236",
+        "usage": "Plaza Premium First sub-brand green: title, hours, tags and View button of First lounges (Property List)",
+        "evidence": "live city listing /en-uk/find/china-regions/hong-kong/hong-kong, Plaza Premium First cards (h3 and .btn colour)",
+        "confidence": "High"
+      },
+      "--color-brand-primary-dark": {
+        "value": "#5c0f2d",
+        "usage": "Mobile navigation drawer background",
+        "evidence": "computed .wsmenu-list rgb(92 15 45) at 375px; style.css #5c0f2d x5",
+        "confidence": "Medium"
+      },
+      "--color-brand-primary-deep": {
+        "value": "#4a0d26",
+        "usage": "Promotional sub-banner background",
+        "evidence": "custom.css section.sub-banner",
+        "confidence": "Low"
+      },
+      "--color-brand-tint": {
+        "value": "rgb(104 18 53 / 10%)",
+        "usage": "Secondary button and feature-tag background (maroon at 10%)",
+        "evidence": "style.css .btn-secondary; computed .tag.pink on lounge pages (x18)",
+        "confidence": "High"
+      },
+      "--color-brand-blush": {
+        "value": "#f3d7d3",
+        "usage": "Soft pink accent surfaces (offer highlights, sub-banner button)",
+        "evidence": "computed rgb(243 215 211) on home/offers; custom.css #f3d6d3",
+        "confidence": "Medium"
+      },
+      "--color-brand-coral": {
+        "value": "#ea7368",
+        "usage": "Coral accent in offer promotion panels",
+        "evidence": "computed rgb(234 115 104) on home/offers",
+        "confidence": "Low"
+      },
+      "--color-campaign-gold": {
+        "value": "#ae8f5e",
+        "usage": "Campaign accent: eyebrows, serif accent words, planner thumb and number",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--color-campaign-plum-deep": {
+        "value": "#2d0515",
+        "usage": "End of the Promo gradient",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--color-campaign-gold-hover": {
+        "value": "#c2a16d",
+        "usage": "Gold button hover (Promo)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--gradient-campaign-promo": {
+        "value": "linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-campaign-plum-deep) 100%)",
+        "usage": "Promo box background (maroon to plum)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      }
+    },
+    "surface colors": {
+      "--color-background": {
+        "value": "#fff",
+        "usage": "Page background, cards, accordion rows",
+        "evidence": "computed body background",
+        "confidence": "High"
+      },
+      "--color-surface-warm": {
+        "value": "#f5f4f1",
+        "usage": "Alternate section background (.greyBg) and form input fill",
+        "evidence": "style.css section.greyBg; computed inputs on contact/sign-up/group booking",
+        "confidence": "High"
+      },
+      "--color-surface-footer": {
+        "value": "#1b1b1b",
+        "usage": "Footer background",
+        "evidence": "style.css footer; computed rgb(27 27 27)",
+        "confidence": "High"
+      },
+      "--color-overlay-hero": {
+        "value": "rgb(0 0 0 / 35%)",
+        "usage": "Dark scrim over hero imagery",
+        "evidence": "computed on home hero (x2)",
+        "confidence": "Medium"
+      },
+      "--color-overlay-nav": {
+        "value": "rgb(0 0 0 / 45%)",
+        "usage": "Backdrop behind the open mobile menu",
+        "evidence": "computed .overlapblackbg at 375px",
+        "confidence": "Medium"
+      },
+      "--color-overlay-backdrop": {
+        "value": "rgb(0 0 0 / 50%)",
+        "usage": "Modal and View Profile panel backdrop (Bootstrap modal backdrop)",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--color-campaign-cream": {
+        "value": "#faf6f4",
+        "usage": "Campaign surfaces: the Campaign panel, the Planner band",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--color-campaign-blush-wash": {
+        "value": "rgb(242 214 211 / 25%)",
+        "usage": "Campaign band background 'blush' (over the campaign cream), section style band",
+        "evidence": "source .bg-champagne-band rgba(242, 214, 211, 0.25) on #ppl-campaign-container #faf6f4",
+        "confidence": "High"
+      },
+      "--color-campaign-maroon-wash": {
+        "value": "rgb(83 14 42 / 5%)",
+        "usage": "Faint maroon wash: the Campaign eyebrow pill and item icon boxes, the Cards (privilege) icon badge",
+        "evidence": "source #ppl-campaign-container .eyebrow-tag, .parameter-icon-box, .privilege-icon-circle rgba(83, 14, 42, 0.05)",
+        "confidence": "High"
+      },
+      "--color-campaign-gold-tint": {
+        "value": "rgb(174 143 94 / 12%)",
+        "usage": "Gold-tinted icon box (Cards connectivity), source .connectivity-icon-box",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      }
+    },
+    "text colors": {
+      "--color-text": {
+        "value": "#333",
+        "usage": "Body text and default headings",
+        "evidence": "style.css body; computed body color",
+        "confidence": "High"
+      },
+      "--color-text-strong": {
+        "value": "#000",
+        "usage": "Lounge card titles, underline links",
+        "evidence": "computed H3 on lounge pages; style.css a.txt-link",
+        "confidence": "Medium"
+      },
+      "--color-text-secondary": {
+        "value": "#666",
+        "usage": "Accordion answers, secondary copy",
+        "evidence": "style.css .accordion-body; computed",
+        "confidence": "High"
+      },
+      "--color-text-muted": {
+        "value": "#6b6b6b",
+        "usage": "Card subtitles and meta text",
+        "evidence": "computed .bw-featured-subtitle",
+        "confidence": "Medium"
+      },
+      "--color-text-control": {
+        "value": "#212529",
+        "usage": "Form input text, accordion questions (source Bootstrap body colour)",
+        "evidence": "computed .form-control and .accordion-button colour (About, contact forms)",
+        "confidence": "High"
+      },
+      "--color-text-subtle": {
+        "value": "#999",
+        "usage": "Link hover color",
+        "evidence": "style.css a:hover",
+        "confidence": "High"
+      },
+      "--color-text-inverse": {
+        "value": "#fff",
+        "usage": "Text on maroon, hero and footer",
+        "evidence": "computed on header, footer, newsletter",
+        "confidence": "High"
+      },
+      "--color-link": {
+        "value": "var(--color-brand-primary)",
+        "usage": "Default link color",
+        "evidence": "style.css a { color: #530e2a }",
+        "confidence": "High"
+      },
+      "--color-link-hover": {
+        "value": "var(--color-text-subtle)",
+        "usage": "Link hover color",
+        "evidence": "style.css a:hover { color: #999 }",
+        "confidence": "High"
+      },
+      "--color-campaign-ink": {
+        "value": "#1d1d1d",
+        "usage": "Campaign body text",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--color-campaign-grey": {
+        "value": "#585956",
+        "usage": "Campaign secondary text: intro, item and planner text, slider ticks",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--color-campaign-note": {
+        "value": "#888",
+        "usage": "Campaign footnotes (Cards connectivity), source .connectivity-disclaimer",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--color-campaign-pink": {
+        "value": "#e0b2d3",
+        "usage": "Pink text on maroon: Promo text, Planner summary eyebrow",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      }
+    },
+    "border colors": {
+      "--color-border": {
+        "value": "#d8d8d8",
+        "usage": "Default 1px borders (chips, dividers in booking card)",
+        "evidence": "computed 1px solid rgb(216 216 216) on home",
+        "confidence": "Medium"
+      },
+      "--color-border-subtle": {
+        "value": "#dee2e6",
+        "usage": "Accordion row separators",
+        "evidence": "computed .accordion-item border-bottom (Bootstrap default)",
+        "confidence": "High"
+      },
+      "--color-border-strong": {
+        "value": "var(--color-brand-primary)",
+        "usage": "Outline buttons, radio/checkbox borders",
+        "evidence": "computed .btn-primary.outline and .form-check-input",
+        "confidence": "High"
+      },
+      "--color-divider-inverse": {
+        "value": "rgb(0 0 0 / 13%)",
+        "usage": "Row dividers inside the mobile menu",
+        "evidence": "computed mobile nav items border-bottom",
+        "confidence": "Medium"
+      },
+      "--color-border-translucent": {
+        "value": "rgb(0 0 0 / 17.6%)",
+        "usage": "Modal, View Profile panel and tiles popover border (Bootstrap modal border)",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--color-campaign-line": {
+        "value": "#efefef",
+        "usage": "Campaign panel and planner card borders, the Campaign band line",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--color-campaign-divider": {
+        "value": "#f0f0f0",
+        "usage": "Line above a campaign footnote (Cards connectivity), source .connectivity-disclaimer border-top",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--color-campaign-mist": {
+        "value": "#f7f4f5",
+        "usage": "Light pinkish grey campaign panels: band Section Metadata Background mist, the Image carousel backdrop",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge --c-light, __section--alt)",
+        "confidence": "High"
+      },
+      "--color-campaign-outline": {
+        "value": "#e6e0e3",
+        "usage": "Thin borders of campaign boxes on light panels (Cards badge)",
+        "evidence": "source West Kowloon campaign CSS (__facility, __rewards-info and __qr-image borders)",
+        "confidence": "High"
+      },
+      "--color-campaign-navy": {
+        "value": "#002d72",
+        "usage": "Partner campaign headings and accents (Title headline, Cards steps titles)",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .section-title, .step-title",
+        "confidence": "High"
+      },
+      "--color-campaign-orange": {
+        "value": "#ff8c42",
+        "usage": "Partner campaign highlights: Cards steps number badge",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .step-number",
+        "confidence": "High"
+      },
+      "--color-campaign-border": {
+        "value": "#eee",
+        "usage": "Thin border of partner campaign cards (Cards steps)",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .process-step border",
+        "confidence": "High"
+      },
+      "--color-campaign-cloud": {
+        "value": "#f8f9fa",
+        "usage": "Cool grey partner campaign panels: section style soft-panel",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .section-alt, .cta-container background",
+        "confidence": "High"
+      },
+      "--color-campaign-copy": {
+        "value": "#444",
+        "usage": "Body text of partner campaign copy boxes: section style card-copy",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .detail-section p",
+        "confidence": "High"
+      }
+    },
+    "state colors": {
+      "--color-error": {
+        "value": "#dc3545",
+        "usage": "Validation messages (.text-danger)",
+        "evidence": "computed .field-validation-valid on contact form",
+        "confidence": "High"
+      },
+      "--color-disabled-bg": {
+        "value": "#ccc",
+        "usage": "Disabled button background",
+        "evidence": "style.css .btn:disabled",
+        "confidence": "High"
+      },
+      "--color-disabled-text": {
+        "value": "#666",
+        "usage": "Disabled button text",
+        "evidence": "style.css .btn:disabled",
+        "confidence": "High"
+      },
+      "--color-focus-ring": {
+        "value": "rgb(13 110 253 / 25%)",
+        "usage": "Input focus ring (Bootstrap default, not rebranded)",
+        "evidence": "computed input:focus box-shadow",
+        "confidence": "High"
+      }
+    },
+    "other colors": {
+      "--color-yellow-400": {
+        "value": "#f5ca45",
+        "usage": "Notice border (the promo code rejection under the booking form's promo field)",
+        "evidence": "design reference for the lounge page's promo notice",
+        "confidence": "Medium"
+      }
+    },
+    "typography": {
+      "--font-family-primary": {
+        "value": "polysans, polysans-fallback, sans-serif",
+        "usage": "All body copy, headings, buttons, forms",
+        "evidence": "style.css body/h1-h5; document.fonts loaded 300/400/500/800",
+        "confidence": "High"
+      },
+      "--font-family-display": {
+        "value": "recklessneue, sans-serif",
+        "usage": "Editorial serif accent (offer card titles)",
+        "evidence": "style.css @font-face RecklessNeue-Book; computed H3 on home/offers",
+        "confidence": "High"
+      },
+      "--font-family-nav": {
+        "value": "helvetica, sans-serif",
+        "usage": "Desktop and mobile navigation links (WebSlideMenu)",
+        "evidence": "computed .wsmenu-list > li > a",
+        "confidence": "High"
+      },
+      "--font-weight-light": {
+        "value": "300",
+        "usage": "Footer links, intro paragraphs, form inputs in hero",
+        "evidence": "Polysans Neutral light face; computed",
+        "confidence": "High"
+      },
+      "--font-weight-regular": {
+        "value": "400",
+        "usage": "Body copy, buttons",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--font-weight-medium": {
+        "value": "500",
+        "usage": "Headings, labels, links, strong",
+        "evidence": "style.css h1-h5, a, b/strong",
+        "confidence": "High"
+      },
+      "--font-weight-bold": {
+        "value": "800",
+        "usage": "Polysans Bulky (display emphasis)",
+        "evidence": "style.css @font-face weight 800",
+        "confidence": "Medium"
+      },
+      "--font-size-2xs": {
+        "value": "10px",
+        "usage": "Mobile tags and footer brand captions",
+        "evidence": "computed at 375px",
+        "confidence": "Medium"
+      },
+      "--font-size-xs": {
+        "value": "12px",
+        "usage": "Form labels, tags, eyebrow text",
+        "evidence": "computed .form-label, .tag",
+        "confidence": "High"
+      },
+      "--font-size-sm": {
+        "value": "14px",
+        "usage": "Buttons, nav links, footer links, mobile body",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--font-size-md": {
+        "value": "16px",
+        "usage": "Desktop body copy, breadcrumbs",
+        "evidence": "style.css body",
+        "confidence": "High"
+      },
+      "--font-size-lg": {
+        "value": "18px",
+        "usage": "Card subtitles, mobile section titles",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--font-size-xl": {
+        "value": "20px",
+        "usage": "Accordion questions, intro text, mobile menu items",
+        "evidence": "computed .accordion-button; style.css p.intro",
+        "confidence": "High"
+      },
+      "--font-size-2xl": {
+        "value": "24px",
+        "usage": "H3, card titles, newsletter heading",
+        "evidence": "style.css h3",
+        "confidence": "High"
+      },
+      "--font-size-3xl": {
+        "value": "32px",
+        "usage": "Section titles (H2) on desktop",
+        "evidence": "computed h2 2rem at >=1200px",
+        "confidence": "High"
+      },
+      "--font-size-4xl": {
+        "value": "40px",
+        "usage": "Hero title",
+        "evidence": "computed hero H2 at >=768px",
+        "confidence": "High"
+      },
+      "--font-size-5xl": {
+        "value": "42px",
+        "usage": "Page title (h1.title)",
+        "evidence": "style.css h1.title",
+        "confidence": "High"
+      },
+      "--font-size-6xl": {
+        "value": "50px",
+        "usage": "Large multi-line heading (Title option large-multiline-heading) from 768px",
+        "evidence": "About page Core Values heading lines (computed 50px/60px)",
+        "confidence": "High"
+      },
+      "--line-height-tight": {
+        "value": "1.15",
+        "usage": "Hero title",
+        "evidence": "computed 46px / 40px",
+        "confidence": "Medium"
+      },
+      "--line-height-heading": {
+        "value": "1.2",
+        "usage": "Headings",
+        "evidence": "computed 38.4/32, 28.8/24, 21.6/18, 50.4/42",
+        "confidence": "High"
+      },
+      "--line-height-body": {
+        "value": "1.4",
+        "usage": "Body copy and list items",
+        "evidence": "style.css body line-height 1.4",
+        "confidence": "High"
+      },
+      "--letter-spacing-label": {
+        "value": "1px",
+        "usage": "Uppercase form labels and tags",
+        "evidence": "computed .form-label, .tag",
+        "confidence": "High"
+      },
+      "--letter-spacing-eyebrow": {
+        "value": "2px",
+        "usage": "Uppercase footer column headings",
+        "evidence": "style.css footer .ft-col h3",
+        "confidence": "High"
+      },
+      "--body-font-size": {
+        "value": "14px",
+        "responsive": {
+          "(width >= 768px)": "16px"
+        },
+        "usage": "Body copy (mobile-first)",
+        "evidence": "style.css body 16px; 14px at <=767.98px",
+        "confidence": "High"
+      },
+      "--heading-page-size": {
+        "value": "30px",
+        "responsive": {
+          "(width >= 768px)": "42px"
+        },
+        "usage": "H1 page title (mobile-first)",
+        "evidence": "style.css h1.title 42px; 30px at <=767.98px",
+        "confidence": "High"
+      },
+      "--heading-section-size": {
+        "value": "18px",
+        "responsive": {
+          "(width >= 768px)": "calc(1.325rem + 0.9vw)",
+          "(width >= 1200px)": "32px"
+        },
+        "usage": "Section H2 (mobile-first; Bootstrap RFS between 768 and 1199px)",
+        "evidence": "computed 18px @375, 28.1px @768, 30.4px @1024, 32px @1200+",
+        "confidence": "High"
+      },
+      "--heading-hero-size": {
+        "value": "32px",
+        "responsive": {
+          "(width >= 768px)": "40px"
+        },
+        "usage": "Hero H2 (mobile-first)",
+        "evidence": "computed 32px @375, 40px @768+",
+        "confidence": "High"
+      },
+      "--heading-card-size": {
+        "value": "18px",
+        "responsive": {
+          "(width >= 1200px)": "24px"
+        },
+        "usage": "Offer/news card H4 (mobile-first)",
+        "evidence": "computed 18px below 1200px, 24px at 1200px+",
+        "confidence": "High"
+      },
+      "--heading-large-size": {
+        "value": "28px",
+        "responsive": {
+          "(width >= 1200px)": "40px"
+        },
+        "usage": "Large titles (Title option text-lg): offer page titles, any heading level",
+        "evidence": "source h2.title.text-lg on the offer pages (28px, 40px from 1200px)",
+        "confidence": "High"
+      },
+      "--line-height-relaxed": {
+        "value": "1.5",
+        "usage": "Buttons, form inputs and choices, tiles popover, modal title",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--font-family-campaign": {
+        "value": "arial, sans-serif",
+        "usage": "Campaign text (the source renders its campaigns in Arial)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--font-weight-campaign-bold": {
+        "value": "700",
+        "usage": "Campaign bold text and labels",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--font-size-campaign-small": {
+        "value": "11pt",
+        "usage": "Campaign small text: item and planner text, badges",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--font-size-campaign-label": {
+        "value": "10pt",
+        "usage": "Campaign labels: eyebrows, panel title, slider label",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--letter-spacing-campaign": {
+        "value": "1.5px",
+        "usage": "Campaign label spacing: panel title, summary eyebrow",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--font-family-campaign-accent": {
+        "value": "georgia, serif",
+        "usage": "Gold serif italic accent words in campaign headings (Campaign, Title editorial)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign block and the Title editorial option",
+        "confidence": "High"
+      },
+      "--font-size-campaign-heading": {
+        "value": "28pt",
+        "usage": "Campaign light maroon headings (Campaign, Title editorial)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign block and the Title editorial option",
+        "confidence": "High"
+      },
+      "--line-height-loose": {
+        "value": "1.6",
+        "usage": "Campaign intro and card text (Campaign intro, Cards connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--line-height-campaign-copy": {
+        "value": "1.9",
+        "usage": "Campaign body copy (section style centered-copy, Title callout intro)",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__body line-height 1.9)",
+        "confidence": "High"
+      },
+      "--font-size-campaign-card-title": {
+        "value": "16pt",
+        "usage": "Campaign wide card titles (Cards connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--font-size-campaign-text": {
+        "value": "11.5pt",
+        "usage": "Campaign body text (Campaign text, Cards connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--font-size-campaign-note": {
+        "value": "9.5pt",
+        "usage": "Campaign small notes (Planner slider ticks, Cards connectivity footnotes)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--font-size-campaign-md": {
+        "value": "13pt",
+        "usage": "Campaign medium text: Promo text from 768px, Cards privilege titles",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--font-size-campaign-lg": {
+        "value": "20pt",
+        "usage": "Promo heading on mobile",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      }
+    },
+    "spacing": {
+      "--spacing-1": {
+        "value": "2px",
+        "usage": "Label-to-input gap, list item block padding, tag block padding",
+        "evidence": "computed (x48 on home)",
+        "confidence": "High"
+      },
+      "--spacing-2": {
+        "value": "5px",
+        "usage": "Button block padding, breadcrumb item padding",
+        "evidence": "computed; style.css .btn",
+        "confidence": "High"
+      },
+      "--spacing-3": {
+        "value": "8px",
+        "usage": "Heading margin-bottom (H3/H4), icon gaps",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--spacing-4": {
+        "value": "10px",
+        "usage": "Small gaps, button inline padding in header",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--spacing-5": {
+        "value": "12px",
+        "usage": "Container padding (Bootstrap half gutter), select padding",
+        "evidence": "computed .container-fluid padding",
+        "confidence": "High"
+      },
+      "--spacing-6": {
+        "value": "15px",
+        "usage": "Footer heading margin, mobile container padding",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--spacing-7": {
+        "value": "20px",
+        "usage": "Paragraph margin-bottom, card padding, button inline padding",
+        "evidence": "style.css p { margin-bottom: 20px }",
+        "confidence": "High"
+      },
+      "--spacing-8": {
+        "value": "25px",
+        "usage": "Input inline padding, accordion row padding, mobile section padding",
+        "evidence": "computed",
+        "confidence": "High"
+      },
+      "--spacing-9": {
+        "value": "30px",
+        "usage": "Title-wrapper margin, button padding (lg)",
+        "evidence": "style.css section .title-wrapper",
+        "confidence": "High"
+      },
+      "--spacing-10": {
+        "value": "35px",
+        "usage": "Section H2 margin-bottom (desktop), default section padding",
+        "evidence": "style.css section / section h2",
+        "confidence": "High"
+      },
+      "--spacing-11": {
+        "value": "50px",
+        "usage": "Section padding (desktop), wide container padding, footer top padding",
+        "evidence": "style.css section @>=992px, footer",
+        "confidence": "High"
+      },
+      "--spacing-12": {
+        "value": "80px",
+        "usage": "Large feature section padding",
+        "evidence": "computed (x8 on home); custom.css .chef-section",
+        "confidence": "Medium"
+      },
+      "--section-padding-block": {
+        "value": "25px",
+        "responsive": {
+          "(width >= 768px)": "35px",
+          "(width >= 992px)": "50px"
+        },
+        "usage": "Vertical section padding (mobile-first)",
+        "evidence": "style.css section: 25px @<=767, 35px default, 50px @>=992",
+        "confidence": "High"
+      },
+      "--section-title-gap": {
+        "value": "25px",
+        "responsive": {
+          "(width >= 992px)": "35px"
+        },
+        "usage": "Space below a section H2 (mobile-first)",
+        "evidence": "style.css section h2: 25px default, 35px @>=992",
+        "confidence": "High"
+      },
+      "--section-inset-padding": {
+        "value": "0",
+        "responsive": {
+          "(width >= 768px)": "15px",
+          "(width >= 992px)": "70px"
+        },
+        "usage": "Side padding of the inset section style (the source offer page body, section.offer)",
+        "evidence": "source section.offer padding: 25px 0 / 25px 15px @768 / 0 70px 50px @992",
+        "confidence": "High"
+      },
+      "--spacing-stack": {
+        "value": "24px",
+        "usage": "Space between stacked content: featured carousel media and heading, footer column text, lounge list actions",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--spacing-bootstrap-3": {
+        "value": "16px",
+        "usage": "Bootstrap spacer 3 (1rem): form row gap, space above a large multi-line title",
+        "evidence": "source utility classes g-3, mt-3 (form, About Core Values)",
+        "confidence": "High"
+      },
+      "--spacing-bootstrap-5": {
+        "value": "48px",
+        "usage": "Bootstrap spacer 5 (3rem): featured carousel gutter and large-text title gap, space below a large multi-line title",
+        "evidence": "source utility classes gx-5, mb-5 (featured card, About Core Values)",
+        "confidence": "High"
+      },
+      "--button-large-padding-block": {
+        "value": "9px",
+        "usage": "Large buttons (source .btnLg): block padding, also the featured carousel and tiles buttons",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--spacing-campaign-columns": {
+        "value": "40px",
+        "usage": "Gap between the 7:5 columns from 768px",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--spacing-campaign-band-block": {
+        "value": "40px",
+        "usage": "Section style band: band top/bottom padding; also the space below a Title editorial header",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign block and the Title editorial option",
+        "confidence": "High"
+      },
+      "--spacing-campaign-band-inline": {
+        "value": "8%",
+        "usage": "Section style band: band side padding (of the content width)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign block and the Title editorial option",
+        "confidence": "High"
+      },
+      "--spacing-campaign-band": {
+        "value": "var(--spacing-campaign-band-block) var(--spacing-campaign-band-inline)",
+        "usage": "Campaign band padding shorthand (Campaign, Planner)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--spacing-campaign-xs": {
+        "value": "6px",
+        "usage": "Campaign small gaps: eyebrow pill padding, eyebrow/heading margins",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--spacing-campaign-gap": {
+        "value": "18px",
+        "usage": "Campaign paragraph and heading gap (Campaign, Title editorial)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign block and the Title editorial option",
+        "confidence": "High"
+      },
+      "--spacing-campaign-panel-block": {
+        "value": "28px",
+        "usage": "Campaign panel space above and below, above 600px (section style panel)",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__section padding, __container max-width 90%/92% with 24px padding)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-panel-block-sm": {
+        "value": "22px",
+        "usage": "Campaign panel space above and below, at 600px and below (section style panel)",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__section padding, __container max-width 90%/92% with 24px padding)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-panel-inline": {
+        "value": "5%",
+        "usage": "Campaign panel side inset, plus --spacing-stack, above 768px (section style panel)",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__section padding, __container max-width 90%/92% with 24px padding)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-panel-inline-sm": {
+        "value": "4%",
+        "usage": "Campaign panel side inset, plus --spacing-stack, at 768px and below (section style panel)",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__section padding, __container max-width 90%/92% with 24px padding)",
+        "confidence": "High"
+      },
+      "--size-campaign-callout-max": {
+        "value": "720px",
+        "usage": "Width limit of a campaign call-to-action: Title callout heading and box, section style boxed-copy",
+        "evidence": "source West Kowloon campaign CSS (.ppg-ppl-westkowloon-lounge__cta-block max-width 720px)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-card": {
+        "value": "36px",
+        "usage": "Wide campaign card padding from 768px (Cards connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-promo-block": {
+        "value": "60px",
+        "responsive": {
+          "(width >= 768px)": "var(--spacing-12) (80px)"
+        },
+        "usage": "Promo box top/bottom padding",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-promo-inline": {
+        "value": "var(--spacing-stack) (24px)",
+        "responsive": {
+          "(width >= 768px)": "var(--spacing-campaign-band-block) (40px)"
+        },
+        "usage": "Promo box side padding",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--spacing-campaign-button-label": {
+        "value": "calc(0.278em + var(--letter-spacing-campaign))",
+        "usage": "Extra side padding of a campaign button: the source label has a no-break space on each side",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      }
+    },
+    "layout": {
+      "--container-max-width": {
+        "value": "1390px",
+        "usage": "Standard content container (.container-fluid)",
+        "evidence": "style.css .container-fluid max-width",
+        "confidence": "High"
+      },
+      "--container-wide-max-width": {
+        "value": "1490px",
+        "usage": "Wide container used by newsletter/feature bands",
+        "evidence": "style.css .container-fluid.long-container",
+        "confidence": "High"
+      },
+      "--container-narrow-max-width": {
+        "value": "860px",
+        "usage": "Narrow reading container (.sm-container)",
+        "evidence": "style.css .container.sm-container @>=992px",
+        "confidence": "Low"
+      },
+      "--container-padding": {
+        "value": "15px",
+        "responsive": {
+          "(width >= 768px)": "12px"
+        },
+        "usage": "Container inline padding (mobile-first)",
+        "evidence": "computed 12px @>=768, 15px @<768",
+        "confidence": "High"
+      },
+      "--container-wide-padding": {
+        "value": "0",
+        "responsive": {
+          "(width >= 768px)": "50px"
+        },
+        "usage": "Wide container inline padding (mobile-first)",
+        "evidence": "computed 50px @>=768, 0 @<768",
+        "confidence": "High"
+      },
+      "--grid-gutter": {
+        "value": "24px",
+        "usage": "Bootstrap 5 row gutter (1.5rem)",
+        "evidence": "bootstrap.min.css v5.3.2 --bs-gutter-x",
+        "confidence": "High"
+      },
+      "--nav-height-desktop": {
+        "value": "108px",
+        "usage": "Desktop header height, top of page (>=1200px)",
+        "evidence": "computed .wsmainfull; style.css",
+        "confidence": "High"
+      },
+      "--nav-height-desktop-scrolled": {
+        "value": "70px",
+        "usage": "Desktop header height after scroll (.fixedTop)",
+        "evidence": "computed after scrollY 600",
+        "confidence": "High"
+      },
+      "--nav-height-mobile": {
+        "value": "122px",
+        "usage": "Mobile promo strip (40px) + mobile header (82px)",
+        "evidence": "computed at 375px",
+        "confidence": "High"
+      },
+      "--z-header": {
+        "value": "99",
+        "usage": "Fixed desktop header",
+        "evidence": "computed .wsmainfull z-index",
+        "confidence": "High"
+      },
+      "--z-megamenu": {
+        "value": "1000",
+        "usage": "Mega menu / mobile drawer",
+        "evidence": "computed .wsmegamenu, .wsmenu",
+        "confidence": "High"
+      },
+      "--modal-padding": {
+        "value": "16px",
+        "usage": "Modal and View Profile panel header and body padding (Bootstrap modal)",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--modal-margin-top": {
+        "value": "28px",
+        "usage": "Modal and View Profile panel top margin from 576px (Bootstrap modal)",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      },
+      "--size-campaign-icon-box": {
+        "value": "44px",
+        "usage": "Campaign icon boxes and badges (Campaign items, Cards privilege and connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--size-campaign-promo-heading-max": {
+        "value": "800px",
+        "usage": "Promo heading max width",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--size-campaign-promo-text-max": {
+        "value": "600px",
+        "usage": "Promo text max width",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--size-campaign-button-icon": {
+        "value": "16px",
+        "usage": "Arrow icon in a campaign button (Promo)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--container-medium-max-width": {
+        "value": "1100px",
+        "usage": "Section style medium-width: the partner campaign container (content up to 1060px)",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .container max-width",
+        "confidence": "High"
+      }
+    },
+    "radius": {
+      "--radius-xs": {
+        "value": "6px",
+        "usage": "Pagination links, help cards, badges",
+        "evidence": "computed .page-link, .helpCard (Bootstrap)",
+        "confidence": "High"
+      },
+      "--radius-sm": {
+        "value": "12px",
+        "usage": "Select fields in booking widget",
+        "evidence": "computed select",
+        "confidence": "Medium"
+      },
+      "--radius-md": {
+        "value": "15px",
+        "usage": "Offer images, partner cards",
+        "evidence": "style.css .offerImg; computed .partners-card",
+        "confidence": "High"
+      },
+      "--radius-lg": {
+        "value": "20px",
+        "usage": "Tags, newsletter inputs, rounded utility",
+        "evidence": "style.css .tag, .rounded",
+        "confidence": "High"
+      },
+      "--radius-input": {
+        "value": "25px",
+        "usage": "Form inputs, selects and textareas",
+        "evidence": "computed contact/sign-up/group booking",
+        "confidence": "High"
+      },
+      "--radius-xl": {
+        "value": "30px",
+        "usage": "Buttons (pill), newsletter panel",
+        "evidence": "style.css .btn-primary, .newsletter",
+        "confidence": "High"
+      },
+      "--radius-pill": {
+        "value": "999px",
+        "usage": "Fully rounded chips",
+        "evidence": "computed (x7 home, x20 passes)",
+        "confidence": "Medium"
+      },
+      "--radius-circle": {
+        "value": "50%",
+        "usage": "Avatars, radio/checkbox, icon buttons",
+        "evidence": "computed .form-check-input",
+        "confidence": "High"
+      },
+      "--radius-campaign": {
+        "value": "16px",
+        "usage": "Campaign panel and planner card corners",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container), shared by the Campaign and Planner blocks",
+        "confidence": "High"
+      },
+      "--radius-campaign-sm": {
+        "value": "8px",
+        "usage": "Small campaign corners: icon boxes (Campaign items, Cards connectivity) and the Promo button",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--radius-campaign-panel": {
+        "value": "10px",
+        "usage": "Partner campaign panel corners: section style soft-panel",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .section-alt, .cta-container border-radius",
+        "confidence": "High"
+      }
+    },
+    "shadows": {
+      "--shadow-image": {
+        "value": "0 5px 12px rgb(0 0 0 / 30%)",
+        "usage": "Offer card images",
+        "evidence": "style.css .offerImg; computed x12 on home",
+        "confidence": "High"
+      },
+      "--shadow-card": {
+        "value": "0 4px 24px rgb(0 0 0 / 10%)",
+        "usage": "Elevated booking/product card",
+        "evidence": "computed .booking-widget-featured-card",
+        "confidence": "Medium"
+      },
+      "--shadow-sm": {
+        "value": "0 4px 6px -1px rgb(0 0 0 / 5%)",
+        "usage": "Lounge listing cards",
+        "evidence": "computed on city/lounge page (x4)",
+        "confidence": "Low"
+      },
+      "--shadow-focus": {
+        "value": "0 0 0 4px var(--color-focus-ring)",
+        "usage": "Focus ring for inputs (Bootstrap default)",
+        "evidence": "computed input:focus",
+        "confidence": "High"
+      },
+      "--shadow-campaign-card": {
+        "value": "0 4px 16px rgb(0 0 0 / 2%)",
+        "usage": "Wide campaign cards (Cards connectivity)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container)",
+        "confidence": "High"
+      },
+      "--shadow-campaign-button": {
+        "value": "0 4px 14px rgb(0 0 0 / 18%)",
+        "usage": "Gold campaign button (Promo)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--shadow-campaign-button-hover": {
+        "value": "0 8px 24px rgb(0 0 0 / 28%)",
+        "usage": "Gold campaign button on hover/focus (Promo)",
+        "evidence": "source Rogers Bank campaign CSS (#ppl-campaign-container .premium-cta-box)",
+        "confidence": "High"
+      },
+      "--shadow-campaign-soft": {
+        "value": "0 3px 15px rgb(0 0 0 / 4%)",
+        "usage": "Soft shadow of partner campaign cards: Cards steps and top-accent",
+        "evidence": "source CTBC Reward campaign CSS (#ctbc-campaign-container, inline stylesheet): .process-step, .benefit-card box-shadow",
+        "confidence": "High"
+      }
+    },
+    "motion": {
+      "--duration-fast": {
+        "value": "0.15s",
+        "usage": "Form controls, button color transitions (Bootstrap)",
+        "evidence": "computed .btn/.form-control transition",
+        "confidence": "High"
+      },
+      "--duration-normal": {
+        "value": "0.25s",
+        "usage": "Links and most interactive elements",
+        "evidence": "style.css a { transition: all 0.25s ease-in-out }",
+        "confidence": "High"
+      },
+      "--duration-medium": {
+        "value": "0.3s",
+        "usage": "Button hover inversion",
+        "evidence": "style.css .btn-primary:hover transition 0.3s",
+        "confidence": "High"
+      },
+      "--duration-slow": {
+        "value": "0.5s",
+        "usage": "Header background, nav links, mega menu",
+        "evidence": "computed .wsmainfull, .wsmegamenu",
+        "confidence": "High"
+      },
+      "--ease-standard": {
+        "value": "ease-in-out",
+        "usage": "Default easing across the site",
+        "evidence": "computed (all 0.25s ease-in-out x58)",
+        "confidence": "High"
+      },
+      "--ease-emphasized": {
+        "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "usage": "Carousel/slide transform",
+        "evidence": "computed transform 0.65s (x1)",
+        "confidence": "Low"
+      },
+      "--duration-short": {
+        "value": "0.2s",
+        "usage": "Featured carousel arrows, lounge list dots",
+        "evidence": "refactor 2026-10-07: shared by several components",
+        "confidence": "High"
+      }
+    }
+  }
+}

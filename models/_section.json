@@ -1,0 +1,209 @@
+{
+  "definitions": [
+    {
+      "title": "Section",
+      "id": "section",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/section/v1/section",
+            "template": {
+              "model": "section"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "section",
+      "fields": [
+        {
+          "component": "text",
+          "name": "name",
+          "label": "Section Name",
+          "description": "The label shown for this section in the Content Tree"
+        },
+        {
+          "component": "multiselect",
+          "name": "style",
+          "label": "Style",
+          "options": [
+            {
+              "name": "Band",
+              "value": "band"
+            },
+            {
+              "name": "Medium width",
+              "value": "medium-width"
+            },
+            {
+              "name": "Fixed width",
+              "value": "fixed-width"
+            },
+            {
+              "name": "Wide",
+              "value": "wide"
+            },
+            {
+              "name": "Inset",
+              "value": "inset"
+            },
+            {
+              "name": "Lead copy",
+              "value": "lead-copy"
+            },
+            {
+              "name": "Boxed copy",
+              "value": "boxed-copy"
+            },
+            {
+              "name": "Card copy",
+              "value": "card-copy"
+            },
+            {
+              "name": "Centered copy",
+              "value": "centered-copy"
+            },
+            {
+              "name": "Fine print",
+              "value": "fine-print"
+            },
+            {
+              "name": "Divided",
+              "value": "divided"
+            },
+            {
+              "name": "Divider",
+              "value": "divider"
+            },
+            {
+              "name": "Flush top",
+              "value": "flush-top"
+            },
+            {
+              "name": "Bottom spacing",
+              "value": "bottom-spacing"
+            }
+          ]
+        },
+        {
+          "component": "select",
+          "name": "background",
+          "label": "Background",
+          "valueType": "string",
+          "value": "",
+          "options": [
+            {
+              "name": "None",
+              "value": ""
+            },
+            {
+              "name": "Grey",
+              "value": "grey"
+            },
+            {
+              "name": "Maroon",
+              "value": "maroon"
+            }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "modal",
+          "label": "Modal name",
+          "description": "Makes this section a pop-up, opened by any #name link or button (e.g. book-now). Leave empty for a normal section."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "description",
+          "label": "Description",
+          "description": "Help text for authors (e.g. what the header code takes from this section)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "section-name",
+          "label": "Section key",
+          "description": "Identifies the section for the site's code (e.g. footer-newsletter)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "hide-on",
+          "label": "Hide on",
+          "description": "Page paths where this section is hidden, comma separated (e.g. /en-uk/sign-up-successful-page)"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "section",
+      "components": [
+        "button",
+        "image",
+        "text",
+        "title",
+        "accordion",
+        "add-ons",
+        "book-now",
+        "book-your-visit",
+        "booking-form",
+        "booking-list",
+        "booking-steps",
+        "booking-widget",
+        "branding-card",
+        "breadcrumb",
+        "buttons",
+        "campaign",
+        "cancel-booking",
+        "cancel-booking-confirmation",
+        "cards",
+        "carousel-cards",
+        "checkout",
+        "columns",
+        "contact-form",
+        "cookie-consent",
+        "directory",
+        "divider",
+        "dropdown",
+        "edit-booking",
+        "embed-code",
+        "featured-carousel",
+        "form",
+        "fragment",
+        "hero",
+        "hsbcoffer",
+        "image-block",
+        "lounge-list",
+        "media-slider",
+        "newsletter",
+        "offer-list",
+        "partner-feature-cards",
+        "partner-festival-content",
+        "partner-password",
+        "partner-travel-package",
+        "pass-finder",
+        "planner",
+        "product-passes",
+        "profile-form",
+        "promo",
+        "property-detail",
+        "property-filter",
+        "property-list",
+        "quick-buy",
+        "responsive-content",
+        "side-nav",
+        "signup-form",
+        "status-page",
+        "tiles",
+        "title-block",
+        "view-booking"
+      ]
+    }
+  ]
+}

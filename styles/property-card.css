@@ -1,0 +1,570 @@
+/* property card: a property's card, as the source city pages' (scripts/property-card.js): a photo
+   slider (scripts/properties.js buildSlider) and the details (badge, name, location, hours, icons,
+   note, features with "+N more", price, View). Plaza Premium First cards are green.
+   Loaded by the blocks that show property cards. */
+.property-card {
+  --property-card-tag-bg: color-mix(in srgb, var(--color-brand-primary-action) 10%, transparent);
+  --property-card-shadow: 0 4px 6px -1px rgb(0 0 0 / 5%);
+  --property-card-shadow-hover: var(--shadow-card-hover);
+  --property-card-bg-hover: #d9d9d9;
+  --property-card-lift: var(--lift-card-hover);
+  --property-card-border: var(--color-border-card);
+  --property-card-border-bottom: #ccc;
+  --property-card-gallery-ratio: var(--ratio-property-photo);
+  --property-card-icon: 16px;
+  --property-card-chevron: 32px;
+  --property-card-dot: 8px;
+  --property-card-dot-hit: 28px;
+  --property-card-feature-icon: 50px;
+  --property-card-promo-height: 32px;
+  --property-card-tip-width: 220px;
+  --property-card-view-width: 120px;
+  --property-card-tag-size: 9px;
+  --property-card-tag-padding: 6px 12px;
+  --property-card-tag-row-gap: 9px;
+  --property-card-tag-spacing: 1px;
+  --property-card-dot-gap: 3px;
+  --property-card-tip-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  --property-card-more-width: 300px;
+  --property-card-more-shadow: 0 6px 15px -6px rgb(0 0 0 / 20%);
+  --property-card-arrow: 6px;
+  --property-card-check-width: 10.5px;
+  --property-card-check-height: 12px;
+  --property-card-dots-shade: inset 0 -25px 25px rgb(0 0 0 / 65%);
+  --property-card-accent: var(--color-brand-primary);
+  --property-card-action: var(--color-brand-primary-action);
+
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-6);
+  margin: 0 0 var(--spacing-9);
+  padding: var(--spacing-5);
+  border: var(--base-border-width) solid var(--property-card-border);
+  border-bottom-color: var(--property-card-border-bottom);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-background);
+  box-shadow: var(--property-card-shadow);
+  transition:
+    transform var(--duration-short),
+    box-shadow var(--duration-short),
+    background-color var(--duration-normal) ease-in;
+}
+
+/* lifts and greys on hover, as the source (not a lounge in the cart: it can't be opened) */
+.property-card:not(.is-in-cart):hover {
+  background-color: var(--property-card-bg-hover);
+  box-shadow: var(--property-card-shadow-hover);
+  transform: translateY(var(--property-card-lift));
+}
+
+.property-card-first {
+  --property-card-accent: var(--color-brand-first);
+  --property-card-action: var(--color-brand-first);
+}
+
+.property-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.property-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-6);
+}
+
+/* journey badge, with its explanation at the right on hover or focus */
+.property-card-badge {
+  position: relative;
+  display: inline-flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  margin: 0 0 var(--spacing-2);
+  padding: calc(var(--spacing-1) * 2) var(--spacing-4);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-light);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* (5px below the label and 2px lower, as the source: a 27px tall badge) */
+.property-card-badge-label {
+  position: relative;
+  inset-block-start: var(--spacing-1);
+  margin-bottom: var(--spacing-2);
+}
+
+.property-card-badge-icon {
+  width: var(--property-card-icon);
+  height: var(--property-card-icon);
+  background-color: currentcolor;
+  mask: url('../../icons/plane.svg') center / contain no-repeat;
+}
+
+.property-card-badge-departure .property-card-badge-icon {
+  rotate: -45deg;
+}
+
+.property-card-badge-arrival .property-card-badge-icon {
+  rotate: 90deg;
+}
+
+.property-card-badge-tip {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + var(--spacing-3));
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--property-card-tip-width);
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-campaign-ink);
+  box-shadow: var(--property-card-tip-shadow);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  translate: 0 -50%;
+}
+
+/* (not just invisible: it would widen the page) */
+.property-card-badge:not(:hover, :focus-visible) .property-card-badge-tip {
+  display: none;
+}
+
+.property-card-title {
+  margin: 0 0 var(--spacing-2);
+  color: var(--color-text-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.1;
+}
+
+.property-card-first .property-card-title {
+  color: var(--property-card-accent);
+}
+
+.property-card-title a:any-link {
+  color: inherit;
+}
+
+.property-card-title a:hover {
+  text-decoration: underline;
+}
+
+.property-card-location {
+  margin: 0 0 var(--spacing-7);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+}
+
+.property-card-hours {
+  margin: 0 0 var(--spacing-2);
+  color: var(--property-card-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  text-transform: uppercase;
+}
+
+.property-card-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  align-items: center;
+  padding-top: var(--spacing-4);
+}
+
+.property-card-icon {
+  width: var(--property-card-feature-icon);
+  height: var(--property-card-feature-icon);
+}
+
+.property-card-promo {
+  width: auto;
+  height: var(--property-card-promo-height);
+}
+
+.property-card-note {
+  margin: var(--spacing-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-body);
+}
+
+/* the grey hover background is too light for the muted note */
+.property-card:not(.is-in-cart):hover .property-card-note {
+  color: var(--color-text);
+}
+
+/* feature tags: maroon-washed pills, the first five, then "+N more" */
+.property-card-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--property-card-tag-row-gap) var(--spacing-2);
+  margin: 0 0 var(--spacing-bootstrap-3);
+  padding: 0;
+  list-style: none;
+}
+
+.property-card-tag {
+  display: inline-block;
+  padding: var(--property-card-tag-padding);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--property-card-tag-bg);
+  color: var(--property-card-accent);
+  font-size: var(--property-card-tag-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  letter-spacing: var(--property-card-tag-spacing);
+  text-transform: uppercase;
+}
+
+.property-card-more {
+  position: relative;
+}
+
+.property-card-more .property-card-tag {
+  cursor: pointer;
+}
+
+/* while its panel is shown, the button fills with the View button's colour, as the source */
+.property-card-more .property-card-tag:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background-color: var(--property-card-action);
+  color: var(--color-text-inverse);
+}
+
+/* the other features: a light panel as the source's features tooltip, sized to its content (at
+   most 300px), centred above the button with an arrow; at the right of the button (or the left)
+   when it doesn't fit above (placed by the script) */
+.property-card-more-panel {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--property-card-more-width);
+  padding: var(--spacing-7);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-warm);
+  box-shadow: var(--property-card-more-shadow);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+  text-align: start;
+}
+
+.property-card-more-panel[hidden] {
+  display: none;
+}
+
+/* the arrow: a 12px × 6px triangle in the panel's colour, pointing at the button */
+.property-card-more-panel::after {
+  content: '';
+  position: absolute;
+  border: var(--property-card-arrow) solid transparent;
+}
+
+.property-card-more-panel[data-placement='top']::after {
+  inset-block-start: 100%;
+  inset-inline-start: calc(var(--arrow) - var(--property-card-arrow));
+  border-block-end-width: 0;
+  border-block-start-color: var(--color-surface-warm);
+}
+
+.property-card-more-panel[data-placement='right']::after {
+  inset-block-start: calc(var(--arrow) - var(--property-card-arrow));
+  inset-inline-end: 100%;
+  border-inline-start-width: 0;
+  border-inline-end-color: var(--color-surface-warm);
+}
+
+.property-card-more-panel[data-placement='left']::after {
+  inset-block-start: calc(var(--arrow) - var(--property-card-arrow));
+  inset-inline-start: 100%;
+  border-inline-end-width: 0;
+  border-inline-start-color: var(--color-surface-warm);
+}
+
+.property-card-more-title {
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-text-strong);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+.property-card-more-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each item: a check, 8px, then the name, in the View button's colour */
+.property-card-more-panel li {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-1) var(--spacing-2);
+  color: var(--property-card-action);
+  font-weight: var(--font-weight-medium);
+}
+
+.property-card-more-check {
+  flex: none;
+  width: var(--property-card-check-width);
+  height: var(--property-card-check-height);
+  margin-inline-end: var(--spacing-3);
+  background-color: currentcolor;
+  mask: url('../../icons/check.svg') center / contain no-repeat;
+}
+
+.property-card-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--spacing-4);
+}
+
+.property-card-price {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-body);
+}
+
+.property-card-price strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.property-card-view {
+  margin: 0 0 0 auto;
+}
+
+.property-card-view a.button:any-link {
+  min-width: var(--property-card-view-width);
+  padding: var(--spacing-2) var(--spacing-6);
+  border: var(--base-border-width) solid transparent;
+  border-radius: var(--radius-xl);
+  background-color: var(--property-card-action);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-relaxed);
+  text-transform: capitalize;
+}
+
+.property-card-view a.button:any-link:is(:hover, :focus-visible) {
+  border-color: var(--property-card-action);
+  background-color: var(--color-background);
+  color: var(--property-card-action);
+}
+
+/* ---------- photo slider ---------- */
+.property-slider {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--property-card-gallery-ratio);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-warm);
+}
+
+.property-slider-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.6s ease-in-out;
+  touch-action: pan-y;
+}
+
+.property-slider-slide {
+  flex: 0 0 100%;
+  height: 100%;
+}
+
+.property-slider-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.property-slider-prev,
+.property-slider-next {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15%;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.property-slider-prev {
+  inset-inline-start: 0;
+}
+
+.property-slider-next {
+  inset-inline-end: 0;
+}
+
+.property-slider-prev:is(:hover, :focus-visible),
+.property-slider-next:is(:hover, :focus-visible) {
+  opacity: 0.9;
+}
+
+.property-slider-prev::before,
+.property-slider-next::before {
+  content: '';
+  width: var(--property-card-chevron);
+  height: var(--property-card-chevron);
+  background-color: var(--color-text-inverse);
+  mask: url('../../icons/chevron-left.svg') center / contain no-repeat;
+}
+
+.property-slider-next::before {
+  mask-image: url('../../icons/chevron-right.svg');
+}
+
+/* dots on a dark fade at the bottom */
+.property-slider-dots {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-9) 0 var(--spacing-2);
+  box-shadow: var(--property-card-dots-shade);
+  pointer-events: none;
+}
+
+.property-slider-dot {
+  position: relative;
+  width: var(--property-card-dot);
+  height: var(--property-card-dot-hit);
+  margin: 0 var(--property-card-dot-gap);
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.5;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.property-slider-dot::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: var(--property-card-dot);
+  height: var(--property-card-dot);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-background);
+  translate: 0 -50%;
+}
+
+.property-slider-dot[aria-current='true'] {
+  opacity: 1;
+}
+
+/* a lounge already in the cart (scripts/property-card.js showInCart), as the source's: the card
+   faded and out of reach, the message centred over it in maroon (medium, 18px) with a check */
+.property-card.is-in-cart {
+  --property-card-faded: 0.25;
+
+  position: relative;
+}
+
+.property-card.is-in-cart > :not(.property-card-in-cart) {
+  opacity: var(--property-card-faded);
+}
+
+.property-card .property-card-in-cart {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: var(--spacing-7);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.property-card .property-card-in-cart[hidden] {
+  display: none;
+}
+
+.property-card .property-card-in-cart-icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentcolor;
+  mask: url('../icons/check-circle.svg') center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .property-card,
+  .property-slider-track,
+  .property-slider-prev,
+  .property-slider-next {
+    transition: none;
+  }
+}
+
+/* hours above the badge on phones, as the source */
+@media (width < 768px) {
+  .property-card-hours {
+    order: -1;
+  }
+
+  .property-card-features {
+    padding-bottom: var(--spacing-4);
+  }
+}
+
+@media (width >=768px) {
+  .property-card {
+    grid-template-columns: calc((100% + var(--grid-gutter)) / 3 - var(--grid-gutter)) 1fr;
+    gap: var(--grid-gutter);
+  }
+
+  .property-card-price {
+    font-size: var(--font-size-md);
+  }
+
+  .property-card-price strong {
+    font-size: var(--font-size-xl);
+  }
+}
+
+@media (width >=992px) {
+  .property-card {
+    grid-template-columns: 1fr 1fr;
+  }
+}

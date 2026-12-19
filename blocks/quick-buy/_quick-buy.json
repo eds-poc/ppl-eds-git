@@ -1,0 +1,97 @@
+{
+  "definitions": [
+    {
+      "title": "Quick Buy",
+      "id": "quick-buy",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Quick Buy",
+              "model": "quick-buy",
+              "filter": "quick-buy"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Quick Buy Pass",
+      "id": "quick-buy-pass",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Quick Buy Pass",
+              "model": "quick-buy-pass"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "quick-buy",
+      "fields": [
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "header",
+          "value": "",
+          "label": "Header",
+          "description": "Optional. A heading and an intro line, shown centred above the passes"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "propertycode",
+          "value": "",
+          "label": "Property code",
+          "required": true,
+          "description": "The property code the passes service is asked with (e.g. PRPRTY1235)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "iatacode",
+          "value": "",
+          "label": "Airport (IATA) code",
+          "required": true,
+          "description": "The airport code the passes service is asked with (e.g. HKG)"
+        }
+      ]
+    },
+    {
+      "id": "quick-buy-pass",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "code",
+          "value": "",
+          "label": "Product code",
+          "description": "The pass's product code (e.g. PRD3705)"
+        },
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "text",
+          "value": "",
+          "label": "Tag and Best for",
+          "description": "The tag on the card (the first line, e.g. Most Popular), then a bulleted list of what the pass is best for"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "quick-buy",
+      "components": [
+        "quick-buy-pass"
+      ]
+    }
+  ]
+}

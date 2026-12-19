@@ -1,0 +1,95 @@
+{
+  "definitions": [
+    {
+      "title": "Embed Code",
+      "id": "embed-code",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Embed Code",
+              "filter": "embed-code"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Embed Code Item",
+      "id": "embed-code-item",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Embed Code Item",
+              "model": "embed-code-item"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "embed-code-item",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "type",
+          "label": "Type",
+          "value": "html",
+          "options": [
+            {
+              "name": "HTML (pasted embed code, any tags)",
+              "value": "html"
+            },
+            {
+              "name": "Script (file address or JavaScript code)",
+              "value": "script"
+            },
+            {
+              "name": "Style (file address or CSS code)",
+              "value": "style"
+            },
+            {
+              "name": "Iframe (page address)",
+              "value": "iframe"
+            }
+          ]
+        },
+        {
+          "component": "textarea",
+          "valueType": "string",
+          "name": "code",
+          "label": "Code or address",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "iframe-title",
+          "label": "Iframe title (iframes only, optional)",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "height",
+          "label": "Iframe height (iframes only, e.g. 600 or 80vh)",
+          "value": ""
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "embed-code",
+      "components": [
+        "embed-code-item"
+      ]
+    }
+  ]
+}

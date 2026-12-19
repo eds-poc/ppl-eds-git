@@ -1,0 +1,70 @@
+{
+  "definitions": [
+    {
+      "title": "Add-ons",
+      "id": "add-ons",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Add-ons",
+              "model": "add-ons",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "add-ons",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "title",
+          "label": "Title",
+          "description": "Default: Additional Services (shown in capitals)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "add",
+          "label": "Add button",
+          "description": "Default: Add"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "remove",
+          "label": "Remove button",
+          "description": "Default: Remove"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "quantity",
+          "label": "Quantity label",
+          "description": "Default: Quantity"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "total",
+          "label": "Service total label",
+          "description": "Default: Service total"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "failed",
+          "label": "Add failed message",
+          "description": "Default: Unable to add service. Please try again."
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

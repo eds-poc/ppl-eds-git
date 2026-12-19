@@ -1,0 +1,615 @@
+.columns > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.columns img {
+  width: 100%;
+}
+
+.columns > div > div {
+  order: 1;
+}
+
+.columns > div > .columns-img-col {
+  order: 0;
+}
+
+.columns > div > .columns-img-col img {
+  display: block;
+}
+
+@media (width >= 900px) {
+  .columns > div {
+    align-items: center;
+    flex-direction: unset;
+    gap: var(--grid-gutter);
+  }
+
+  .columns > div > div {
+    flex: 1;
+    order: unset;
+  }
+}
+
+/* option boxed: each column is a white box with a thin border, as the source FAQ help cards
+   (`.card-wrapper .helpCard`): 20px padding, 6px corners, 16px text (20px from 768px) and a link
+   on its own line in bold black. Stacked 15px apart on mobile, side by side (24px apart, the same
+   height) from 768px. 50px from the content above, at every width */
+.columns.boxed {
+  /* one-off: the source's bold link (strong) */
+  --columns-boxed-link-weight: 700;
+
+  /* 50px from the content above: the previous section's bottom spacing plus this section's top
+     spacing, less what's over 50px (a negative margin from 768px) */
+  margin-top: calc(var(--spacing-11) - 2 * var(--section-padding-block));
+}
+
+.columns.boxed > div {
+  gap: var(--spacing-6);
+}
+
+.columns.boxed > div > * {
+  box-sizing: border-box;
+  padding: var(--spacing-7);
+  border: var(--base-border-width) solid var(--color-border-translucent);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-background);
+  color: var(--color-text-control);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+.columns.boxed p {
+  margin: 0;
+}
+
+.columns.boxed a:any-link {
+  color: var(--color-text-strong);
+  font-weight: var(--columns-boxed-link-weight);
+}
+
+@media (width >= 768px) {
+  .columns.boxed > div {
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--grid-gutter);
+  }
+
+  .columns.boxed > div > * {
+    flex: 1;
+    order: unset;
+    font-size: var(--font-size-xl);
+    justify-content: space-between;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* text-image variation: two columns, as the source About and landing pages. The image-only column
+   takes 5 of 12 columns and the other 7 (either order; without one, the last is the narrow one).
+   Stacked in the authored order on mobile, side by side from 768px. Images keep their own size;
+   an image-only column is aligned to its outer edge (left when first, right when last) */
+.columns.text-image {
+  --text-image-wide: calc((100% + var(--grid-gutter)) * 7 / 12 - var(--grid-gutter));
+  --text-image-narrow: calc((100% + var(--grid-gutter)) * 5 / 12 - var(--grid-gutter));
+}
+
+.columns.text-image > div {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.columns.text-image > div > div,
+.columns.text-image > div > .columns-img-col {
+  box-sizing: border-box;
+  flex: none;
+  order: unset;
+}
+
+.columns.text-image > div > div img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+
+.columns.text-image > div > .columns-img-col {
+  display: flex;
+}
+
+.columns.text-image > div > .columns-img-col:last-child {
+  justify-content: flex-end;
+}
+
+.columns.text-image > div > div > p:has(picture) {
+  margin-bottom: 0;
+}
+
+/* an image after text in a column: 50px below the text, as the source spacer */
+.columns.text-image > div > div > p:has(picture):not(:first-child) {
+  margin-top: var(--spacing-11);
+}
+
+/* text options: text-large (the source .fs-5, 16px on mobile, 20px from 768px) and text-medium (18px) */
+.columns.text-large > div > div {
+  font-size: var(--font-size-md);
+}
+
+.columns.text-medium > div > div {
+  font-size: var(--font-size-lg);
+}
+
+/* option row-spacing: the source landing pages' spacers, 30px below an image-only column and 40px
+   between rows */
+.columns.text-image.row-spacing > div > .columns-img-col {
+  padding-bottom: var(--spacing-9);
+}
+
+.columns.text-image.row-spacing > div + div {
+  /* one-off: the source landing pages' 40px between rows */
+  margin-top: 40px;
+}
+
+/* the source landing pages' text wrapper: text up to 700px wide (the column keeps its width) */
+.columns.text-image.row-spacing > div > div:not(.columns-img-col) > * {
+  /* one-off: the source .txtWrapper width */
+  max-width: 700px;
+}
+
+/* breakpoint-exception: option halves-on-mobile, the source's col-sm-6 halves from 576px */
+@media (width >= 576px) {
+  .columns.text-image.halves-on-mobile > div {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--grid-gutter);
+  }
+
+  .columns.text-image.halves-on-mobile > div > div {
+    flex: 0 0 calc((100% - var(--grid-gutter)) / 2);
+  }
+
+  .columns.text-image.halves-on-mobile.vertical-center > div {
+    align-items: center;
+  }
+}
+
+@media (width >= 768px) {
+  .columns.text-large > div > div {
+    font-size: var(--font-size-xl);
+  }
+
+  .columns.text-image:not(.stack-on-tablet) > div {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--grid-gutter);
+  }
+
+  .columns.text-image:not(.stack-on-tablet) > div > div {
+    flex: 0 0 var(--text-image-wide);
+  }
+
+  .columns.text-image.vertical-center:not(.stack-on-tablet) > div {
+    align-items: center;
+  }
+
+  .columns.text-image:not(.stack-on-tablet) > div > .columns-img-col,
+  .columns.text-image:not(.stack-on-tablet) > div:not(:has(> .columns-img-col)) > div:last-child {
+    flex-basis: var(--text-image-narrow);
+  }
+}
+
+/* option row-spacing from 992px: 50px between an image column and the text after it (source .txtWrapper) */
+@media (width >= 992px) {
+  .columns.text-image.row-spacing > div > .columns-img-col + div {
+    padding-left: var(--spacing-11);
+  }
+
+  /* the 700px wrapper includes that space */
+  .columns.text-image.row-spacing > div > .columns-img-col + div > * {
+    max-width: calc(700px - var(--spacing-11));
+  }
+}
+
+/* option stack-on-tablet: stacked until 992px (the source's col-lg columns) */
+@media (width >= 992px) {
+  .columns.text-image.stack-on-tablet > div {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--grid-gutter);
+  }
+
+  .columns.text-image.stack-on-tablet > div > div {
+    flex: 0 0 var(--text-image-wide);
+  }
+
+  .columns.text-image.stack-on-tablet.vertical-center > div {
+    align-items: center;
+  }
+
+  .columns.text-image.stack-on-tablet > div > .columns-img-col,
+  .columns.text-image.stack-on-tablet > div:not(:has(> .columns-img-col)) > div:last-child {
+    flex-basis: var(--text-image-narrow);
+  }
+}
+
+/* text-image headings: italic words are the source's gold accent (`span.yellow`, e.g. "Smart
+   Traveller" in "Elevate your Travels with Smart Traveller"), upright */
+.columns.text-image :is(h2, h3) em {
+  /* one-off: the source landing pages' gold */
+  color: #ffb54a;
+  font-style: normal;
+}
+
+/* option social: the source landing pages' Travel Smart band (`.social`): one row, a text cell
+   (heading, text, the social links with their icons, the hashtags), centred, and a photo cell.
+   Mobile first: the text, then the photo centred below it (250px wide, 300px from 576px); from
+   768px the photo at the bottom left (360px wide, the band's height from 992px) and the text in
+   the rest, from 40% of the band. The newsletter below sits right under the band: on the source
+   it covers the bottom of the photo (50px on phones, 30px from 768px), so that part is cut off.
+   The band starts 20px below the section above (`space-above`: 40px, the source's extra spacer on
+   the Connected to WiFi page); its links turn light grey on hover, as the source */
+.columns.social {
+  /* one-off: the source band's heading plum, photo widths, text inset, the newsletter's overlap and
+     the links' hover grey */
+  --columns-social-heading: #6e1e46;
+  --columns-social-photo: 250px;
+  --columns-social-inset: var(--spacing-9);
+  --columns-social-overlap: 50px;
+  --columns-social-link-hover: #cdcdcd;
+
+  text-align: center;
+}
+
+.columns.social > div:has(> div:not(.columns-img-col)) {
+  align-items: center;
+
+  /* the photo's bottom, under the newsletter on the source, is cut off */
+  overflow: hidden;
+}
+
+/* the band is the last thing above the newsletter: no section space below it. Above it, the
+   source's 20px from the section above (that section's bottom space included): the band's section
+   moves up by both sections' padding, less those 20px */
+main > .section:has(> .columns-wrapper > .columns.social) {
+  --columns-social-space-above: 20px;
+
+  margin-top: calc(var(--columns-social-space-above) - 2 * var(--section-padding-block));
+  padding-bottom: 0;
+}
+
+/* option space-above: 20px more above the band (the source's spacer on Connected to WiFi) */
+main > .section:has(> .columns-wrapper > .columns.social.space-above) {
+  --columns-social-space-above: 40px;
+}
+
+.columns.social > div > div:not(.columns-img-col) {
+  box-sizing: border-box;
+  width: 100%;
+  order: 0;
+  padding: var(--spacing-11) var(--columns-social-inset) 0;
+}
+
+/* the photo after the text, at the bottom (the source draws it as the band's background) */
+.columns.social > div > .columns-img-col:is(:first-child, :last-child) {
+  display: flex;
+  justify-content: center;
+  order: 1;
+  margin-bottom: calc(-1 * var(--columns-social-overlap));
+  padding: 0;
+}
+
+.columns.social .columns-img-col img {
+  width: var(--columns-social-photo);
+  max-width: 100%;
+  height: auto;
+}
+
+.columns.social > div > div:not(.columns-img-col) > h2 {
+  margin: 0 0 var(--spacing-3);
+  color: var(--columns-social-heading);
+  font-size: 26px;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+}
+
+.columns.social > div > div:not(.columns-img-col) > p:not(.button-wrapper) {
+  margin: 0 0 var(--spacing-7);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+/* the social links and the hashtags: a line each, 10px apart */
+.columns.social > div > div:not(.columns-img-col) > h2 + p ~ p:not(.button-wrapper) {
+  margin-bottom: var(--spacing-4);
+}
+
+.columns.social a:any-link {
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transition: color 0.25s ease-in-out;
+}
+
+/* hover and keyboard focus: the text light grey, no underline, the icons as they are (the source) */
+.columns.social a:any-link:is(:hover, :focus-visible) {
+  color: var(--columns-social-link-hover);
+  text-decoration: none;
+}
+
+/* the network icons, 30px, as the source */
+.columns.social a .icon {
+  width: 30px;
+  height: 30px;
+  vertical-align: middle;
+}
+
+@media (width >= 576px) {
+  .columns.social {
+    --columns-social-photo: 300px;
+  }
+
+  .columns.social > div > div:not(.columns-img-col) {
+    padding-top: 0;
+  }
+
+  .columns.social > div > div:not(.columns-img-col) > p:not(.button-wrapper) {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media (width >= 768px) {
+  .columns.social {
+    --columns-social-photo: 360px;
+    --columns-social-overlap: 30px;
+
+    /* into the newsletter's own 20px space above its panel, so the panel sits right under the band */
+    margin-bottom: calc(-1 * var(--spacing-7));
+  }
+
+  .columns.social > div:has(> div:not(.columns-img-col)) {
+    position: relative;
+    display: block;
+  }
+
+  /* the text from 40% of the band (the source's offset text wrapper), 80px above and 100px below;
+     the social links and the hashtags side by side in a centred 530px row (2/3 and 1/3), as the
+     source. The text sits above the photo (the source's background), so the photo never covers
+     the links */
+  .columns.social > div > div:not(.columns-img-col) {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-auto-flow: row dense;
+    grid-template-columns: 1fr minmax(0, 353px) minmax(0, 177px) 1fr;
+    align-content: start;
+    padding: 80px calc(var(--columns-social-inset) + var(--grid-gutter) / 2) calc(100px - var(--columns-social-overlap)) calc(40% + var(--spacing-3));
+  }
+
+  .columns.social > div > div:not(.columns-img-col) > h2,
+  .columns.social > div > div:not(.columns-img-col) > h2 + p:not(.button-wrapper) {
+    grid-column: 1 / -1;
+  }
+
+  /* the hashtags (lines without a link) on the right, the links on the left */
+  .columns.social > div > div:not(.columns-img-col) > h2 + p ~ p:not(.button-wrapper, :has(a)) {
+    grid-column: 3;
+  }
+
+  .columns.social > div > div:not(.columns-img-col) > h2 + p ~ p:not(.button-wrapper):has(a) {
+    grid-column: 2;
+  }
+
+  .columns.social > div > .columns-img-col:is(:first-child, :last-child) {
+    position: absolute;
+    bottom: calc(-1 * var(--columns-social-overlap));
+    left: -2.5%;
+    margin-bottom: 0;
+  }
+}
+
+@media (width >= 992px) {
+  /* the photo is the band's height, as the source's background (contain) */
+  .columns.social > div > div:not(.columns-img-col) {
+    padding-top: 160px;
+  }
+
+  .columns.social > div > .columns-img-col:is(:first-child, :last-child) {
+    top: 0;
+    left: 3%;
+  }
+
+  .columns.social .columns-img-col img {
+    width: auto;
+    height: 100%;
+  }
+}
+
+@media (width >= 1400px) {
+  .columns.social > div > .columns-img-col:is(:first-child, :last-child) {
+    left: 14%;
+  }
+}
+
+/* media-image variation: evenly sized image cards (e.g. logos) in a centred, wrapping grid, as the source partners
+   cards (up to 850px wide; 1 per row, 2 from 576px, 3 from 768px; a short last row is centred) */
+.columns.media-image {
+  --columns-media-image-per-row: 1;
+  --columns-media-image-gap: var(--grid-gutter);
+  --columns-media-image-slider: 0;
+
+  /* one-off: the source partners grid width */
+  max-width: 850px;
+  margin-inline: auto;
+}
+
+.columns.media-image .columns-media-image-viewport {
+  display: block;
+}
+
+.columns.media-image .columns-media-image-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-9) var(--columns-media-image-gap);
+
+  /* the source cards keep their 30px bottom margin below the last row */
+  margin: 0 0 var(--spacing-9);
+  padding: 0;
+  list-style: none;
+}
+
+.columns.media-image .columns-media-image-item {
+  flex: 0 0 calc((100% - var(--columns-media-image-gap) * (var(--columns-media-image-per-row) - 1)) / var(--columns-media-image-per-row));
+  min-width: 0;
+}
+
+.columns.media-image .columns-media-image-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  height: 165px;
+  padding: var(--spacing-11) var(--spacing-9);
+  border-radius: var(--radius-md);
+  background-color: var(--color-background);
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.columns.media-image .columns-media-image-card:hover {
+  transform: scale(1.1);
+}
+
+.columns.media-image .columns-media-image-card picture {
+  display: contents;
+}
+
+.columns.media-image .columns-media-image-card img {
+  width: auto;
+  height: auto;
+  max-width: 125px;
+  max-height: 100px;
+  object-fit: contain;
+}
+
+/* option "slider": below 768px the images become a looping, swipeable row with dots, as on the
+   source homepage (cards 250px, 300px from 520px, 15px apart, running off the right edge) */
+.columns.media-image.slider {
+  --columns-media-image-slider: 1;
+}
+
+.columns.media-image.slider .columns-media-image-viewport {
+  margin-right: calc(-1 * var(--container-padding));
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.columns.media-image.slider .columns-media-image-viewport.is-grabbing {
+  cursor: grab;
+}
+
+.columns.media-image.slider .columns-media-image-list {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: var(--spacing-6);
+}
+
+.columns.media-image.slider .columns-media-image-list.is-animating {
+  transition: transform var(--duration-normal) ease;
+}
+
+.columns.media-image.slider .columns-media-image-item {
+  flex: 0 0 250px;
+}
+
+.columns.media-image.is-slider .columns-media-image-item {
+  user-select: none;
+}
+
+.columns.media-image .columns-media-image-dots {
+  display: none;
+  margin: var(--spacing-7) 0;
+  text-align: center;
+}
+
+/* centred across the same bleed as the images, as on the source */
+.columns.media-image.is-slider .columns-media-image-dots {
+  display: block;
+  margin-right: calc(-1 * var(--container-padding));
+}
+
+.columns.media-image .columns-media-image-dot {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* source dots: 10px, grey, maroon when active or hovered, in a 24 x 20px button */
+.columns.media-image .columns-media-image-dot::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: var(--spacing-2) 7px;
+  border-radius: var(--radius-xl);
+
+  /* one-off: the source dot grey */
+  background-color: #d6d6d6;
+}
+
+.columns.media-image .columns-media-image-dot:hover::before,
+.columns.media-image .columns-media-image-dot[aria-current='true']::before {
+  background-color: var(--color-brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .columns.media-image .columns-media-image-card,
+  .columns.media-image.slider .columns-media-image-list.is-animating {
+    transition: none;
+  }
+}
+
+/* breakpoint-exception: source logo slider cards widen at 520px */
+@media (width >= 520px) {
+  .columns.media-image.slider .columns-media-image-item {
+    flex-basis: 300px;
+  }
+}
+
+/* breakpoint-exception: source partners grid (Bootstrap col-sm-6) goes to 2 per row at 576px */
+@media (width >= 576px) {
+  .columns.media-image {
+    --columns-media-image-per-row: 2;
+  }
+}
+
+/* from 768px every media-image block is the grid again, with 3 per row */
+@media (width >= 768px) {
+  .columns.media-image {
+    --columns-media-image-per-row: 3;
+  }
+
+  .columns.media-image.slider {
+    --columns-media-image-slider: 0;
+  }
+
+  .columns.media-image.slider .columns-media-image-viewport {
+    margin-right: 0;
+    overflow: visible;
+    touch-action: auto;
+  }
+
+  .columns.media-image.slider .columns-media-image-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-9) var(--columns-media-image-gap);
+  }
+
+  .columns.media-image.slider .columns-media-image-item {
+    flex-basis: calc((100% - var(--columns-media-image-gap) * (var(--columns-media-image-per-row) - 1)) / var(--columns-media-image-per-row));
+  }
+}
+

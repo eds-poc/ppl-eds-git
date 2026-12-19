@@ -1,0 +1,5 @@
+mountpoints:
+  /:
+    url: "https://author-p243461-e2407510.adobeaemcloud.com/bin/franklin.delivery/eds-poc/ppl-eds-git/main"
+    type: "markup"
+    suffix: ".html"

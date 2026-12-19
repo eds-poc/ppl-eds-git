@@ -1,0 +1,154 @@
+{
+  "definitions": [
+    {
+      "title": "Newsletter",
+      "id": "newsletter",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Newsletter",
+              "model": "newsletter",
+              "filter": "newsletter"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Newsletter Field",
+      "id": "newsletter-field",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Newsletter Field",
+              "model": "newsletter-field"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "Newsletter Text",
+      "id": "newsletter-text",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "Newsletter Text",
+              "model": "newsletter-text"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "newsletter",
+      "fields": [
+        {
+          "component": "richtext",
+          "name": "text",
+          "value": "",
+          "label": "Intro (heading and copy, left of the form)",
+          "valueType": "string"
+        }
+      ]
+    },
+    {
+      "id": "newsletter-field",
+      "fields": [
+        {
+          "component": "select",
+          "name": "field",
+          "value": "",
+          "label": "Field",
+          "valueType": "string",
+          "options": [
+            { "name": "First name", "value": "firstName" },
+            { "name": "Last name", "value": "lastName" },
+            { "name": "Email (always required)", "value": "email" },
+            { "name": "Privacy agreement checkbox (always required)", "value": "isAgree" }
+          ]
+        },
+        {
+          "component": "richtext",
+          "name": "label",
+          "value": "",
+          "label": "Label (links are kept for the checkbox)",
+          "valueType": "string"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "placeholder",
+          "label": "Placeholder",
+          "value": ""
+        },
+        {
+          "component": "select",
+          "name": "messages_required",
+          "value": "",
+          "label": "Required",
+          "valueType": "string",
+          "options": [
+            { "name": "No", "value": "" },
+            { "name": "Yes", "value": "yes" }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "messages_empty",
+          "label": "Error message (left empty)",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "messages_format",
+          "label": "Error message (wrong format, optional)",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "newsletter-text",
+      "fields": [
+        {
+          "component": "select",
+          "name": "key",
+          "value": "submit",
+          "label": "Text",
+          "valueType": "string",
+          "options": [
+            { "name": "Button name (submit)", "value": "submit" },
+            { "name": "Success message", "value": "success" },
+            { "name": "Error message", "value": "error" }
+          ]
+        },
+        {
+          "component": "richtext",
+          "name": "text",
+          "value": "",
+          "label": "Text",
+          "valueType": "string"
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "newsletter",
+      "components": [
+        "newsletter-field",
+        "newsletter-text"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+/* form: measured from the source login and forgot-password forms (Bootstrap fields, 16px apart) */
+.form .form-form {
+  /* one-off: the source (Bootstrap) input text colour and button focus ring */
+  --form-input-color: var(--color-text-control);
+  --form-focus-ring: var(--shadow-focus);
+  --form-button-focus-ring: 0 0 0 4px rgb(49 132 253 / 50%);
+
+  /* the source (Bootstrap g-3) gap between rows */
+  --form-gap: var(--spacing-bootstrap-3);
+
+  /* one-off: the source language and currency choices and Apply button */
+  --form-choice-selected: #711b45;
+  --form-choice-text: var(--color-text-secondary);
+  --form-choice-line: #eee;
+  --form-apply-hover-bg: #d4d4d4;
+  --form-apply-hover-border: #8c8c8c;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap) 0;
+  margin: 0;
+}
+
+/* fields: an uppercase label over a rounded, warm grey input */
+.form .form-label {
+  display: block;
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.form .form-input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 45px;
+  margin: 0;
+  padding: var(--spacing-5) var(--spacing-8);
+  border: 0;
+  border-radius: var(--radius-input);
+  background-color: var(--color-surface-warm);
+  color: var(--form-input-color);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-relaxed);
+  transition: box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+
+.form .form-input:focus {
+  outline: none;
+  background-color: var(--color-background);
+  box-shadow: var(--form-focus-ring);
+}
+
+/* a field's error, and the form's own message under the button (e.g. the Login API's refusal) */
+.form :is(.form-error, .form-status) {
+  margin: 0;
+  color: var(--color-error);
+  font-size: inherit;
+  line-height: var(--line-height-body);
+}
+
+/* a sent form (e.g. forgot password): its success message in place of the fields and button */
+.form .form-status.is-success {
+  color: var(--color-text);
+}
+
+.form .form-form.is-sent :is(.form-field, .form-submit) {
+  display: none;
+}
+
+/* checkbox: a 1em maroon ring that fills when checked, its label 0.5em + 5px after it */
+.form .form-field-checkbox {
+  display: flex;
+  align-items: flex-start;
+  min-height: 24px;
+  margin-bottom: var(--spacing-1);
+}
+
+.form .form-check-input {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+
+  /* centred on the label's first line (its line height less the box's 1em, halved) */
+  margin: calc((var(--line-height-body) * 1em - 1em) / 2) 0 0;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-background);
+  appearance: none;
+  transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.form .form-check-input:checked {
+  background-color: var(--color-brand-primary);
+}
+
+.form .form-check-input:focus {
+  outline: none;
+  box-shadow: var(--form-focus-ring);
+}
+
+.form .form-check-label {
+  margin-left: calc(0.5em + var(--spacing-2));
+  color: var(--color-text);
+  line-height: var(--line-height-body);
+}
+
+/* content rows: text with black underlined links that turn maroon on hover */
+.form .form-content p {
+  margin: 0;
+}
+
+.form .form-content a:any-link {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  transition: color var(--duration-normal) var(--ease-standard);
+}
+
+.form .form-content a:hover {
+  color: var(--color-brand-primary);
+}
+
+/* the button: full width; after fields it has 20px more space above it */
+.form .form-submit.is-after-field {
+  margin-top: var(--spacing-7);
+}
+
+/* room for a result message under the button, in forms that stay open after submitting */
+.form .form-form:not([data-close-on-submit]) > .form-submit:last-child {
+  padding-bottom: var(--form-gap);
+}
+
+.form .form-submit .button {
+  width: 100%;
+  margin: 0 0 var(--spacing-6);
+}
+
+.form .form-submit .button:focus-visible {
+  outline: none;
+  box-shadow: var(--form-button-focus-ring);
+}
+
+/* content after the button (e.g. Back): centred maroon links, right under the button */
+.form .form-footer {
+  margin-top: calc(-1 * var(--form-gap));
+  text-align: center;
+}
+
+.form .form-footer a:any-link {
+  color: var(--color-brand-primary);
+  text-decoration: none;
+}
+
+.form .form-footer a:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
+
+/* choice groups (e.g. Language, Currency): a label over a line, then boxes three to a row; the
+   selected box (and the one pointed at) is filled maroon. Groups are 30px apart, as the source */
+.form .form-field-choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form .form-field-choice + .form-field-choice,
+.form .form-field-choice + .form-submit.is-after-field {
+  margin-top: calc(var(--spacing-9) - var(--form-gap));
+}
+
+.form .form-choice-label {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--spacing-4);
+  padding: 0;
+  border-bottom: 1px solid var(--form-choice-line);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+}
+
+.form .form-choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 calc(-1 * var(--spacing-2));
+  padding: 0;
+  list-style: none;
+}
+
+.form .form-choice-list li {
+  box-sizing: border-box;
+  width: 33.33%;
+  padding: 0 var(--spacing-2);
+}
+
+/* a modal opened on one group (e.g. Currency) shows its label as the modal title instead */
+.form .is-modal-view .form-choice-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the radio stays focusable for the keyboard, its box shows the state */
+.form .form-choice-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.form .form-choice-box {
+  display: block;
+  margin: 0 0 var(--spacing-4);
+  overflow: hidden;
+  padding: var(--spacing-2) var(--spacing-7);
+  border: 1px solid var(--color-text);
+  border-radius: 3px;
+  background-color: var(--color-background);
+  color: var(--form-choice-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-relaxed);
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.form .form-choice-box:hover,
+.form .form-choice-input:checked + .form-choice-box {
+  background-color: var(--form-choice-selected);
+  color: var(--color-text-inverse);
+}
+
+.form .form-choice-input:focus-visible + .form-choice-box {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* the large button (e.g. Apply): 42px, light uppercase text, grey on hover */
+.form .form-submit .button.large {
+  min-width: 0;
+  padding: var(--spacing-3) var(--spacing-6);
+  border-color: transparent;
+  background-color: var(--form-choice-selected);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-relaxed);
+  text-transform: uppercase;
+}
+
+.form .form-submit .button.large:hover {
+  border-color: var(--form-apply-hover-border);
+  background-color: var(--form-apply-hover-bg);
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form .form-input,
+  .form .form-check-input {
+    transition: none;
+  }
+}

@@ -1,0 +1,2261 @@
+{
+  "count": 14,
+  "entity": "properties",
+  "items": [{
+    "address": "8/F Commercial Building, Airport Freight Forwarding Centre, 2 Chun Wan Road, Lantau Hong Kong",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "2-null",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "0-2",
+      "status": true
+    }],
+    "availableServices": [],
+    "baseUrl": "https://ams-stg-api.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com",
+      "primaryNumber": "+852 (HK) 852 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "USD",
+    "description": "<h2>Your Key to Global Lounge Access Begins Here</h2>\n<p>Unlock access to Plaza Premium Lounge worldwide!</p>",
+    "factsheetLink": null,
+    "featureList": [],
+    "iataCode": "PASS",
+    "icons": [],
+    "images": [{
+      "createdDate": 1769465339700,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "PPF-Departures.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF-Departures_property_1235.jpg",
+      "sequence": "1",
+      "size": 132657,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": false,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "34.6587",
+    "leadTime": "0.0",
+    "lmsOutletCode": "",
+    "locationCode": "LCTN937",
+    "locationId": 937,
+    "locationName": "Global Pass Location",
+    "locationSeq": 0,
+    "longitude": "213.57678",
+    "loungeDescription": [],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "00:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1235",
+    "propertyDisplayName": "Plaza Premium Lounge Pass",
+    "propertyId": 1235,
+    "propertyName": "Plaza Premium Lounge Pass",
+    "propertySeq": 1,
+    "propertyType": "Gift Card",
+    "propertyTypeCode": "GFTCRD",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "International Pass",
+    "status": "Active",
+    "subLocationName": "Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Singapore, Singapore Standard Time"
+  }, {
+    "address": "wheel chair hong kong",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "5-60",
+      "status": true
+    }],
+    "availableServices": [],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "",
+      "notificationEmail": "",
+      "primaryNumber": "+852 (HK) "
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>wheel chair hong kong</p>",
+    "factsheetLink": [{
+      "attachToEmail": true,
+      "createdDate": 1770796145193,
+      "name": "HKBC-10167-9BD8AA_12_Jan_2026.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/HKBC-10167-9BD8AA_12_Jan_2026_property_1293.pdf",
+      "sequence": "1",
+      "size": 418458
+    }],
+    "featureList": [],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1770621896850,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "Rectangle 793.png",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/Rectangle 793_property_1293.png",
+      "sequence": "1",
+      "size": 123,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": false,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [],
+    "latitude": "22.308",
+    "leadTime": "00.00",
+    "lmsOutletCode": "ABC1234",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [],
+    "propertyCode": "PRPRTY1293",
+    "propertyDisplayName": "wheel chair hong kong",
+    "propertyId": 1293,
+    "propertyName": "wheel chair hong kong",
+    "propertySeq": 21,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "London",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Arrival Hall, Terminal 2, Hong Kong International Airport",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "11-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "2-10",
+      "status": false
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "628.0",
+      "name": "Lounge",
+      "productId": "3765",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "k.anisha1@tcs.com",
+      "notificationEmail": "k.anisha1@tcs.com",
+      "primaryNumber": "+852 (HK) 88898899"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>Lounge Description PPL T2 Arrival</p>",
+    "factsheetLink": [{
+      "attachToEmail": true,
+      "createdDate": 1773202031618,
+      "desc": "",
+      "name": "Nothing.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/Nothing_property_1318.pdf",
+      "sequence": "1",
+      "size": 7987,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "VIP Meet and Greet",
+      "nameEn": "VIP Meet and Greet"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Bar.png",
+      "name": "Bar",
+      "nameEn": "Bar"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "E-magazines",
+      "nameEn": "E-magazines"
+    }],
+    "iataCode": "HKG",
+    "icons": [{
+      "fileName": "Proudly Local_Icon.png",
+      "iconDesc": "Proudly Local",
+      "name": "Proudly",
+      "path": "",
+      "sequence": "1"
+    }, {
+      "fileName": "terminal_50x50.png",
+      "iconDesc": "Bus Terminal",
+      "name": "Bus Terminal",
+      "path": "",
+      "sequence": "2"
+    }, {
+      "fileName": "Dinning3_property_50x50.png",
+      "iconDesc": "Dinning",
+      "name": "Dining",
+      "path": "",
+      "sequence": "3"
+    }, {
+      "fileName": "Railway_50x50.png",
+      "iconDesc": "Railway Station",
+      "name": "Railway",
+      "path": "",
+      "sequence": "4"
+    }],
+    "images": [{
+      "createdDate": 1773202031522,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "PPL_HKGT2_Demo.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPL_HKGT2_Demo_property_1318.jpg",
+      "sequence": "1",
+      "size": 190958,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Arrival",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMST",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "10101",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "Online Exclusive Discount 10% off",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/Online-Exclusive.png",
+      "type": "OnlinePromo"
+    }, {
+      "desc": "0800 - 0100 Daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "11 Mar 2026",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "08:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1318",
+    "propertyDisplayName": "Plaza Premium Lounge",
+    "propertyId": 1318,
+    "propertyName": "Plaza Premium Lounge Terminal 2  test",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Arrivals, Terminal 2",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 2",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Hong Kong AirportHong Kong Airport",
+    "ageGroup": [{
+      "description": "Adult",
+      "group": "adult",
+      "primary": true,
+      "range": "15-NaN",
+      "status": true
+    }],
+    "availableServices": [],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "k.anisha1@tcs.com",
+      "notificationEmail": "k.anisha1@tcs.com",
+      "primaryNumber": "+852 (HK) 9876543456"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>Hong Kong AirportHong Kong Airport</p>",
+    "factsheetLink": null,
+    "featureList": [],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1781233227738,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "Airport-Services_tl.png",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/Airport-Services_tl_property_1325.png",
+      "sequence": "1",
+      "size": 158164,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": false,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [],
+    "latitude": "22.308",
+    "leadTime": "00.00",
+    "lmsOutletCode": "10132",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [],
+    "note": "<p>Plaza Premium Lounge terminal 1 test</p>",
+    "operatedby": "",
+    "operationalHours": [],
+    "propertyCode": "PRPRTY1325",
+    "propertyDisplayName": "Plaza Premium Lounge terminal 1 test",
+    "propertyId": 1325,
+    "propertyName": "Plaza Premium Lounge terminal 1 test",
+    "propertySeq": 20,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Hong Kong Airport",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 6, Departures Level, Terminal 1, Hong Kong International Airport (near Gate 1)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "12-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "2-11",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "150.0",
+      "name": "Lounge",
+      "productId": "3345",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }, {
+      "currency": "",
+      "description": "",
+      "lowestPrice": "0.0",
+      "name": "Lounge Access Entitlement V3",
+      "productId": "3813",
+      "serviceDisplayName": "Lounge Access Entitlement V3",
+      "serviceDisplayNameEN": "Lounge Access Entitlement V3",
+      "serviceId": "1653",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "kienyik.ong@plaza-network.com",
+      "notificationEmail": "",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>Nestled conveniently near Gate 1 in Terminal 1 of Hong Kong International Airport, our lounge offers a stylish space filled with comfortable seating, a dedicated dining area and private shower rooms, making it the perfect place for relaxation and rejuvenation — your true destination before departure.<br><br>Indulge in our culinary delights blending local and global influences, including our \"Proudly Local\" Hong Kong-style fish ball noodles paired with our signature XO sauce and a refreshing selection of beverages— from selected house wine and beer to premium coffee, tea, and soft drinks. Elevated culinary options are available exclusively for Smart Traveller members through ST Point redemptions. &nbsp;Whether you wish to cozy up in the lounge bay or freshen up in our showers, we are here to ensure your airport experience is both enjoyable and memorable.<br><br>Introducing Lounge To-Go, our innovative option for travellers on the move. Grab a delicious meal that serves as a perfect inflight replacement, allowing you to savour the flavours of our lounge even while you travel.<br>&nbsp;</p>",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1784271435957,
+      "desc": "",
+      "name": "PPL_HKG_Factsheet_G1_EN_211025.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPL_HKG_Factsheet_G1_EN_211025_property_1330.pdf",
+      "sequence": "1",
+      "size": 374967,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge To-Go",
+      "nameEn": "Lounge To-Go"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Nursing Room",
+      "nameEn": "Nursing Room"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1782457832428,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Gate1_Dep_T1_1600x800_Web1.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web1.jpg",
+      "sequence": "1",
+      "size": 296941,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457832428,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Gate1_Dep_T1_1600x800_Web2.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web2.jpg",
+      "sequence": "2",
+      "size": 358803,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457832428,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Gate1_Dep_T1_1600x800_Web3.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web3.jpg",
+      "sequence": "3",
+      "size": 239592,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457832428,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Gate1_Dep_T1_1600x800_Web4.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web4.jpg",
+      "sequence": "4",
+      "size": 223969,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457832428,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Gate1_Dep_T1_1600x800_Web5.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web5.jpg",
+      "sequence": "5",
+      "size": 229771,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457976065,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Food_2_1600x800.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_2_1600x800.jpg",
+      "sequence": "6",
+      "size": 328929,
+      "width": "1350"
+    }, {
+      "createdDate": 1782457976065,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_Food_1_1600x800.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_1_1600x800.jpg",
+      "sequence": "7",
+      "size": 358149,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "10218",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "24 hours daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "26 Jun 2026",
+      "dateTo": "",
+      "timeSlots": [],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1330",
+    "propertyDisplayName": "Advance Booking - Plaza Premium Lounge",
+    "propertyId": 1330,
+    "propertyName": "Advance Booking - Plaza Premium Lounge",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 1, Departures",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level B2, Departure Concourse, Hong Kong West Kowloon Station (Mainland Port Area)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "12-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": true,
+      "range": "2-11",
+      "status": true
+    }],
+    "availableServices": [],
+    "baseUrl": "https://ams-stg-api.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "hongkong@plaza-network.com",
+      "notificationEmail": "orderconfirmations@plaza-network.com,customer.relations@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>The Plaza Premium Lounge at Hong Kong West Kowloon Station offers a thoughtfully designed retreat to enhance journeys to the Greater Bay Area and Chinese Mainland.</p><p>With modern interiors, comfortable seating and a cozy ambiance, The Lounge provides an inviting environment for both leisure and business travellers to unwind before their next journeys. Guests can also enjoy a selection of delightful refreshments, complemented by personalised service to ensure a seamless and enjoyable travel experience.</p><p><span style=\"color:hsl(0,100%,51%);\"><strong>Notice:</strong></span><span style=\"color:hsl(0,1%,26%);\"><strong>&nbsp;</strong></span></p><p><span style=\"color:black;\">The lounge is currently not available for direct booking.</span></p><p><span style=\"color:black;\">To enjoy the Plaza Premium Lounge experience at Hong Kong West Kowloon Station, redeem your access for just 1,400 ST Points on the Smart Traveller App.</span></p><p><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://dplink.arrture.com/product/detail/PPL-HKW-11567?programId=1000\"><span style=\"color:hsl( 0, 33%, 41% );\"><strong><u>Redeem Now</u></strong></span></a><br>&nbsp;</p>",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1784607272320,
+      "desc": "",
+      "name": "WEK_Factsheet_07172026_EN.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/WEK_Factsheet_07172026_EN_property_1340.pdf",
+      "sequence": "1",
+      "size": 3417023,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "VIP Room",
+      "nameEn": "VIP Room"
+    }],
+    "iataCode": "HKKW",
+    "icons": [{
+      "fileName": "Railway_50x50_property_1318.png",
+      "iconDesc": "Railway Station Lounge",
+      "name": "Railway",
+      "path": "",
+      "sequence": "1"
+    }],
+    "images": [{
+      "createdDate": 1784606489159,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_thumb.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_thumb_property_1340.jpg",
+      "sequence": "1",
+      "size": 949142,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606501924,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_1.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_1_property_1340.jpg",
+      "sequence": "2",
+      "size": 842351,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606520394,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_2.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_2_property_1340.jpg",
+      "sequence": "3",
+      "size": 853108,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606533344,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_3.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_3_property_1340.jpg",
+      "sequence": "4",
+      "size": 999797,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606551036,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_4.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_4_property_1340.jpg",
+      "sequence": "5",
+      "size": 880418,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606564798,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_5.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_5_property_1340.jpg",
+      "sequence": "6",
+      "size": 695218,
+      "width": "1350"
+    }, {
+      "createdDate": 1784606584582,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "WEK_railway_6.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/WEK_railway_6_property_1340.jpg",
+      "sequence": "7",
+      "size": 871925,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": false,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [],
+    "latitude": "0",
+    "leadTime": "01.00",
+    "lmsOutletCode": "11567",
+    "locationCode": "LCTN939",
+    "locationId": 939,
+    "locationName": "Hong Kong Kowloon High Speed Rail Terminal",
+    "locationSeq": 0,
+    "longitude": "-90",
+    "loungeDescription": [{
+      "desc": "06:00 - 23:00",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "16 Jul 2026",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "06:30",
+        "to": "23:00"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1340",
+    "propertyDisplayName": "Plaza Premium Lounge",
+    "propertyId": 1340,
+    "propertyName": "Plaza Premium Lounge",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "West Kowloon Station",
+    "status": "Active",
+    "subLocationName": "Kowloon HSR Terminal",
+    "subLocationType": ["International"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Plaza Premium Lounge terminal 3 testPlaza Premium Lounge terminal 3 test",
+    "ageGroup": [{
+      "description": "ADULT",
+      "group": "adult",
+      "primary": true,
+      "range": "15-null",
+      "status": true
+    }],
+    "availableServices": [],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "k.anisha1@tcs.com",
+      "notificationEmail": "k.anisha1@tcs.com",
+      "primaryNumber": "+852 (HK) 987654345"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>Plaza Premium Lounge terminal 3 testPlaza Premium Lounge terminal 3 test</p>",
+    "factsheetLink": null,
+    "featureList": [],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1793074346160,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl_g35_1280x1024.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl_g35_1280x1024_property_1397.jpg",
+      "sequence": "1",
+      "size": 103916,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": false,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [],
+    "latitude": "22.308",
+    "leadTime": "00.00",
+    "lmsOutletCode": "ABC1234",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [],
+    "note": "<p>Plaza Premium Lounge terminal 3 test</p>",
+    "operatedby": "",
+    "operationalHours": [],
+    "propertyCode": "PRPRTY1397",
+    "propertyDisplayName": "Plaza Premium Lounge test terminal 3 ",
+    "propertyId": 1397,
+    "propertyName": "Plaza Premium Lounge terminal 3 test",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Terminal 3 test",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 3",
+    "subLocationType": ["Domestic", "International"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 3, Arrivals, Terminal 2, Hong Kong International Airport (Landside/ Non-restricted Area, Below Airport Express Platform)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "18-NaN",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "650.0",
+      "name": "Lounge",
+      "productId": "3925",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }, {
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "280.0",
+      "name": "Shower",
+      "productId": "3929",
+      "serviceDisplayName": "Shower",
+      "serviceDisplayNameEN": "Shower",
+      "serviceId": "1620",
+      "servicetype": "SHOWER"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "hongkong@plaza-network.com",
+      "notificationEmail": "orderconfirmations@plaza-network.com,customer.relations@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p><strong>Rhythms Lounge Exclusive Online Booking Offer</strong><br>Guests who book online will enjoy complimentary caviar, a glass of champagne, and a special menu featuring Signature Jamón Ibérico with Handcrafted Noodles in Soup.<br>A Taste of Rhythms</p><p>Located in the Arrivals Hall of Hong Kong International Airport's Terminal 2, <strong>Plaza Premium Lounge – Rhythms Landside</strong> is a first-of-its-kind landside lounge inspired by the concepts of Restoration, Harmony, and Connection.</p><p>Designed around the belief that every traveller moves at their own rhythm, the lounge offers a welcoming retreat to relax, recharge, and reconnect, whether arriving in Hong Kong or preparing for the journey ahead..</p><p>The lounge features three distinct experience zones, each designed to help travellers find their own rhythm. Enjoy live jazz, classical, and contemporary music performances at <strong>The Rhapsody (Music Zone)</strong>, unwind with massage chairs and wellness services at <strong>Renew (Wellness Zone)</strong>, or book a private workspace with shower facilities at <strong>Reset (Studios)</strong> to refresh and stay productive while at the airport.</p><p>Together, these experiences create a unique landside retreat where travellers can pause, restore their energy and embrace the rhythms of life.</p><p><strong>Curated Experiences Available</strong></p><p><strong>The Rhapsody (Music Zone)</strong></p><ul><li>90 minutes of immersive indulgence in an elegant lounge setting, where live music performances set the tone for a sophisticated experience, complemented by a selection of refined culinary delights.</li></ul><p><strong>Reset (Studio)</strong></p><ul><li>90 minutes of private workspace with shower facilities to refresh and stay productive while at the airport.</li></ul><p><strong>Renew (Wellness Zone)</strong></p><ul><li>90 minutes of restorative wellness in a tranquil setting with yoga massage chairs complemented by a selection of nourishing light refreshments.</li></ul><p>More curated experiences coming soon.<br>Various terms &amp; conditions apply to different zones.</p><p><strong>Please Note</strong></p><ul><li>The lounge welcomes guests aged 12 and above. Guests aged 12-17 must be accompanied by an adult aged 18 or above.</li><li>Guests under 18 may visit other Plaza Premium Lounges located near Gates 1, 35 and 60 in Terminal 1 (Restricted Area), subject to the applicable lounge access requirements.</li><li>Families with children under 12 may visit Plaza Petit at Plaza Premium Lounge near Gate 60, Terminal 1 (Restricted Area).</li><li>To help us preserve a comfortable and enjoyable environment for everyone, we kindly ask all guests to observe our <a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.plazapremiumlounge.com/getContentAsset/a6e72314-ca33-4d9f-8837-8364b46963a3/74742be9-ca5a-405b-b6e0-6a7cf6277cab/PPL_T2_House_Rules_EN.pdf?language=en-uk\">House Rules</a>.</li></ul><p><strong>Landside / Non-Restricted Area</strong><br>The lounge is located in the airport's non-restricted area and is accessible to departing passengers before passport control, as well as arriving passengers after exiting the restricted area.</p>",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1795800683619,
+      "desc": "",
+      "name": "PPL_Factsheet_T2_11272026_EN.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPL_Factsheet_T2_11272026_EN_property_1400.pdf",
+      "sequence": "1",
+      "size": 340272,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "VIP Room",
+      "nameEn": "VIP Room"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge To-Go",
+      "nameEn": "Lounge To-Go"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Private Resting Area (Charges may apply)",
+      "nameEn": "Private Resting Area (Charges may apply)"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Newspapers / Magazines",
+      "nameEn": "Newspapers / Magazines"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Shower_Facilities.png",
+      "name": "Shower Facilities (Charges may apply / Subject to availability)",
+      "nameEn": "Shower Facilities (Charges may apply / Subject to availability)"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Bar.png",
+      "name": "Bar",
+      "nameEn": "Bar"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1794904361246,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-entrance-01.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-entrance-01_property_1400.jpg",
+      "sequence": "1",
+      "size": 637669,
+      "width": "1350"
+    }, {
+      "createdDate": 1794904379879,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-reception-01.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-reception-01_property_1400.jpg",
+      "sequence": "2",
+      "size": 668711,
+      "width": "1350"
+    }, {
+      "createdDate": 1794904395704,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-overview-01.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-overview-01_property_1400.jpg",
+      "sequence": "3",
+      "size": 522003,
+      "width": "1350"
+    }, {
+      "createdDate": 1794904465503,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-dining-01.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-dining-01_property_1400.jpg",
+      "sequence": "4",
+      "size": 318150,
+      "width": "1350"
+    }, {
+      "createdDate": 1794904487441,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-rest-01.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-rest-01_property_1400.jpg",
+      "sequence": "5",
+      "size": 823235,
+      "width": "1350"
+    }, {
+      "createdDate": 1794904501130,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "ppl-hkg-t2-arr-intl-rhythms-landside-rest-02.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/ppl-hkg-t2-arr-intl-rhythms-landside-rest-02_property_1400.jpg",
+      "sequence": "6",
+      "size": 451822,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Arrival",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "01.00",
+    "lmsOutletCode": "11568",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "Online Exclusive",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/Online-Exclusive.png",
+      "type": "OnlinePromo"
+    }, {
+      "desc": "0600–0000 daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "5 Nov 2026",
+      "dateTo": "31 Dec 2049",
+      "timeSlots": [{
+        "from": "06:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1400",
+    "propertyDisplayName": "Plaza Premium Lounge",
+    "propertyId": 1400,
+    "propertyName": "Plaza Premium Lounge (Rhythms Landside, Terminal 2)",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Rhythms Landside, Terminal 2",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 2",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Near Gate 1, Level 6, Departures Level, Terminal 1, Hong Kong International Airport",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "12-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "2-11",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "1000.0",
+      "name": "Lounge",
+      "productId": "3937",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPF",
+    "contactInfo": {
+      "contactEmail": "hkg@plazapremiumfirst.com",
+      "notificationEmail": "orderconfirmations@plaza-network.com,customer.relations@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p><span style=\"color:rgb(102,102,102);\">For an unparalleled travel experience, discover Infinity Room, a unique “Lounge within a Lounge” offering an immersive environment that guarantees exclusive privacy, exquisite dining and exceptional service for selected elite travelers. The culinary journey in the Infinity Room features a delightful a-la-carte menu that artfully blends locally-inspired specialties with international delicacies, along with a refined selection of wines, spirits, Chinese and Western teas, juices, and other refreshing beverages.</span></p>",
+    "factsheetLink": null,
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Alcoholic_Beverages.png",
+      "name": "Alcoholic Beverages",
+      "nameEn": "Alcoholic Beverages"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Shower_Facilities.png",
+      "name": "Shower Facilities",
+      "nameEn": "Shower Facilities"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1796371911356,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "PPFHKG_7_property_757.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPFHKG_7_property_757_property_1415.jpg",
+      "sequence": "1",
+      "size": 889408,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [],
+    "latitude": "22.308",
+    "leadTime": "01.00",
+    "lmsOutletCode": "10273",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "0630 - 0100 daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "4 Dec 2026",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "06:30",
+        "to": "23:59"
+      }, {
+        "from": "00:00",
+        "to": "01:00"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY1415",
+    "propertyDisplayName": "Plaza Premium First - Infinity Room",
+    "propertyId": 1415,
+    "propertyName": "(dupes) Plaza Premium First - Infinity Room",
+    "propertySeq": 0,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 1, East Hall",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 6, Departures Level, Terminal 1, Hong Kong International Airport (near Gate 35)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "2-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "0-2",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "100.0",
+      "name": "Lounge",
+      "productId": "3348",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPF",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com,devi.km@tcs.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<h4 class=\"smallTitle\"><br />\n<strong>THE LOUNGE</strong></h4>\n\n<p>Discover a tranquil green hideaway near Gate 35 in Terminal 1 of Hong Kong International Airport, offering a stunning tarmac view and fully certified halal cuisines blending local and global influences&mdash;perfect for unwinding and relaxing before your onward journey, your true destination before departure.<br />\n<br />\nIndulge in our sumptuous buffet featuring freshly made meals, light refreshments, and a diverse range of beverages&mdash;from selected house wine and beer to premium coffee, tea, and soft drinks. Elevated culinary options are available exclusively for Smart Traveller members through ST Point redemptions. What&#39;s more, enjoy access to our cozy relaxation zone, where we are dedicated to taking care of your needs and helping you create unforgettable airport moments.<br />\n<br />\nJoin now and get 150 welcome bonus points and explore exclusive privileges: <a href=\"https://www.mysmarttraveller.com/en-gb/login\">ST sign up&nbsp;</a><br />\n<br />\nIntroducing Lounge To-Go, our innovative option for travelers on the move. Grab a delicious halal meal that serves as a perfect inflight replacement, allowing you to savor the flavors of our lounge experience even while you travel.<br />\n<br />\nFor lounge access outside of our operating hours, we invite our guests to visit the Plaza Premium Lounge located near <a href=\"https://www.plazapremiumlounge.com/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport/departures-near-gate-sixty\">Gate 60 in the Departures area</a><br />\n&nbsp;</p>",
+    "factsheetLink": [{
+      "attachToEmail": true,
+      "createdDate": 1765794881471,
+      "desc": "",
+      "name": "PPL_HKG_Factsheet_G35_EN_211025.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPL_HKG_Factsheet_G35_EN_211025.pdf",
+      "sequence": "1",
+      "size": 590276,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge To-Go",
+      "nameEn": "Lounge To-Go"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-02.jpg?ext=.jpg",
+      "sequence": "1",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_3",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-03.jpg?ext=.jpg",
+      "sequence": "2",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_4",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-04.jpg?ext=.jpg",
+      "sequence": "3",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_5",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-05.jpg?ext=.jpg",
+      "sequence": "4",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_6",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-06.jpg?ext=.jpg",
+      "sequence": "5",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_7",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-07.jpg?ext=.jpg",
+      "sequence": "6",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_8",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-08.jpg?ext=.jpg",
+      "sequence": "7",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G35_9",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G35-09.jpg?ext=.jpg",
+      "sequence": "8",
+      "type": ""
+    }, {
+      "createdDate": 1785485117175,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "HKG_T1_Dep_G35_1_property_813.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_T1_Dep_G35_1_property_813_property_813.jpg",
+      "sequence": "9",
+      "size": 1385683,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "10240",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "Exclusive 10% discount",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/Online-Exclusive.png",
+      "type": "OnlinePromo"
+    }],
+    "note": "This lounge is temporarily closed until further notice. For assistance, please reach us via <u><a href=\"mailto:customer.relations@plaza-network.com\"><span style=\"color:#FFFFFF;\">customer.relations@plaza-network.com</span></a></u>. We apologise for the inconvenience caused.",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "06:00",
+        "to": "23:59"
+      }, {
+        "from": "00:00",
+        "to": "05:00"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY813",
+    "propertyDisplayName": "Plaza Premium Lounge ",
+    "propertyId": 813,
+    "propertyName": "Plaza Premium Lounge  (Near Gate 35, Departures)",
+    "propertySeq": 1,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 35, Departures",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 7, Departures Level, Terminal 1, Hong Kong International Airport (near Gate 60)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "2-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "0-2",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "400.0",
+      "name": "Lounge",
+      "productId": "3769",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }, {
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "250.0",
+      "name": "Shower",
+      "productId": "3356",
+      "serviceDisplayName": "Shower",
+      "serviceDisplayNameEN": "Shower",
+      "serviceId": "1620",
+      "servicetype": "SHOWER"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPF",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<h4 class=\"smallTitle\"><font style=\"vertical-align: inherit;\"><font style=\"vertical-align: inherit;\">THE LOUNGE</font></font></h4>\nStep into a peaceful sanctuary near Gate 60 in Terminal 1 of Hong Kong International Airport, relax in comfortable seating while enjoying the natural light and a breathtaking tarmac view beneath you&mdash;a perfect backdrop for your travel experience, your true destination before departure.&nbsp;<br />\n<br />\nIndulge in our culinary delights blending local and global influences, including our &quot;Proudly Local&quot; Hong Kong-style fish ball noodles paired with our signature XO sauce and a refreshing selection of beverages&mdash;from selected house wine and beer to premium coffee, tea, and soft drinks. Whether you wish to enjoy freshly made meals or freshen up in our showers, we are here to ensure your airport experience is both enjoyable and memorable.<br />\n<br />\nIntroducing Lounge To-Go, our innovative option for travelers on the move. Grab a delicious meal that serves as a perfect inflight replacement, allowing you to savor the flavors of our lounge even while you travel.<br />\n&nbsp;",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1765794881471,
+      "desc": "",
+      "name": "PPL_HKG_Factsheet_G60_EN_211025.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPL_HKG_Factsheet_G60_EN_211025.pdf",
+      "sequence": "1",
+      "size": 590276,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Bar.png",
+      "name": "Bar",
+      "nameEn": "Bar"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge To-Go",
+      "nameEn": "Lounge To-Go"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "name": "HKG_T1_Dep_G60_1",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G60-01.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G60_2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G60-02.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G60_3",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G60-03.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G60_4",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G60-04.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G60_5",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/G60-05.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G6_Food_1",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_1_1600x800.jpg?ext=.jpg"
+    }, {
+      "name": "HKG_T1_Dep_G6_Food_2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_2_1600x800.jpg?ext=.jpg"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "10431",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "Exclusive 10% discount",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/Online-Exclusive.png",
+      "type": "OnlinePromo"
+    }, {
+      "desc": "24 hours daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }, {
+      "desc": "Smart Traveller members get 20% off and up to 150 ST points per eligible visit. ",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/LoyaltyPoints.png",
+      "type": "LoyaltyPoints"
+    }],
+    "note": "This lounge is temporarily closed until further notice. For assistance, please vist&nbsp;<a href=\"~/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport/plaza-premium-lounge-near-gate-35-departures\"><span style=\"color:#FFFFFF;\">Plaza Premium Lounge (Near Gate 35 Departures)</span></a>. We apologise for the inconvenience caused.",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "00:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY814",
+    "propertyDisplayName": "Plaza Premium Lounge ",
+    "propertyId": 814,
+    "propertyName": "Plaza Premium Lounge  (Near Gate 60, Departures)",
+    "propertySeq": 6,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 60, Departures, Terminal 1",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Near Gate 1, Level 6, Departures Level, Terminal 1, Hong Kong International Airport",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "12-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "2-11",
+      "status": false
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "980.0",
+      "name": "Lounge",
+      "productId": "3135",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPF",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com,devi.km@tcs.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "The Lounge<br />\n<br />\n<strong>An Elevated Lounge Experience for Elite Travellers</strong><br />\n<br />\nNestled conveniently near <strong>Gate 1 at Hong Kong International Airport, Plaza Premium First (Gate 1, East Hall)</strong> brings about an elevated airport lounge concept offering an array of all-inclusive personalised services and exquisite dining experiences amid a relaxing lounge ambiance adorned with crafted interior. &nbsp;Indulge in sumptuous international and local gourmet dishes, complemented by an assortment of delectable desserts. Guests can also enjoy our signature craft cocktails inspired by local flavors, as well as a curated selection of fine spirits and wines.<br />\n<br />\nFor an unparalleled travel experience, discover Infinity Room, a unique &ldquo;Lounge within a Lounge&rdquo; offering an immersive environment that guarantees exclusive privacy, exquisite dining and exceptional service for selected elite travelers. The culinary journey in the Infinity Room features a delightful a-la-carte menu that artfully blends locally-inspired specialties with international delicacies, along with a refined selection of wines, spirits, Chinese and Western teas, juices, and other refreshing beverages.<br />\n<br />\nPlease visit&nbsp;<a href=\"https://www.plazapremiumfirst.com/\">PlazapremiumFirst</a>&nbsp;for more details.<br />\n&nbsp;",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1765794881471,
+      "desc": "",
+      "name": "PPF_HKG_Factsheet_G1_EN_211025.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPF_HKG_Factsheet_G1_EN_211025.pdf",
+      "sequence": "1",
+      "size": 590276,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Baggage_Storage_Service.png",
+      "name": "Baggage Storage Service",
+      "nameEn": "Baggage Storage Service"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "E-magazines",
+      "nameEn": "E-magazines"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/TV_Channels.png",
+      "name": "TV Channels",
+      "nameEn": "TV Channels"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "1.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/1_property_815.jpg",
+      "sequence": "1",
+      "size": 235818,
+      "width": "1350"
+    }, {
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "2.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/2_property_815.jpg",
+      "sequence": "2",
+      "size": 256644,
+      "width": "1350"
+    }, {
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "3.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/3_property_815.jpg",
+      "sequence": "3",
+      "size": 166440,
+      "width": "1350"
+    }, {
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "4.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/4_property_815.jpg",
+      "sequence": "4",
+      "size": 212152,
+      "width": "1350"
+    }, {
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "5.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/5_property_815.jpg",
+      "sequence": "5",
+      "size": 224265,
+      "width": "1350"
+    }, {
+      "createdDate": 1770198302801,
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "6.jpg",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prop_images/6_property_815.jpg",
+      "sequence": "6",
+      "size": 233484,
+      "width": "1350"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "10273",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "0630 - 0100 daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }, {
+      "desc": "Smart Traveller members get 20% off and up to 150 ST points per eligible visit. ",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/LoyaltyPoints.png",
+      "type": "LoyaltyPoints"
+    }],
+    "note": "",
+    "operatedby": "",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "06:30",
+        "to": "23:59"
+      }, {
+        "from": "00:00",
+        "to": "01:00"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY815",
+    "propertyDisplayName": "Plaza Premium First ",
+    "propertyId": 815,
+    "propertyName": "Plaza Premium First  (Near Gate 1, East Hall)",
+    "propertySeq": 10,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 1, East Hall",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 6, Departures Level, Terminal 1, Hong Kong International Airport (near Gate 1)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "2-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "0-2",
+      "status": true
+    }, {
+      "description": "Infant",
+      "group": "infant",
+      "primary": false,
+      "range": "0-1",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "650.0",
+      "name": "Lounge",
+      "productId": "3340",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }, {
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "200.0",
+      "name": "Bundle Service",
+      "productId": "3908",
+      "serviceDisplayName": "Bundle Service",
+      "serviceDisplayNameEN": "Bundle Service",
+      "serviceId": "1663",
+      "servicetype": "BUNDLE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPL",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<p>Nestled conveniently near Gate 1 in Terminal 1 of Hong Kong International Airport, our lounge offers a stylish space filled with comfortable seating, a dedicated dining area and private shower rooms, making it the perfect place for relaxation and rejuvenation — your true destination before departure.<br><br>Indulge in our culinary delights blending local and global influences, including our \"Proudly Local\" Hong Kong-style fish ball noodles paired with our signature XO sauce and a refreshing selection of beverages— from selected house wine and beer to premium coffee, tea, and soft drinks. Elevated culinary options are available exclusively for Smart Traveller members through ST Point redemptions. &nbsp;Whether you wish to cozy up in the lounge bay or freshen up in our showers, we are here to ensure your airport experience is both enjoyable and memorable.<br><br>Introducing Lounge To-Go, our innovative option for travellers on the move. Grab a delicious meal that serves as a perfect inflight replacement, allowing you to savour the flavours of our lounge even while you travel.<br>&nbsp;</p>",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1765794881471,
+      "desc": "",
+      "name": "PPL_HKG_Factsheet_G1_EN_211025.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/PPL_HKG_Factsheet_G1_EN_211025.pdf",
+      "sequence": "1",
+      "size": 590276,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Nursing Room",
+      "nameEn": "Nursing Room"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/TV_Channels.png",
+      "name": "TV Channels",
+      "nameEn": "TV Channels"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Vegetarian.png",
+      "name": "Vegetarian Options",
+      "nameEn": "Vegetarian Options"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge To-Go",
+      "nameEn": "Lounge To-Go"
+    }],
+    "iataCode": "HKG",
+    "icons": [],
+    "images": [{
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_1",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web1.jpg?ext=.jpg",
+      "sequence": "1",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web2.jpg?ext=.jpg",
+      "sequence": "2",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_3",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web3.jpg?ext=.jpg",
+      "sequence": "3",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_4",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web4.jpg?ext=.jpg",
+      "sequence": "4",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_5",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Gate1_Dep_T1_1600x800_Web5.jpg?ext=.jpg",
+      "sequence": "5",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_Food_1",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_1_1600x800.jpg?ext=.jpg",
+      "sequence": "6",
+      "type": ""
+    }, {
+      "desc": "",
+      "name": "HKG_T1_Dep_G1_Food_2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/HKG_Food_2_1600x800.jpg?ext=.jpg",
+      "sequence": "7",
+      "type": ""
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "0.0",
+    "lmsOutletCode": "10218",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "Exclusive 10% discount",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/Online-Exclusive.png",
+      "type": "OnlinePromo"
+    }, {
+      "desc": "24 hours daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }, {
+      "desc": "Smart Traveller members get 20% off and up to 150 ST points per eligible visit. ",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/LoyaltyPoints.png",
+      "type": "LoyaltyPoints"
+    }],
+    "note": "'<!--Services at this lounge are currently available to selected corporate clients only. We invite you to visit <a href=\"~/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport/plaza-premium-first\" style=\"color:#FFFFFF; text-decoration:underline;\" target=\"_blank\">Plaza Premium First (Near Gate 1, Departures)</a>. We apologise for any inconvenience caused. <br />\nThis property will be closed for maintenance works from 1 May 2020. We invite you to visit <a href=\"~/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport/plaza-premium-lounge-near-gate-35-departures\" style=\"color:#FFFFFF; text-decoration:underline;\" target=\"_blank\">Plaza Premium Lounge (Near Gate 35, Departures)</a> instead. We apologise for any inconvenience caused.-->This lounge is temporarily closed until further notice. For assistance, kindly reach us via <u><a href=\"mailto:customer.relations@plaza-network.com\"><span style=\"color:#FFFFFF;\">customer.relations@plaza-network.com</span></a></u>.&nbsp; We apologise for the inconvenience caused.'",
+    "operatedby": "Owned",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "00:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY816",
+    "propertyDisplayName": "Plaza Premium Lounge",
+    "propertyId": 816,
+    "propertyName": "Plaza Premium Lounge  (Near Gate 1, Departures)",
+    "propertySeq": 3,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 1, Departures",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }, {
+    "address": "Level 6, Departures Level, Terminal 1, Hong Kong International Airport (near Gate 35)",
+    "ageGroup": [{
+      "description": "Adult(s)",
+      "group": "adult",
+      "primary": true,
+      "range": "2-NaN",
+      "status": true
+    }, {
+      "description": "Child(ren)",
+      "group": "child",
+      "primary": false,
+      "range": "0-2",
+      "status": true
+    }],
+    "availableServices": [{
+      "currency": "HKD",
+      "description": "",
+      "lowestPrice": "881.82",
+      "name": "Lounge",
+      "productId": "3138",
+      "serviceDisplayName": "Lounge",
+      "serviceDisplayNameEN": "Lounge",
+      "serviceId": "1619",
+      "servicetype": "LOUNGE"
+    }],
+    "baseUrl": "https://preprod-hkia-api-gateway.allwaysvip.com",
+    "cityCode": "HKHKG",
+    "cityName": "Hong Kong SAR",
+    "colorCode": "PPF",
+    "contactInfo": {
+      "contactEmail": "kunal.mittal@plaza-network.com",
+      "notificationEmail": "perry.wong@plaza-network.com",
+      "primaryNumber": "+852 (HK) 5700 5329"
+    },
+    "countryCode": "HK",
+    "countryName": "Hong Kong SAR, China",
+    "defaultCurrency": "HKD",
+    "description": "<br />\nTHE LOUNGE<br />\n<strong>An Elevated Lounge Experience for Elite Travellers</strong><br />\n<br />\nLocated near Gate 35 at Hong Kong International Airport, Plaza Premium First (Gate 35, West Hall) brings about an elevated airport lounge concept offering an array of all-inclusive personalised services and exquisite dining experiences amid a relaxing lounge ambiance adorned with crafted interior.<br />\n&nbsp;<br />\nIndulge in a variety of fully certified halal cuisines, ranging from an exquisite semi-buffet to delectable a-la-carte main courses, all inspired by the rich flavours of Southeast Asia. To complement your dining experience, enjoy a selection of complimentary refined spirits, sparkling wines, house wines, cocktails, fresh juices, soft drinks, and an array of teas. Plaza Premium First promises an exclusive and relaxing escape before your journey.<br />\n<br />\nPlease visit&nbsp;<a href=\"https://www.plazapremiumfirst.com/\">PlazapremiumFirst</a>&nbsp;for more details.<br />\n&nbsp;",
+    "factsheetLink": [{
+      "attachToEmail": false,
+      "createdDate": 1769258045535,
+      "desc": "",
+      "name": "Factsheet_PPL_YVR_10041.pdf",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/factsheet/Factsheet_PPL_YVR_10041_property_817.pdf",
+      "sequence": "1",
+      "size": 150264,
+      "type": ""
+    }],
+    "featureList": [{
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Baggage_Storage_Service.png",
+      "name": "Baggage Storage Service",
+      "nameEn": "Baggage Storage Service"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Bar.png",
+      "name": "Bar",
+      "nameEn": "Bar"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Charging_Station.png",
+      "name": "Charging Station",
+      "nameEn": "Charging Station"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Flight_Information.png",
+      "name": "Flight Information",
+      "nameEn": "Flight Information"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Food_and_Beverage.png",
+      "name": "Food & Beverage",
+      "nameEn": "Food & Beverage"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Lounge Chairs/ Bay",
+      "nameEn": "Lounge Chairs/ Bay"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/Lounge_Chairs.png",
+      "name": "Newspapers / Magazines",
+      "nameEn": "Newspapers / Magazines"
+    }, {
+      "image": "https://img.plazapremiumlounge.com/static_images/feature_images/WiFi.png",
+      "name": "Wi-Fi",
+      "nameEn": "Wi-Fi"
+    }],
+    "iataCode": "HKG",
+    "icons": [{
+      "fileName": "Proudly Local_Icon_property_1318.png",
+      "iconDesc": "Proudly icon",
+      "name": "Proudly",
+      "path": "",
+      "sequence": "1"
+    }, {
+      "fileName": "Dinning3_property_50x50_property_1318.png",
+      "iconDesc": "Dinning",
+      "name": "Dining",
+      "path": "",
+      "sequence": "2"
+    }],
+    "images": [{
+      "name": "PPF_35_v1",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v1.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v2",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v2.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v3",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v3.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v4",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v4.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v5",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v5.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v6",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v6.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v7",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v7.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v8",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v8.jpg?ext=.jpg"
+    }, {
+      "name": "PPF_35_v9",
+      "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/PPF_G35_v9.jpg?ext=.jpg"
+    }],
+    "isRedirection": false,
+    "isTecoEnabled": true,
+    "isThirdPartyFulfilment": false,
+    "journeyDetails": [{
+      "journeyTypeName": "Departure",
+      "transitType": [{
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "DMSTC",
+        "terminalTypeId": 2,
+        "terminalTypeName": "Domestic"
+      }, {
+        "journeyTypeCode": "ARRVL-DPRTR",
+        "terminalTypeCode": "INTR",
+        "terminalTypeId": 1,
+        "terminalTypeName": "International"
+      }]
+    }],
+    "latitude": "22.308",
+    "leadTime": "1.0",
+    "lmsOutletCode": "11339",
+    "locationCode": "LCTN517",
+    "locationId": 517,
+    "locationName": "Hong Kong International Airport",
+    "locationSeq": 0,
+    "longitude": "113.9185",
+    "loungeDescription": [{
+      "desc": "0600 - 0100 Daily",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/OperatingHours.png",
+      "type": "OperatingHours"
+    }, {
+      "desc": "Smart Traveller members get 20% off and up to 150 ST points per eligible visit. ",
+      "image": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/desc_images/LoyaltyPoints.png",
+      "type": "LoyaltyPoints"
+    }],
+    "note": "",
+    "operatedby": "Owned",
+    "operationalHours": [{
+      "dateFrom": "16 Dec 2025",
+      "dateTo": "",
+      "timeSlots": [{
+        "from": "00:00",
+        "to": "05:00"
+      }, {
+        "from": "06:00",
+        "to": "23:59"
+      }],
+      "weekDays": [{
+        "Friday": true,
+        "Monday": true,
+        "Saturday": true,
+        "Sunday": true,
+        "Thursday": true,
+        "Tuesday": true,
+        "Wednesday": true
+      }]
+    }],
+    "propertyCode": "PRPRTY817",
+    "propertyDisplayName": "Plaza Premium First ",
+    "propertyId": 817,
+    "propertyName": "Plaza Premium First  (Near Gate 35, West Hall)",
+    "propertySeq": 11,
+    "propertyType": "Lounge",
+    "propertyTypeCode": "LOUNGE",
+    "regionCode": "CH",
+    "regionName": "Mainland China, Hong Kong, Macau and Taiwan regions",
+    "shortLocation": "Near Gate 35, West Hall",
+    "status": "Active",
+    "subLocationName": "HKG_Terminal 1",
+    "subLocationType": ["International", "Domestic"],
+    "targetUrl": "",
+    "timeZone": "(GMT+8:00) Asia/Hong_Kong, Hong Kong Standard Time"
+  }]
+}

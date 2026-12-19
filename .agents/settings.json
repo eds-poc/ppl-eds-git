@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "forms-excat@excat-extended": true,
+    "excat-commerce@excat-extended": true,
+    "modern-web-guidance@excat-extended": true
+  }
+}

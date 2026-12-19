@@ -1,0 +1,117 @@
+{
+  "definitions": [
+    {
+      "title": "Columns",
+      "id": "columns",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/columns/v1/columns",
+            "template": {
+              "columns": "2",
+              "rows": "1"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "columns",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "number",
+          "name": "columns",
+          "value": "",
+          "label": "Columns"
+        },
+        {
+          "component": "text",
+          "valueType": "number",
+          "name": "rows",
+          "value": "",
+          "label": "Rows"
+        },
+        {
+          "component": "multiselect",
+          "name": "classes",
+          "label": "Options",
+          "valueType": "string",
+          "options": [
+            {
+              "name": "Boxed",
+              "value": "boxed"
+            },
+            {
+              "name": "Text-image",
+              "value": "text-image"
+            },
+            {
+              "name": "Vertical center (text-image)",
+              "value": "vertical-center"
+            },
+            {
+              "name": "Stack on tablet (text-image)",
+              "value": "stack-on-tablet"
+            },
+            {
+              "name": "Halves on mobile (text-image)",
+              "value": "halves-on-mobile"
+            },
+            {
+              "name": "Text large (text-image)",
+              "value": "text-large"
+            },
+            {
+              "name": "Text medium (text-image)",
+              "value": "text-medium"
+            },
+            {
+              "name": "Row spacing (text-image)",
+              "value": "row-spacing"
+            },
+            {
+              "name": "Social",
+              "value": "social"
+            },
+            {
+              "name": "Space above (social)",
+              "value": "space-above"
+            },
+            {
+              "name": "Media-image (image grid)",
+              "value": "media-image"
+            },
+            {
+              "name": "Slider on mobile (media-image)",
+              "value": "slider"
+            },
+            {
+              "name": "Footer brands",
+              "value": "footer-brands"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "filters": [
+    {
+      "id": "columns",
+      "components": [
+        "column"
+      ]
+    },
+    {
+      "id": "column",
+      "components": [
+        "text",
+        "image",
+        "button",
+        "title"
+      ]
+    }
+  ]
+}

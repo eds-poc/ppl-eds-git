@@ -1,0 +1,113 @@
+{
+  "count": 1,
+  "entity": "products",
+  "items": [{
+    "accuralPoints": "",
+    "arrtureSku": "",
+    "availability": true,
+    "basedOn": "Per Unit",
+    "classValue": "Single",
+    "createdDate": "2026-01-21 00:00:00",
+    "fulfillmentType": "LMS",
+    "giftCardName": "",
+    "images": [{
+      "name": "Airport-Services.png",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prd_images/Airport-Services_product_3181.png"
+    }],
+    "isFlightNumberMandatory": false,
+    "isStLoginMandatory": false,
+    "isThirdPartyFulfilment": false,
+    "journeyTypes": [],
+    "lastModifiedDate": "2026-11-18 02:04:17",
+    "locations": [{
+      "countryCode": "GB",
+      "countryName": "United Kingdom",
+      "locationCode": "LCTN562",
+      "locationName": "London Heathrow Airport",
+      "properties": [{
+        "address": "Level 4, Terminal 2 Departures, London Heathrow Airport (Next to the terminal transfer area)",
+        "code": "PRPRTY943",
+        "description": "<h4>THE LOUNGE</h4>\n\n<p>Our sleek and welcoming <strong>Plaza Premium Lounge is located at Terminal 2 Departures,</strong> featuring private resting suites, luxurious shower rooms for travellers to freshen up during transit or before the next flight. We also offer a selection of soft drinks, teas and coffees<!-- (due to Covid restrictions we are temporarily unable to serve alcoholic beverages)--> as well as a <strong>generous selection of freshly prepared food</strong><!--We also offer a fully tended bar serving both alcoholic and non-alcoholic drinks as well as a generous selection of freshly prepared food-->. We are proud to be awarded the prestigious SKYTRAX award for the <strong>World&rsquo;s Best Independent Airport Lounge </strong>for five&nbsp;consecutive years, recognising our excellent services and facilities.<br />\n&nbsp;</p>",
+        "featureList": ["Bar (w/ charges may apply)", "Charging Station", "Draught Beer", "Flight Information", "Lounge Chairs/ Bay", "Shower Facilities (Charges may apply / Subject to availability)", "TV Channels", "Vegetarian Options", "Wi-Fi"],
+        "images": [{
+          "name": "LHR_Dep_T2_1",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/LHR_Dep_T2_1600x800_Web2.jpg?ext=.jpg"
+        }, {
+          "name": "LHR_Dep_T2_2",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/LHR_Dep_T2_1600x800_Web1.jpg?ext=.jpg"
+        }, {
+          "name": "LHR_Dep_T2_3",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/LHR_Dep_T2_1600x800_Web3.jpg?ext=.jpg"
+        }, {
+          "name": "LHR_Dep_T2_4",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/LHR_Dep_T2_1600x800_Web4.jpg?ext=.jpg"
+        }, {
+          "name": "LHR_Dep_T2_5",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/LHR_Dep_T2_1600x800_Web5.jpg?ext=.jpg"
+        }, {
+          "name": "london-t2-dep-6",
+          "path": "https://sit-ppl2-images.plazapremiumlounge.com/static_images/prop_images/london-t2-dep-6.jpg?ext=.jpg"
+        }],
+        "name": "Plaza Premium Lounge  (Departures, Terminal 2)",
+        "propertyDisplayName": "Plaza Premium Lounge ",
+        "propertyType": "Lounge",
+        "propertyTypeCode": "LOUNGE",
+        "shortLocation": "Departures, Terminal 2"
+      }]
+    }],
+    "masNoOfProductsAllowed": 10,
+    "maxAdults": 2,
+    "maxChildrens": 1,
+    "maxOccupancy": 1,
+    "minOccupancy": 1,
+    "packages": [],
+    "prices": [{
+      "additionalCharges": [],
+      "availableInventory": 19,
+      "basePrice": 775.52,
+      "basePriceWithDiscount": 775.52,
+      "baseRate": [{
+        "currency": "HKD",
+        "price": "775.52"
+      }],
+      "catalogueCode": "PRD3181-Regular-PRPRTY943-LOUNGE-LCTN562-RTPLN2840",
+      "discounts": [],
+      "isInventoryAvailable": true,
+      "isMinimumAmountMet": true,
+      "isSTRatePlan": false,
+      "lastModifiedDate": 1779867588000,
+      "priceCode": "RTPLN2840",
+      "priceName": "Private Resting Area",
+      "startDate": "2025-12-16",
+      "taxes": [],
+      "termsPolicies": [{
+        "description": "<p>Private Relaxation Area: Cancellation/ amendments may be made up to 24 hours before the indicated check-in time. A fee of USD10 per person or 25% of the total booking amount, whichever is higher, is payable.</p>\n<p>All other services: Cancellation/ amendments may be made up to 6 hours before the indicated arrival time. A fee of USD10 per person is payable.</p>\n<p>Late cancellation and/ or failure to arrive at the facility will be considered as No Show and the booking will not be refunded. Please refer to our full <a href=\"\"https://www.plazapremiumlounge.com/terms\"\">Terms & Conditions</a>.</p>\n<hr>",
+        "termsCode": "SLSTRM1300",
+        "termsName": "CANCELLATIONS AND AMENDMENTS"
+      }, {
+        "description": "<p>The maximum occupancy of the various Private Relaxation/ Resting Areas are as follows:</p>\n- Single: 1 guest<br>\n- Double/ Studio:  2 guests<br>\n- Family/ Traveller Suite: 4 guests<br>\n\n<p>Please book additional room(s) if the size of your travelling party exceeds the maximum occupancy.</p>",
+        "termsCode": "SLSTRM1201",
+        "termsName": "PRIVATE RESTING AREAS"
+      }],
+      "totalPrice": 775.52
+    }],
+    "productCode": "PRD3181",
+    "productDescription": "Private Resting Area (Double) - 3 Hours",
+    "productDisplayName": "Private Resting Area (Double) - 3 Hours",
+    "productDurationInMinutes": 180,
+    "productName": "Private Resting Area (Double) - 3 Hours",
+    "productType": "Regular",
+    "productVarients": [{
+      "mandatory": true,
+      "name": "Duration"
+    }],
+    "quantityLabel": "",
+    "serviceCode": "SRVC1621",
+    "serviceDescription": "<p>PPL Private Resting Area</p>",
+    "serviceDisplayName": "Private Resting Area",
+    "serviceName": "Private Resting Area",
+    "serviceSequence": 9994,
+    "serviceType": "Per Unit",
+    "shortProductDescription": "Private Resting Area (Double) - 3 Hours"
+  }]
+}

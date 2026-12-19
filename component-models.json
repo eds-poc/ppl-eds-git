@@ -1,0 +1,4677 @@
+[
+  {
+    "id": "page-metadata",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "jcr:title",
+        "label": "Title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "jcr:description",
+        "label": "Description"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "keywords",
+        "multi": true,
+        "label": "Keywords"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "template",
+        "label": "Template",
+        "description": "Page template, added as a class on the page body"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "theme",
+        "label": "Theme",
+        "description": "Page theme, added as a class on the page body"
+      },
+      {
+        "component": "multiselect",
+        "name": "header",
+        "label": "Header style",
+        "options": [
+          {
+            "name": "Transparent (over the hero)",
+            "value": "transparent"
+          },
+          {
+            "name": "Checkout (no Book Now or cart)",
+            "value": "checkout"
+          }
+        ]
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "breadcrumb",
+        "label": "Show breadcrumb"
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "hide-newsletter",
+        "label": "Hide newsletter"
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "members-only",
+        "label": "Members only"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "language",
+        "label": "Language",
+        "description": "Page language (e.g. zh-CN). Leave empty to use the site folder"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "language-code",
+        "label": "API language code",
+        "description": "Language sent to the booking services. Leave empty to use the site folder"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "page-name",
+        "label": "Analytics page name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "site-section",
+        "label": "Analytics site section"
+      },
+      {
+        "component": "multiselect",
+        "name": "cq:robotsTags",
+        "label": "Robots",
+        "options": [
+          {
+            "name": "No index",
+            "value": "noindex"
+          },
+          {
+            "name": "No follow",
+            "value": "nofollow"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "image",
+    "fields": [
+      {
+        "component": "reference",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "name": "imageAlt",
+        "label": "Alt Text"
+      }
+    ]
+  },
+  {
+    "id": "title",
+    "fields": [
+      {
+        "component": "text",
+        "name": "title",
+        "label": "Title"
+      },
+      {
+        "component": "select",
+        "name": "titleType",
+        "label": "Title Type",
+        "options": [
+          {
+            "name": "h1",
+            "value": "h1"
+          },
+          {
+            "name": "h2",
+            "value": "h2"
+          },
+          {
+            "name": "h3",
+            "value": "h3"
+          },
+          {
+            "name": "h4",
+            "value": "h4"
+          },
+          {
+            "name": "h5",
+            "value": "h5"
+          },
+          {
+            "name": "h6",
+            "value": "h6"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "button",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "link",
+        "label": "Link"
+      },
+      {
+        "component": "text",
+        "name": "linkText",
+        "label": "Text"
+      },
+      {
+        "component": "text",
+        "name": "linkTitle",
+        "label": "Title"
+      },
+      {
+        "component": "select",
+        "name": "linkType",
+        "label": "Type",
+        "options": [
+          {
+            "name": "default",
+            "value": ""
+          },
+          {
+            "name": "primary",
+            "value": "primary"
+          },
+          {
+            "name": "secondary",
+            "value": "secondary"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "section",
+    "fields": [
+      {
+        "component": "text",
+        "name": "name",
+        "label": "Section Name",
+        "description": "The label shown for this section in the Content Tree"
+      },
+      {
+        "component": "multiselect",
+        "name": "style",
+        "label": "Style",
+        "options": [
+          {
+            "name": "Band",
+            "value": "band"
+          },
+          {
+            "name": "Medium width",
+            "value": "medium-width"
+          },
+          {
+            "name": "Fixed width",
+            "value": "fixed-width"
+          },
+          {
+            "name": "Wide",
+            "value": "wide"
+          },
+          {
+            "name": "Inset",
+            "value": "inset"
+          },
+          {
+            "name": "Lead copy",
+            "value": "lead-copy"
+          },
+          {
+            "name": "Boxed copy",
+            "value": "boxed-copy"
+          },
+          {
+            "name": "Card copy",
+            "value": "card-copy"
+          },
+          {
+            "name": "Centered copy",
+            "value": "centered-copy"
+          },
+          {
+            "name": "Fine print",
+            "value": "fine-print"
+          },
+          {
+            "name": "Divided",
+            "value": "divided"
+          },
+          {
+            "name": "Divider",
+            "value": "divider"
+          },
+          {
+            "name": "Flush top",
+            "value": "flush-top"
+          },
+          {
+            "name": "Bottom spacing",
+            "value": "bottom-spacing"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "background",
+        "label": "Background",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "None",
+            "value": ""
+          },
+          {
+            "name": "Grey",
+            "value": "grey"
+          },
+          {
+            "name": "Maroon",
+            "value": "maroon"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "modal",
+        "label": "Modal name",
+        "description": "Makes this section a pop-up, opened by any #name link or button (e.g. book-now). Leave empty for a normal section."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "description",
+        "label": "Description",
+        "description": "Help text for authors (e.g. what the header code takes from this section)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "section-name",
+        "label": "Section key",
+        "description": "Identifies the section for the site's code (e.g. footer-newsletter)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hide-on",
+        "label": "Hide on",
+        "description": "Page paths where this section is hidden, comma separated (e.g. /en-uk/sign-up-successful-page)"
+      }
+    ]
+  },
+  {
+    "id": "accordion",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Items per row",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "1",
+            "value": ""
+          },
+          {
+            "name": "2 (from 576px)",
+            "value": "columns-2"
+          },
+          {
+            "name": "3 (2 from 576px, 3 from 768px)",
+            "value": "columns-3"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "classes_style",
+        "label": "Style",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Detail (lounge page panels)",
+            "value": "detail"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "accordion-item",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "question",
+        "label": "Question",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "answer",
+        "label": "Answer",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "add-ons",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title",
+        "description": "Default: Additional Services (shown in capitals)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "add",
+        "label": "Add button",
+        "description": "Default: Add"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "remove",
+        "label": "Remove button",
+        "description": "Default: Remove"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "quantity",
+        "label": "Quantity label",
+        "description": "Default: Quantity"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "total",
+        "label": "Service total label",
+        "description": "Default: Service total"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "failed",
+        "label": "Add failed message",
+        "description": "Default: Unable to add service. Please try again."
+      }
+    ]
+  },
+  {
+    "id": "book-now",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "value": "",
+        "label": "Button style",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Primary (default)",
+            "value": ""
+          },
+          {
+            "name": "Outline",
+            "value": "outline"
+          },
+          {
+            "name": "Tint",
+            "value": "tint"
+          },
+          {
+            "name": "Tertiary",
+            "value": "tertiary"
+          },
+          {
+            "name": "White",
+            "value": "white"
+          }
+        ]
+      },
+      {
+        "component": "multiselect",
+        "name": "classes_modifiers",
+        "value": [],
+        "label": "Button options",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Large",
+            "value": "large"
+          },
+          {
+            "name": "Pill",
+            "value": "pill"
+          },
+          {
+            "name": "Arrow",
+            "value": "arrow"
+          },
+          {
+            "name": "Full width",
+            "value": "full-width"
+          },
+          {
+            "name": "Centre",
+            "value": "center"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label",
+        "description": "Optional. Default: Book Now in the page's language"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "airport",
+        "label": "Airport code",
+        "description": "Optional IATA code (e.g. HKG): the Book Now dialog opens with that airport chosen"
+      }
+    ]
+  },
+  {
+    "id": "book-your-visit",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "note",
+        "label": "Note",
+        "description": "Shown above the form (links allowed), e.g. the 1 hour notice and the Group Booking link. Default: nothing"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "date",
+        "label": "Date label",
+        "description": "Default: Date"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Time label",
+        "description": "Default: Time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults label",
+        "description": "Default: Adult(s)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children label",
+        "description": "Default: Child(ren)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children-note",
+        "label": "Children note",
+        "description": "Default: Complimentary for under 2 years old"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "service",
+        "label": "Service label",
+        "description": "Default: Service Details"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summary",
+        "label": "Summary title",
+        "description": "Default: Booking Summary"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "checkout",
+        "label": "Check Out button",
+        "description": "Default: Check Out"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "proceed",
+        "label": "Phone button",
+        "description": "Default: Confirm & Proceed"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "subtotal",
+        "label": "Subtotal label",
+        "description": "Default: Subtotal"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "no-timeslot",
+        "label": "No time slot message",
+        "description": "Default: Only time slots at least 1 hour from now are available."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "lead-time",
+        "label": "Lead time message",
+        "description": "Default: Booking must be made at least 1 hour in advance."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error message",
+        "description": "Default: An error occurred. Please try again."
+      }
+    ]
+  },
+  {
+    "id": "booking-form",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Form",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Lounge booking request",
+            "value": ""
+          },
+          {
+            "name": "Group booking request",
+            "value": "group-form"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "booking-form-field",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "field",
+        "label": "Field",
+        "options": [
+          {
+            "name": "Location of service (locationOfService)",
+            "value": "locationOfService"
+          },
+          {
+            "name": "Area of service (areaOfService)",
+            "value": "areaOfService"
+          },
+          {
+            "name": "Email address (emailAddress)",
+            "value": "emailAddress"
+          },
+          {
+            "name": "Contact number (contactNumber)",
+            "value": "contactNumber"
+          },
+          {
+            "name": "Smart traveller membership number (smartTravellerMembershipNumber)",
+            "value": "smartTravellerMembershipNumber"
+          },
+          {
+            "name": "Title (title)",
+            "value": "title"
+          },
+          {
+            "name": "First name (firstName)",
+            "value": "firstName"
+          },
+          {
+            "name": "Last name (lastName)",
+            "value": "lastName"
+          },
+          {
+            "name": "Services required (servicesRequired)",
+            "value": "servicesRequired"
+          },
+          {
+            "name": "Number of private resting areas (numberOfPrivateRestingAreas)",
+            "value": "numberOfPrivateRestingAreas"
+          },
+          {
+            "name": "Travel type (travelType)",
+            "value": "travelType"
+          },
+          {
+            "name": "No of adults (noOfAdults)",
+            "value": "noOfAdults"
+          },
+          {
+            "name": "No of children (noOfChildren)",
+            "value": "noOfChildren"
+          },
+          {
+            "name": "Service start date (serviceStartDate)",
+            "value": "serviceStartDate"
+          },
+          {
+            "name": "Service start time (serviceStartTime)",
+            "value": "serviceStartTime"
+          },
+          {
+            "name": "Service end date (serviceEndDate)",
+            "value": "serviceEndDate"
+          },
+          {
+            "name": "Service end time (serviceEndTime)",
+            "value": "serviceEndTime"
+          },
+          {
+            "name": "Length of stay (lengthOfStay)",
+            "value": "lengthOfStay"
+          },
+          {
+            "name": "Remarks (remarks)",
+            "value": "remarks"
+          },
+          {
+            "name": "Subscribe newsletter (subscribeNewsletter)",
+            "value": "subscribeNewsletter"
+          },
+          {
+            "name": "Consent (consent)",
+            "value": "consent"
+          },
+          {
+            "name": "People (row)",
+            "value": "people"
+          },
+          {
+            "name": "Captcha (row)",
+            "value": "captcha"
+          },
+          {
+            "name": "Submit (row)",
+            "value": "submit"
+          },
+          {
+            "name": "Success (row)",
+            "value": "success"
+          },
+          {
+            "name": "Error (row)",
+            "value": "error"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (the button text or message for submit, success and error rows)"
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "validation_required",
+        "label": "Required",
+        "value": "",
+        "options": [
+          {
+            "name": "No (✱ fields are always required)",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "validation_error",
+        "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+      }
+    ]
+  },
+  {
+    "id": "booking-form-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      }
+    ]
+  },
+  {
+    "id": "booking-list",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "upcoming-tab",
+        "label": "Upcoming tab",
+        "description": "e.g. Upcoming. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "past-tab",
+        "label": "Past tab",
+        "description": "e.g. Past Bookings. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancelled-tab",
+        "label": "Cancelled tab",
+        "description": "e.g. Cancelled. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "tabs-label",
+        "label": "Tabs label",
+        "description": "e.g. Bookings (screen readers only). Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "order",
+        "label": "Order",
+        "description": "e.g. Order No. {id}. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "date",
+        "label": "Date",
+        "description": "e.g. Date:. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Time",
+        "description": "e.g. Time:. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "guests",
+        "label": "Guests",
+        "description": "e.g. Guests:. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "services",
+        "label": "Services",
+        "description": "e.g. Services:. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "additional-services",
+        "label": "Additional services",
+        "description": "e.g. Additional Services:. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adult",
+        "label": "Adult",
+        "description": "e.g. 1 Adult. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults",
+        "description": "e.g. {n} Adults. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "child",
+        "label": "Child",
+        "description": "e.g. 1 Child. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children",
+        "description": "e.g. {n} Children. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price-note",
+        "label": "Price note",
+        "description": "e.g. (Includes applicable taxes and fees). Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "resend",
+        "label": "Resend",
+        "description": "e.g. Resend Booking Confirmation. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "view-and-modify",
+        "label": "View and modify",
+        "description": "e.g. View/Modify Booking. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "view",
+        "label": "View",
+        "description": "e.g. View Booking. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel",
+        "label": "Cancel",
+        "description": "e.g. Cancel Booking. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel-title",
+        "label": "Cancel title",
+        "description": "e.g. Confirmation. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel-confirm",
+        "label": "Cancel confirm",
+        "description": "e.g. Are you sure you wish to Cancel the Lounge Booking of Order No.# {id}. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel-yes",
+        "label": "Cancel yes",
+        "description": "e.g. Confirm. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel-no",
+        "label": "Cancel no",
+        "description": "e.g. Cancel. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "resent",
+        "label": "Resent",
+        "description": "e.g. The booking confirmation was sent again.. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "action-error",
+        "label": "Action error",
+        "description": "e.g. That didn't work. Please try again.. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "no-upcoming",
+        "label": "No upcoming",
+        "description": "e.g. You have no upcoming bookings.. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "no-past",
+        "label": "No past",
+        "description": "e.g. You have no past bookings.. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "no-cancelled",
+        "label": "No cancelled",
+        "description": "e.g. You have no cancelled bookings.. Left empty: not shown"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error",
+        "description": "e.g. We couldn't load your bookings.. Left empty: not shown"
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "view-page",
+        "label": "View page",
+        "description": "Optional. The page that shows one booking. Default: the language site's /view-booking"
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "cancel-page",
+        "label": "Cancel page",
+        "description": "Optional. The page that cancels a booking. Default: the language site's /cancel-your-booking"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "page-size",
+        "label": "Page size",
+        "description": "Optional. Bookings per page (default 10)",
+        "min": 1
+      }
+    ]
+  },
+  {
+    "id": "booking-steps",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "steps",
+        "value": "",
+        "label": "Steps",
+        "description": "A bulleted list of the steps; make the current step bold (e.g. Lounges, Book, **Details**, Confirm & Pay)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "phoneStep",
+        "value": "",
+        "label": "Current step on phones",
+        "description": "Optional. The current step's name on phones, when it differs from the bold step"
+      }
+    ]
+  },
+  {
+    "id": "branding-card-item",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "media_image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "media_imageAlt",
+        "label": "Alt",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "media_link",
+        "label": "Image link (optional, e.g. a video)"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text (title, text, a paragraph with only a link for each button)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "breadcrumb",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "value": "",
+        "label": "Trail (one line per item, a link on each but the last; empty: built from the address)"
+      }
+    ]
+  },
+  {
+    "id": "buttons",
+    "fields": [
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Options (default style for every button, and layout)",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Primary (filled maroon)",
+            "value": "primary"
+          },
+          {
+            "name": "Outline",
+            "value": "outline"
+          },
+          {
+            "name": "Tint",
+            "value": "tint"
+          },
+          {
+            "name": "Tertiary",
+            "value": "tertiary"
+          },
+          {
+            "name": "White",
+            "value": "white"
+          },
+          {
+            "name": "Large",
+            "value": "large"
+          },
+          {
+            "name": "Pill",
+            "value": "pill"
+          },
+          {
+            "name": "Arrow",
+            "value": "arrow"
+          },
+          {
+            "name": "Full width",
+            "value": "full-width"
+          },
+          {
+            "name": "Disabled",
+            "value": "disabled"
+          },
+          {
+            "name": "Center",
+            "value": "center"
+          },
+          {
+            "name": "Stacked",
+            "value": "stacked"
+          },
+          {
+            "name": "Full width on mobile",
+            "value": "full-width-mobile"
+          },
+          {
+            "name": "Video dialog",
+            "value": "video-dialog"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "buttons-item",
+    "fields": [
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkText",
+        "label": "Label",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkTitle",
+        "label": "Title",
+        "value": ""
+      },
+      {
+        "component": "multiselect",
+        "valueType": "string",
+        "name": "style",
+        "label": "Style (leave empty to use the block's style)",
+        "options": [
+          {
+            "name": "Primary (filled maroon)",
+            "value": "primary"
+          },
+          {
+            "name": "Outline",
+            "value": "outline"
+          },
+          {
+            "name": "Tint",
+            "value": "tint"
+          },
+          {
+            "name": "Tertiary",
+            "value": "tertiary"
+          },
+          {
+            "name": "White",
+            "value": "white"
+          },
+          {
+            "name": "Large",
+            "value": "large"
+          },
+          {
+            "name": "Pill",
+            "value": "pill"
+          },
+          {
+            "name": "Arrow",
+            "value": "arrow"
+          },
+          {
+            "name": "Full width",
+            "value": "full-width"
+          },
+          {
+            "name": "Disabled",
+            "value": "disabled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "campaign",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text (eyebrow, heading, intro, text)",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "panel",
+        "value": "",
+        "label": "Panel (title, then per item: :icon:, heading, text)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "cancel-booking-confirmation",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Heading"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "message",
+        "label": "Message"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "orderno",
+        "label": "Order no"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "leadguest",
+        "label": "Lead guest"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "firstname",
+        "label": "First name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "lastname",
+        "label": "Last name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "email",
+        "label": "Email"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "datetime",
+        "label": "Date time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hours",
+        "label": "Hours"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "guests",
+        "label": "Guests"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adult",
+        "label": "Adult"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults ({n} is the count)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "child",
+        "label": "Child"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children ({n} is the count)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "services",
+        "label": "Services"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "paid",
+        "label": "Paid"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "fee",
+        "label": "Fee"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "refund",
+        "label": "Refund"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "taxes",
+        "label": "Taxes"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "back",
+        "label": "Back (the button: a link to the home page)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "loading",
+        "label": "Loading"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notfound",
+        "label": "Not found"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error"
+      }
+    ]
+  },
+  {
+    "id": "cancel-booking",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Heading"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "back",
+        "label": "Back (a link to the bookings page; its text for screen readers)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summary",
+        "label": "Summary"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "location",
+        "label": "Location"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "datetime",
+        "label": "Date time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "date",
+        "label": "Date"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hours",
+        "label": "Hours"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "guests",
+        "label": "Guests"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "services",
+        "label": "Services"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price",
+        "label": "Price"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "tocancel",
+        "label": "To cancel"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "total",
+        "label": "Total"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "fee",
+        "label": "Fee"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "refund",
+        "label": "Refund"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "button",
+        "label": "Button"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "noticetitle",
+        "label": "Notice title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notice",
+        "label": "Notice ({amount} is the refund amount)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "noticeconfirm",
+        "label": "Notice confirm"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "noticecancel",
+        "label": "Notice cancel"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmtitle",
+        "label": "Confirm title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmtext",
+        "label": "Confirm text"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmyes",
+        "label": "Confirm yes"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmno",
+        "label": "Confirm no"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancellationreason",
+        "label": "Cancellation reason"
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "confirmationpage",
+        "label": "Confirmation page (Order Cancelled!)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notcancellable",
+        "label": "Not cancellable"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "loading",
+        "label": "Loading"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notfound",
+        "label": "Not found"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error"
+      }
+    ]
+  },
+  {
+    "id": "cards",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Style",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Connectivity",
+            "value": "connectivity"
+          },
+          {
+            "name": "Privilege",
+            "value": "privilege"
+          },
+          {
+            "name": "Badge",
+            "value": "badge"
+          },
+          {
+            "name": "Steps",
+            "value": "steps"
+          },
+          {
+            "name": "Top accent",
+            "value": "top-accent"
+          },
+          {
+            "name": "Icon list",
+            "value": "icon-list"
+          },
+          {
+            "name": "Large",
+            "value": "large"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "card",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "media_image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "media_imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "media_imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "media_icon",
+        "label": "Icon (instead of an image, e.g. :cocktail:)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "carousel-cards-card",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Alt",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text (optional tag line, heading, description, link)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "carousel-cards-setting",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "key",
+        "label": "Setting",
+        "value": "source",
+        "options": [
+          {
+            "name": "Source (offers query index)",
+            "value": "source"
+          },
+          {
+            "name": "Link text",
+            "value": "link-text"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "value",
+        "label": "Value (e.g. /en-uk-offers.json or Explore Offer)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "carousel-cards-button",
+    "fields": [
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkText",
+        "label": "Label",
+        "value": ""
+      },
+      {
+        "component": "multiselect",
+        "valueType": "string",
+        "name": "style",
+        "label": "Style (empty: outline)",
+        "options": [
+          {
+            "name": "Primary",
+            "value": "primary"
+          },
+          {
+            "name": "Outline",
+            "value": "outline"
+          },
+          {
+            "name": "Tint",
+            "value": "tint"
+          },
+          {
+            "name": "Tertiary",
+            "value": "tertiary"
+          },
+          {
+            "name": "White",
+            "value": "white"
+          },
+          {
+            "name": "Large",
+            "value": "large"
+          },
+          {
+            "name": "Pill",
+            "value": "pill"
+          },
+          {
+            "name": "Arrow",
+            "value": "arrow"
+          },
+          {
+            "name": "Full width",
+            "value": "full-width"
+          },
+          {
+            "name": "Disabled",
+            "value": "disabled"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkout-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "value": "",
+        "label": "Text",
+        "description": "Text in the form (e.g. the intro before the first field)"
+      }
+    ]
+  },
+  {
+    "id": "checkout-field",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "field",
+        "value": "",
+        "label": "Field",
+        "options": [
+          {
+            "name": "Title",
+            "value": "title"
+          },
+          {
+            "name": "First Name",
+            "value": "firstName"
+          },
+          {
+            "name": "Last Name",
+            "value": "lastName"
+          },
+          {
+            "name": "Country of Residence",
+            "value": "countryOfResidence"
+          },
+          {
+            "name": "Contact No.",
+            "value": "phone"
+          },
+          {
+            "name": "Email Address",
+            "value": "email"
+          },
+          {
+            "name": "Confirm Email Address",
+            "value": "confirmEmail"
+          },
+          {
+            "name": "Arrival / Departure Flight",
+            "value": "flight"
+          },
+          {
+            "name": "Flight Number",
+            "value": "flightNumber"
+          },
+          {
+            "name": "Partner / Membership ID",
+            "value": "partnerId"
+          },
+          {
+            "name": "Partner Name",
+            "value": "partnerName"
+          },
+          {
+            "name": "Privacy Policy box",
+            "value": "consent"
+          },
+          {
+            "name": "Newsletter box",
+            "value": "newsletter"
+          },
+          {
+            "name": "Terms & Conditions box",
+            "value": "terms"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "label",
+        "value": "",
+        "label": "Label",
+        "description": "The field's label (the boxes' labels may hold links). Left empty: the field isn't asked for"
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "placeholder",
+        "value": "",
+        "label": "Placeholder",
+        "description": "Title: the empty choice, then one option per line (in the order Mr., Mrs., Ms., Miss). Flight: one airline per line"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "validation_required",
+        "value": "",
+        "label": "Required",
+        "description": "Title, names, country, contact number, emails, Privacy Policy and Terms & Conditions are always required",
+        "options": [
+          {
+            "name": "No",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "validation_error",
+        "value": "",
+        "label": "Error messages",
+        "description": "Line 1: the message when the field is empty; line 2: when the value is wrong"
+      }
+    ]
+  },
+  {
+    "id": "checkout-message",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "key",
+        "value": "",
+        "label": "Text",
+        "options": [
+          {
+            "name": "Terms heading",
+            "value": "termsHeading"
+          },
+          {
+            "name": "Summary title",
+            "value": "summary"
+          },
+          {
+            "name": "Payment button",
+            "value": "payment"
+          },
+          {
+            "name": "No cart text",
+            "value": "empty"
+          },
+          {
+            "name": "Cart error text",
+            "value": "error"
+          },
+          {
+            "name": "Preview payment note",
+            "value": "pending"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "text",
+        "value": "",
+        "label": "Value"
+      }
+    ]
+  },
+  {
+    "id": "columns",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "number",
+        "name": "columns",
+        "value": "",
+        "label": "Columns"
+      },
+      {
+        "component": "text",
+        "valueType": "number",
+        "name": "rows",
+        "value": "",
+        "label": "Rows"
+      },
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Options",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Boxed",
+            "value": "boxed"
+          },
+          {
+            "name": "Text-image",
+            "value": "text-image"
+          },
+          {
+            "name": "Vertical center (text-image)",
+            "value": "vertical-center"
+          },
+          {
+            "name": "Stack on tablet (text-image)",
+            "value": "stack-on-tablet"
+          },
+          {
+            "name": "Halves on mobile (text-image)",
+            "value": "halves-on-mobile"
+          },
+          {
+            "name": "Text large (text-image)",
+            "value": "text-large"
+          },
+          {
+            "name": "Text medium (text-image)",
+            "value": "text-medium"
+          },
+          {
+            "name": "Row spacing (text-image)",
+            "value": "row-spacing"
+          },
+          {
+            "name": "Social",
+            "value": "social"
+          },
+          {
+            "name": "Space above (social)",
+            "value": "space-above"
+          },
+          {
+            "name": "Media-image (image grid)",
+            "value": "media-image"
+          },
+          {
+            "name": "Slider on mobile (media-image)",
+            "value": "slider"
+          },
+          {
+            "name": "Footer brands",
+            "value": "footer-brands"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "contact-form-field",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "field",
+        "label": "Field",
+        "options": [
+          {
+            "name": "Location (location)",
+            "value": "location"
+          },
+          {
+            "name": "Type of enquiry (typeOfEnquiry)",
+            "value": "typeOfEnquiry"
+          },
+          {
+            "name": "Title (title)",
+            "value": "title"
+          },
+          {
+            "name": "First name (firstName)",
+            "value": "firstName"
+          },
+          {
+            "name": "Last name (lastName)",
+            "value": "lastName"
+          },
+          {
+            "name": "Contact number (contactNumber)",
+            "value": "contactNumber"
+          },
+          {
+            "name": "Country of residence (countryOfResidence)",
+            "value": "countryOfResidence"
+          },
+          {
+            "name": "Email (email)",
+            "value": "email"
+          },
+          {
+            "name": "Booking reference (bookingReference)",
+            "value": "bookingReference"
+          },
+          {
+            "name": "Message (message)",
+            "value": "message"
+          },
+          {
+            "name": "Subscribe newsletter (subscribeNewsletter)",
+            "value": "subscribeNewsletter"
+          },
+          {
+            "name": "Consent (consent)",
+            "value": "consent"
+          },
+          {
+            "name": "Submit (row)",
+            "value": "submit"
+          },
+          {
+            "name": "Success (row)",
+            "value": "success"
+          },
+          {
+            "name": "Error (row)",
+            "value": "error"
+          },
+          {
+            "name": "Captcha (row)",
+            "value": "captcha"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (the button text or message for submit, success and error rows)"
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "validation_required",
+        "label": "Required",
+        "value": "",
+        "options": [
+          {
+            "name": "No (✱ fields are always required)",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "validation_error",
+        "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+      }
+    ]
+  },
+  {
+    "id": "contact-form-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      }
+    ]
+  },
+  {
+    "id": "cookie-consent",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "message",
+        "label": "Message",
+        "description": "Put {link} where the privacy link goes (else it goes at the end)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "privacy-link-text",
+        "label": "Privacy link text"
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "privacy-link-url",
+        "label": "Privacy link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "button-label",
+        "label": "Button label"
+      }
+    ]
+  },
+  {
+    "id": "directory",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "value": "",
+        "label": "Columns",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Two (default)",
+            "value": ""
+          },
+          {
+            "name": "One",
+            "value": "one"
+          },
+          {
+            "name": "Three",
+            "value": "three"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "directory-group",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "group",
+        "label": "Group name (e.g. a country; empty: continues the group above)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "entries",
+        "value": "",
+        "label": "Entries (per entry: a bold title line, then a bulleted list)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "dropdown",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (e.g. Show me)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "namespace",
+        "label": "Namespace (the address parameter, e.g. faqId)"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "options",
+        "label": "Options: a bulleted list, \"Name | id\" (a name alone is the default), or links"
+      }
+    ]
+  },
+  {
+    "id": "edit-booking",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "steps",
+        "label": "Steps (a list; the current step in bold)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "phonestep",
+        "label": "Phone step"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Heading"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "back",
+        "label": "Back (a link to the bookings page; its text for screen readers)"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "intro",
+        "label": "Intro"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "date",
+        "label": "Date"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hours",
+        "label": "Hours"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "childrennote",
+        "label": "Children note"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "service",
+        "label": "Service"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "lengthofstay",
+        "label": "Length of stay"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "edit",
+        "label": "Edit"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "additionalservice",
+        "label": "Additional service"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "add",
+        "label": "Add"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "addonsunavailable",
+        "label": "Add-ons unavailable note"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "update",
+        "label": "Update"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "quantity",
+        "label": "Quantity"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "allguests",
+        "label": "All guests"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "servicetotal",
+        "label": "Service total"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "submit",
+        "label": "Submit"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summary",
+        "label": "Summary"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summarydate",
+        "label": "Summary date"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summarytime",
+        "label": "Summary time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summaryguests",
+        "label": "Summary guests"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "summaryservices",
+        "label": "Summary services"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmtitle",
+        "label": "Confirm title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirmtext",
+        "label": "Confirm text"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "cancel",
+        "label": "Cancel"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "confirm",
+        "label": "Confirm"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "pending",
+        "label": "Pending"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "loading",
+        "label": "Loading"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notfound",
+        "label": "Not found"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error"
+      }
+    ]
+  },
+  {
+    "id": "embed-code-item",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Type",
+        "value": "html",
+        "options": [
+          {
+            "name": "HTML (pasted embed code, any tags)",
+            "value": "html"
+          },
+          {
+            "name": "Script (file address or JavaScript code)",
+            "value": "script"
+          },
+          {
+            "name": "Style (file address or CSS code)",
+            "value": "style"
+          },
+          {
+            "name": "Iframe (page address)",
+            "value": "iframe"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "code",
+        "label": "Code or address",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "iframe-title",
+        "label": "Iframe title (iframes only, optional)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "height",
+        "label": "Iframe height (iframes only, e.g. 600 or 80vh)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "featured-carousel",
+    "fields": [
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Options",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Image narrow",
+            "value": "image-narrow"
+          },
+          {
+            "name": "Image inset",
+            "value": "image-inset"
+          },
+          {
+            "name": "Rounded",
+            "value": "rounded"
+          },
+          {
+            "name": "Text first (mobile)",
+            "value": "text-first"
+          },
+          {
+            "name": "Text large",
+            "value": "text-large"
+          },
+          {
+            "name": "Space below (30px)",
+            "value": "space-bottom-30"
+          },
+          {
+            "name": "Space below (50px)",
+            "value": "space-bottom-50"
+          }
+        ]
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "background",
+        "label": "Background image (optional)",
+        "multi": false
+      }
+    ]
+  },
+  {
+    "id": "featured-carousel-slide",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "content_logo",
+        "label": "Eyebrow logo (optional)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "content_logoAlt",
+        "label": "Eyebrow logo alt",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "content_text",
+        "value": "",
+        "label": "Text (eyebrow, heading, bold subtitle, text, link)",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "form-field",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (the button text for submit)"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "type",
+        "label": "Type",
+        "value": "text",
+        "options": [
+          {
+            "name": "Text",
+            "value": "text"
+          },
+          {
+            "name": "Email",
+            "value": "email"
+          },
+          {
+            "name": "Password",
+            "value": "password"
+          },
+          {
+            "name": "Phone",
+            "value": "tel"
+          },
+          {
+            "name": "Number",
+            "value": "number"
+          },
+          {
+            "name": "Checkbox",
+            "value": "checkbox"
+          },
+          {
+            "name": "Choice (pick one)",
+            "value": "choice"
+          },
+          {
+            "name": "Submit button",
+            "value": "submit"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "options",
+        "label": "Options, one per line (required: message, placeholder: text, name: field-name, outline, large, close, action: login; choices for Choice)"
+      }
+    ]
+  },
+  {
+    "id": "form-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      }
+    ]
+  },
+  {
+    "id": "fragment",
+    "fields": [
+      {
+        "component": "aem-content",
+        "name": "reference",
+        "label": "Reference"
+      }
+    ]
+  },
+  {
+    "id": "hero",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Alt",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text",
+        "valueType": "string"
+      },
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Style",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Video playback (destination banner with video button)",
+            "value": "video-playback"
+          },
+          {
+            "name": "Booking (homepage hero with Booking Widget)",
+            "value": "booking"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hsbcoffer",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "value": "",
+        "label": "Background",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Cream",
+            "value": ""
+          },
+          {
+            "name": "White",
+            "value": "white"
+          },
+          {
+            "name": "Navy",
+            "value": "navy"
+          },
+          {
+            "name": "Red",
+            "value": "red"
+          }
+        ]
+      },
+      {
+        "component": "multiselect",
+        "name": "classes_style",
+        "value": "",
+        "label": "Options",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Products (product cards)",
+            "value": "products"
+          },
+          {
+            "name": "Icons (icon cards)",
+            "value": "icons"
+          },
+          {
+            "name": "Centered (with Icons)",
+            "value": "centered"
+          },
+          {
+            "name": "Split (highlight box)",
+            "value": "split"
+          },
+          {
+            "name": "Notes (small print)",
+            "value": "notes"
+          },
+          {
+            "name": "Accent (gold bottom line)",
+            "value": "accent"
+          },
+          {
+            "name": "Compact (less spacing)",
+            "value": "compact"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hsbcoffer-row",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image (card image, or a wide image on its own)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text (first row: eyebrow, heading, intro; card: eyebrow, ### title, text, link; links only: buttons)",
+        "valueType": "string"
+      },
+      {
+        "component": "select",
+        "name": "featured",
+        "value": "",
+        "label": "Highlight (cards)",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "None",
+            "value": ""
+          },
+          {
+            "name": "Featured (gold border)",
+            "value": "featured"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hsbcoffer-logos",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "logos_logo1",
+        "label": "Logo 1",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_logo1Alt",
+        "label": "Logo 1 alt text",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_label1",
+        "label": "Logo 1 label (optional)",
+        "value": ""
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "logos_logo2",
+        "label": "Logo 2",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_logo2Alt",
+        "label": "Logo 2 alt text",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_label2",
+        "label": "Logo 2 label (optional)",
+        "value": ""
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "logos_logo3",
+        "label": "Logo 3 (optional)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_logo3Alt",
+        "label": "Logo 3 alt text",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logos_label3",
+        "label": "Logo 3 label (optional)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "image-block",
+    "fields": [
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Options",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Offer banner (5:2)",
+            "value": "offer-banner"
+          },
+          {
+            "name": "Rounded corners",
+            "value": "border-rounded"
+          },
+          {
+            "name": "Fixed height (400px)",
+            "value": "fixed-height"
+          },
+          {
+            "name": "Carousel (every image, one at a time)",
+            "value": "carousel"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "image-block-item",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Alt text (what the image shows, including any text in it)",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Link (optional)"
+      }
+    ]
+  },
+  {
+    "id": "lounge-list",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "buttons",
+        "label": "Buttons",
+        "description": "Optional: one link per line, shown as buttons centred below the lounges (e.g. Book Now linking to #book-now)."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "buttons_style",
+        "label": "Buttons style",
+        "description": "Optional style words for the buttons, e.g. primary, outline, tint, large. Empty: a large outline button."
+      }
+    ]
+  },
+  {
+    "id": "lounge-list-item",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Photo",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Photo alt text",
+        "description": "Used as the card's name when the label is empty."
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Label",
+        "description": "The city label on the card. Link it to make the whole card a link."
+      }
+    ]
+  },
+  {
+    "id": "media-slider",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text panel (title, intro, a paragraph of :icon: links)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "media-slider-slide",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Alt",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Link (optional)"
+      }
+    ]
+  },
+  {
+    "id": "newsletter",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Intro (heading and copy, left of the form)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "newsletter-field",
+    "fields": [
+      {
+        "component": "select",
+        "name": "field",
+        "value": "",
+        "label": "Field",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "First name",
+            "value": "firstName"
+          },
+          {
+            "name": "Last name",
+            "value": "lastName"
+          },
+          {
+            "name": "Email (always required)",
+            "value": "email"
+          },
+          {
+            "name": "Privacy agreement checkbox (always required)",
+            "value": "isAgree"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "label",
+        "value": "",
+        "label": "Label (links are kept for the checkbox)",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Placeholder",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "messages_required",
+        "value": "",
+        "label": "Required",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "No",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "messages_empty",
+        "label": "Error message (left empty)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "messages_format",
+        "label": "Error message (wrong format, optional)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "newsletter-text",
+    "fields": [
+      {
+        "component": "select",
+        "name": "key",
+        "value": "submit",
+        "label": "Text",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "Button name (submit)",
+            "value": "submit"
+          },
+          {
+            "name": "Success message",
+            "value": "success"
+          },
+          {
+            "name": "Error message",
+            "value": "error"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "offer-list",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "source",
+        "label": "Source (JSON of the offers, e.g. /en-uk-offers.json; empty: the page's language site)",
+        "value": ""
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "page-size",
+        "label": "Page size (offers per page; empty: 10)"
+      }
+    ]
+  },
+  {
+    "id": "partner-feature-card",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "content_eyebrow",
+        "label": "Eyebrow",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "content_title",
+        "label": "Title",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "content_titleType",
+        "value": "h3",
+        "label": "Title heading level",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "H2",
+            "value": "h2"
+          },
+          {
+            "name": "H3",
+            "value": "h3"
+          },
+          {
+            "name": "H4",
+            "value": "h4"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "content_description",
+        "label": "Description",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price_currency",
+        "label": "Currency (e.g. CAD)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price_amount",
+        "label": "Price (e.g. 111.20)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price_label",
+        "label": "Price label (e.g. / Pass Bundle)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "benefits",
+        "value": "",
+        "label": "Benefits (a list: bold benefit title, then its description)",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "badge",
+        "label": "Badge (optional; also highlights the card)",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "partner-festival-content",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Content (eyebrow line, heading, description, italic small print)",
+        "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image (optional, beside the text)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "partner-festival-cta",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (e.g. Campaign Period)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "value",
+        "value": "",
+        "label": "Value (link it to make the CTA clickable)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "partner-password",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (above the password field)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "button",
+        "label": "Button",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "required-message",
+        "label": "Required message (no password)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "max-length-message",
+        "label": "Max length message (password too long)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "invalid-message",
+        "label": "Invalid message (password refused)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "access-message",
+        "label": "Access message (login not for this partner)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error-message",
+        "label": "Error message (login service failed)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "network-message",
+        "label": "Network message (service unreachable)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "expired-message",
+        "label": "Expired message (?reason=expired)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "logout-message",
+        "label": "Logout message (?reason=logout)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "partner",
+        "label": "Partner (optional: partner-member-name, e.g. travelwise)",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "partner-page",
+        "label": "Partner page (optional: where to go after logging in)"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "max-length",
+        "label": "Max length (optional: longest password)"
+      }
+    ]
+  },
+  {
+    "id": "partner-travel-package",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "header_eyebrow",
+        "label": "Section eyebrow",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "header_title",
+        "label": "Section heading",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "header_titleType",
+        "value": "h3",
+        "label": "Section heading level",
+        "valueType": "string",
+        "options": [
+          {
+            "name": "H2",
+            "value": "h2"
+          },
+          {
+            "name": "H3",
+            "value": "h3"
+          },
+          {
+            "name": "H4",
+            "value": "h4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "partner-travel-package-step",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "number",
+        "label": "Step number (optional; empty: numbered in order)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Step title",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "description",
+        "value": "",
+        "label": "Step description",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "pass-finder",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "header",
+        "value": "",
+        "label": "Header",
+        "description": "Optional. A heading and an intro line, shown centred above the finder"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "propertycode",
+        "value": "",
+        "label": "Property code",
+        "required": true,
+        "description": "The property code the passes service is asked with (e.g. PRPRTY1235)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "iata-code",
+        "value": "",
+        "label": "Airport (IATA) code",
+        "required": true,
+        "description": "The airport code the passes service is asked with (e.g. HKG)"
+      }
+    ]
+  },
+  {
+    "id": "planner",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "title",
+        "value": "",
+        "label": "Title (eyebrow line, heading, subtitle)",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "slider-label",
+        "label": "Slider label",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "badge",
+        "label": "Badge (optional; {guests}, {passes}, {remaining} show live numbers)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "steps",
+        "value": "",
+        "label": "Steps (a bulleted list, one item per slider stop; the first is no guests)",
+        "valueType": "string"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "start",
+        "label": "Start (guests selected at first; empty: 0)"
+      },
+      {
+        "component": "number",
+        "valueType": "number",
+        "name": "annual-passes",
+        "label": "Annual passes"
+      },
+      {
+        "component": "richtext",
+        "name": "summary",
+        "value": "",
+        "label": "Summary (lines: eyebrow, number label, badge, text; may use {guests}, {passes}, {remaining})",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "product-passes",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "classes",
+        "value": "",
+        "label": "Style",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Raised",
+            "value": "raised"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "products",
+        "value": "",
+        "label": "Products",
+        "description": "The passes' product codes, separated by commas (e.g. PRD3696, PRD3654). Left empty: every pass the service answers"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "empty-message",
+        "value": "",
+        "label": "Empty message",
+        "description": "Optional. Shown when the service answers no passes"
+      }
+    ]
+  },
+  {
+    "id": "profile-form-field",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "field",
+        "label": "Field",
+        "options": [
+          {
+            "name": "Title (title)",
+            "value": "title"
+          },
+          {
+            "name": "First name (firstName)",
+            "value": "firstName"
+          },
+          {
+            "name": "Last name (lastName)",
+            "value": "lastName"
+          },
+          {
+            "name": "Email (email)",
+            "value": "email"
+          },
+          {
+            "name": "Membership no (membershipNo)",
+            "value": "membershipNo"
+          },
+          {
+            "name": "Points (points)",
+            "value": "points"
+          },
+          {
+            "name": "Phone (phone)",
+            "value": "phone"
+          },
+          {
+            "name": "Birthday (birthday)",
+            "value": "birthday"
+          },
+          {
+            "name": "Age range (ageRange)",
+            "value": "ageRange"
+          },
+          {
+            "name": "Country of residence (countryOfResidence)",
+            "value": "countryOfResidence"
+          },
+          {
+            "name": "Nationality (nationality)",
+            "value": "nationality"
+          },
+          {
+            "name": "Is receive promotion (isReceivePromotion)",
+            "value": "isReceivePromotion"
+          },
+          {
+            "name": "Submit (row)",
+            "value": "submit"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (the button text or message for submit, success and error rows)"
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "validation_required",
+        "label": "Required",
+        "value": "",
+        "options": [
+          {
+            "name": "No (✱ fields are always required)",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "validation_error",
+        "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+      }
+    ]
+  },
+  {
+    "id": "profile-form-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      }
+    ]
+  },
+  {
+    "id": "promo",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Look",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default (gradient box)",
+            "value": ""
+          },
+          {
+            "name": "Light",
+            "value": "light"
+          },
+          {
+            "name": "Card",
+            "value": "card"
+          }
+        ]
+      },
+      {
+        "component": "select",
+        "name": "classes_audience",
+        "label": "Audience",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Everyone",
+            "value": ""
+          },
+          {
+            "name": "Guests only (hidden for logged-in members)",
+            "value": "guests-only"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text (heading, text, a paragraph with only a link for each button)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "property-filter",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Layout",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Filters (region tabs, country and city)",
+            "value": ""
+          },
+          {
+            "name": "Lounge name only (every lounge, by region)",
+            "value": "lounge-name-only"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "region",
+        "label": "Region",
+        "description": "Region codes, separated by commas, e.g. EP, IM. At least one of Region, Country, IATA or Property is needed."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "country",
+        "label": "Country",
+        "description": "Two-letter country codes, separated by commas, e.g. IT, GB, IN."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "iata",
+        "label": "IATA",
+        "description": "Airport (or station) codes, separated by commas, e.g. FCO, LHR, BLR."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "property",
+        "label": "Property",
+        "description": "Lounge codes, separated by commas, e.g. PRPRTY891, PRPRTY867."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "view-button",
+        "label": "View button label",
+        "description": "Optional: the label of the button opening the lounge's page, e.g. View. Leave empty for no button."
+      },
+      {
+        "component": "aem-content",
+        "name": "view-link",
+        "label": "View button link",
+        "description": "Optional: the lounge page the View button opens (each card adds its lounge). Empty: the language folder's lounge page."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "regions-label",
+        "label": "Regions label",
+        "description": "Filters: what screen readers call the region tabs. Lounge name only: the text before the region links."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "country-placeholder",
+        "label": "Country placeholder",
+        "description": "Filters only: the Country dropdown's first option, e.g. Select Country."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "city-placeholder",
+        "label": "City placeholder",
+        "description": "Filters only: the City dropdown's first option, e.g. Select City."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "search-label",
+        "label": "Search label",
+        "description": "Filters only: what screen readers call the Search button."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "countries-label",
+        "label": "Countries label",
+        "description": "Filters only: what screen readers call the list of countries (from 992px)."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "services-label",
+        "label": "Services label",
+        "description": "Filters only: what screen readers call the service tabs."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "status",
+        "label": "Status",
+        "description": "Filters only: said to screen readers when a city is shown, e.g. {n} results in {city}."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hours-label",
+        "label": "Hours label",
+        "description": "Lounge name only: shown before a lounge's opening hours, e.g. OPENING HOURS:"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "location-label",
+        "label": "Location label",
+        "description": "Lounge name only: shown before a lounge's location, e.g. LOCATION:"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "updated",
+        "label": "Updated",
+        "description": "Lounge name only (optional): a note under the region links, e.g. Last updated: 04 Mar 2026."
+      }
+    ]
+  },
+  {
+    "id": "property-list",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "city-code",
+        "label": "City code",
+        "description": "The properties service's code for the city, e.g. HKHKG (Hong Kong) or SGSIN (Singapore). Required.",
+        "required": true
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "iata-code",
+        "label": "IATA code",
+        "description": "Optional: one airport or station of the city, e.g. HKG or HKKW, for an airport listing page. Leave empty for a city page."
+      }
+    ]
+  },
+  {
+    "id": "quick-buy",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "header",
+        "value": "",
+        "label": "Header",
+        "description": "Optional. A heading and an intro line, shown centred above the passes"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "propertycode",
+        "value": "",
+        "label": "Property code",
+        "required": true,
+        "description": "The property code the passes service is asked with (e.g. PRPRTY1235)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "iatacode",
+        "value": "",
+        "label": "Airport (IATA) code",
+        "required": true,
+        "description": "The airport code the passes service is asked with (e.g. HKG)"
+      }
+    ]
+  },
+  {
+    "id": "quick-buy-pass",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "code",
+        "value": "",
+        "label": "Product code",
+        "description": "The pass's product code (e.g. PRD3705)"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "value": "",
+        "label": "Tag and Best for",
+        "description": "The tag on the card (the first line, e.g. Most Popular), then a bulleted list of what the pass is best for"
+      }
+    ]
+  },
+  {
+    "id": "responsive-content",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Look",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default (show and hide only)",
+            "value": ""
+          },
+          {
+            "name": "Scan or tap (QR code on desktop, button on mobile)",
+            "value": "scan-or-tap"
+          }
+        ]
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "desktop-image",
+        "label": "Desktop image (e.g. QR code)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "desktop-imageAlt",
+        "label": "Desktop image alt",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "desktop-link",
+        "label": "Desktop image link (optional)"
+      },
+      {
+        "component": "richtext",
+        "name": "desktop-content",
+        "value": "",
+        "label": "Desktop content (above 1024px)",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "mobile-content",
+        "value": "",
+        "label": "Mobile content (1024px and below)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "side-nav-link",
+    "fields": [
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkText",
+        "label": "Text",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "signup-form-field",
+    "fields": [
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "field",
+        "label": "Field",
+        "options": [
+          {
+            "name": "Title (title)",
+            "value": "title"
+          },
+          {
+            "name": "First name (firstName)",
+            "value": "firstName"
+          },
+          {
+            "name": "Last name (lastName)",
+            "value": "lastName"
+          },
+          {
+            "name": "Country of residence (countryOfResidence)",
+            "value": "countryOfResidence"
+          },
+          {
+            "name": "Phone (phone)",
+            "value": "phone"
+          },
+          {
+            "name": "Email (email)",
+            "value": "email"
+          },
+          {
+            "name": "Confirm email (confirmEmail)",
+            "value": "confirmEmail"
+          },
+          {
+            "name": "Password (password)",
+            "value": "password"
+          },
+          {
+            "name": "Confirm password (confirmPassword)",
+            "value": "confirmPassword"
+          },
+          {
+            "name": "Is receive promotion (isReceivePromotion)",
+            "value": "isReceivePromotion"
+          },
+          {
+            "name": "Is agree (isAgree)",
+            "value": "isAgree"
+          },
+          {
+            "name": "Submit (row)",
+            "value": "submit"
+          },
+          {
+            "name": "Error (row)",
+            "value": "error"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label (the button text or message for submit, success and error rows)"
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "placeholder",
+        "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "validation_required",
+        "label": "Required",
+        "value": "",
+        "options": [
+          {
+            "name": "No (✱ fields are always required)",
+            "value": ""
+          },
+          {
+            "name": "Yes",
+            "value": "yes"
+          }
+        ]
+      },
+      {
+        "component": "textarea",
+        "valueType": "string",
+        "name": "validation_error",
+        "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+      }
+    ]
+  },
+  {
+    "id": "signup-form-text",
+    "fields": [
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "text",
+        "label": "Text"
+      }
+    ]
+  },
+  {
+    "id": "status-page",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "image",
+        "label": "Image (icon above the title)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "imageAlt",
+        "label": "Image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "imageMimeType",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text (title as Heading 1, then paragraphs)",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "tile",
+    "fields": [
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "head_tag",
+        "label": "Tag image (optional, top right)",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "head_tagAlt",
+        "label": "Tag image alt text",
+        "value": ""
+      },
+      {
+        "component": "hidden",
+        "valueType": "string",
+        "name": "head_tagMimeType",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "head_title",
+        "label": "Title",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "head_popover",
+        "label": "Popover text (optional, shown by the info icon)",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "body",
+        "label": "Body (bold first line = subtitle, a line with just a link = button)",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "colour",
+        "label": "Colour",
+        "value": "",
+        "options": [
+          {
+            "name": "White",
+            "value": ""
+          },
+          {
+            "name": "Blush (pink)",
+            "value": "blush"
+          },
+          {
+            "name": "Coral (red)",
+            "value": "coral"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "title-block",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading_eyebrow",
+        "label": "Eyebrow (small line above the heading)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading_title",
+        "label": "Heading",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "valueType": "string",
+        "name": "heading_titleType",
+        "label": "Heading level",
+        "value": "h2",
+        "options": [
+          {
+            "name": "h1",
+            "value": "h1"
+          },
+          {
+            "name": "h2",
+            "value": "h2"
+          },
+          {
+            "name": "h3",
+            "value": "h3"
+          },
+          {
+            "name": "h4",
+            "value": "h4"
+          },
+          {
+            "name": "h5",
+            "value": "h5"
+          },
+          {
+            "name": "h6",
+            "value": "h6"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "intro",
+        "label": "Intro",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "link",
+        "label": "Heading link (option Back link)"
+      },
+      {
+        "component": "multiselect",
+        "valueType": "string",
+        "name": "classes",
+        "label": "Options",
+        "options": [
+          {
+            "name": "Center (from 768px)",
+            "value": "center"
+          },
+          {
+            "name": "Compact (600px wide)",
+            "value": "compact"
+          },
+          {
+            "name": "Large (h2 32px on mobile)",
+            "value": "large"
+          },
+          {
+            "name": "Large multiline heading",
+            "value": "large-multiline-heading"
+          },
+          {
+            "name": "Text large",
+            "value": "text-lg"
+          },
+          {
+            "name": "Lead intro",
+            "value": "lead"
+          },
+          {
+            "name": "Editorial",
+            "value": "editorial"
+          },
+          {
+            "name": "Plum (list page title)",
+            "value": "plum"
+          },
+          {
+            "name": "Small gap below",
+            "value": "gap-small"
+          },
+          {
+            "name": "Center at every width",
+            "value": "center-all"
+          },
+          {
+            "name": "Tagline",
+            "value": "tagline"
+          },
+          {
+            "name": "Callout",
+            "value": "callout"
+          },
+          {
+            "name": "Fluid",
+            "value": "fluid"
+          },
+          {
+            "name": "Intro wide",
+            "value": "intro-wide"
+          },
+          {
+            "name": "Intro full width",
+            "value": "intro-full"
+          },
+          {
+            "name": "Highlight",
+            "value": "highlight"
+          },
+          {
+            "name": "Headline",
+            "value": "headline"
+          },
+          {
+            "name": "Page title band",
+            "value": "page-title"
+          },
+          {
+            "name": "Back link (heading links to the Link)",
+            "value": "back"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "view-booking",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "heading",
+        "label": "Heading"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "back",
+        "label": "Back (a link to the bookings page; its text for screen readers)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "orderno",
+        "label": "Order no"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "details",
+        "label": "Details"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "location",
+        "label": "Location"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "datetime",
+        "label": "Date time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "date",
+        "label": "Date"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "time",
+        "label": "Time"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hours",
+        "label": "Hours"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "guests",
+        "label": "Guests"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "adults",
+        "label": "Adults"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "children",
+        "label": "Children"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "services",
+        "label": "Services"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "additionalservices",
+        "label": "Additional services"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "price",
+        "label": "Price"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "edit",
+        "label": "Edit (a link to the Edit Booking page)"
+      },
+      {
+        "component": "richtext",
+        "valueType": "string",
+        "name": "cancel",
+        "label": "Cancel (a link to the Cancel Booking page)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "purchaser",
+        "label": "Purchaser"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "firstname",
+        "label": "First name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "lastname",
+        "label": "Last name"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "countryofresidence",
+        "label": "Country of residence"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "contactnumber",
+        "label": "Contact number"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "email",
+        "label": "Email"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "subtotal",
+        "label": "Subtotal"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "discount",
+        "label": "Discount (when the API gives no name)"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "total",
+        "label": "Total"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "taxes",
+        "label": "Taxes"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "terms",
+        "label": "Terms"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "loading",
+        "label": "Loading"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "notfound",
+        "label": "Not found"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "error",
+        "label": "Error"
+      }
+    ]
+  }
+]

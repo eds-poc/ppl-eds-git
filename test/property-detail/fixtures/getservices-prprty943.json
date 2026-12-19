@@ -1,0 +1,94 @@
+{
+  "count": 1,
+  "entity": "services",
+  "items": [{
+    "additionalAttributes": [],
+    "availableProducts": [{
+      "additionalParams": {
+        "classValue": "Single",
+        "maxAdults": 2,
+        "maxChildrens": 1,
+        "maxOccupancy": 1,
+        "minOccupancy": 1,
+        "serviceType": "NAPROOM"
+      },
+      "displayName": "Private Resting Area (Double) - 3 Hours",
+      "duration": "3 hours",
+      "durationInMinutes": "180",
+      "productCode": "PRD3181"
+    }],
+    "basedOn": "Per Unit",
+    "bufferTime": "00.00",
+    "createdDate": "2025-12-27 13:28:03",
+    "currency": "HKD",
+    "images": {
+      "createdDate": "1771568140485",
+      "height": "900",
+      "imageRatio": "1.5",
+      "name": "Airport-Services.png",
+      "path": "https://uat-ppl2-images.plazapremiumlounge.com/static_images/prd_images/Airport-Services_product_3181.png",
+      "size": 16203,
+      "width": "1350"
+    },
+    "isBundleService": false,
+    "isFlightNumberMandatory": false,
+    "isSTMember": false,
+    "isSTRatePlan": false,
+    "isThirdPartyFulfilment": false,
+    "leadTime": "00.00",
+    "priceStartsFrom": "775.53",
+    "propertyCode": "PRPRTY943",
+    "propertyType": "Lounge",
+    "sequence": 9994,
+    "serviceCode": "SRVC1621",
+    "serviceDescription": "<p>PPL Private Resting Area</p>",
+    "serviceDisplayName": "Private Resting Area",
+    "serviceName": "Private Resting Area",
+    "serviceType": "NAPROOM",
+    "shortServiceDescription": "<p>PPL Private Resting Area</p>",
+    "variants": [{
+      "name": "Duration",
+      "value": [{
+        "value": "0.5 hour"
+      }, {
+        "value": "1 hour"
+      }, {
+        "value": "2 hours"
+      }, {
+        "value": "3 hours"
+      }, {
+        "value": "4 hours"
+      }, {
+        "value": "5 hours"
+      }, {
+        "value": "6 hours"
+      }, {
+        "value": "7 hours"
+      }, {
+        "value": "8 hours"
+      }, {
+        "value": "9 hours"
+      }, {
+        "value": "10 hours"
+      }, {
+        "value": "1.5 hours"
+      }, {
+        "value": "2.5 hours"
+      }, {
+        "value": "3.5 hours"
+      }, {
+        "value": "4.5 hours"
+      }, {
+        "value": "5.5 hours"
+      }, {
+        "value": "6.5 hours"
+      }, {
+        "value": "7.5 hours"
+      }, {
+        "value": "8.5 hours"
+      }, {
+        "value": "9.5 hours"
+      }]
+    }]
+  }]
+}

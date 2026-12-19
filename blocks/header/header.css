@@ -1,0 +1,1390 @@
+/* header: mobile-first. Below 1200px a white bar (logo, buttons, icons, menu button) with a
+   full-width promo bar on phones and a slide-in maroon menu; from 1200px the source's desktop bar:
+   transparent (dark on inner pages, white over a hero), maroon on hover, scroll or an open menu */
+header .header {
+  --header-maroon: var(--color-brand-primary);
+  --header-menu-bg: var(--color-brand-primary-dark);
+  --header-button-bg: var(--color-brand-primary-action);
+  --header-divider: var(--color-divider-inverse);
+
+  /* one-off: the source mega menu column divider */
+  --header-mega-divider: #7a5564;
+  --header-link-color: var(--color-text-strong);
+}
+
+header .header-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+}
+
+/* --- chrome icons (arrows, close): Font Awesome glyphs from the code icons, currentColor ---- */
+header .header-chrome-icon {
+  display: inline-block;
+  height: 1em;
+  background-color: currentcolor;
+  vertical-align: middle;
+  mask: var(--header-chrome) center / contain no-repeat;
+}
+
+header .header-chrome-arrow-right {
+  --header-chrome: url('../../icons/nav-arrow-right.svg');
+
+  width: 0.875em;
+}
+
+header .header-chrome-arrow-left {
+  --header-chrome: url('../../icons/nav-arrow-left.svg');
+
+  width: 0.875em;
+}
+
+header .header-chrome-arrow-up {
+  --header-chrome: url('../../icons/nav-arrow-up.svg');
+
+  width: 0.75em;
+}
+
+header .header-chrome-arrow-right-long {
+  --header-chrome: url('../../icons/nav-arrow-right-long.svg');
+
+  width: 1em;
+}
+
+header .header-chrome-close {
+  --header-chrome: url('../../icons/nav-close.svg');
+
+  width: 0.75em;
+}
+
+/* authored :icons: (icon library or code), filled with the text colour once their source is set */
+header .header .icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+header .header .icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+header .header .icon.is-masked {
+  background-color: currentcolor;
+  mask: var(--header-icon) center / contain no-repeat;
+}
+
+/* links that open a modal page are buttons: reset them to look like the links */
+header button:is(.header-promo-link, .header-button, .header-utility, .header-dropdown-link, .header-menu-footer-link, .header-mega-link) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* --- promo bar (phones): the first button full width above the header ------------------- */
+header .header-promo-link:is(:any-link, button) {
+  display: block;
+  padding: var(--spacing-4) var(--spacing-6);
+  border-bottom: 1px solid transparent;
+  background-color: var(--header-button-bg);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: 19px;
+  text-align: center;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+
+header .header-promo-link .header-chrome-icon {
+  margin-left: 0.29em;
+  vertical-align: -0.25em;
+}
+
+/* --- mobile and tablet bar ------------------------------------------------------------------- */
+header .header-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background-color: var(--color-background);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+header .header-brand {
+  flex: 0 0 auto;
+  max-width: 100px;
+}
+
+header .header-brand-link {
+  display: block;
+  margin: var(--spacing-4) 0;
+  padding: var(--spacing-2);
+  line-height: 0;
+}
+
+header .header-brand:has(.is-text) {
+  max-width: 50%;
+}
+
+header .header-brand-link.is-text {
+  padding: var(--spacing-6);
+  color: var(--header-maroon);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+}
+
+header .header-brand .header-logo,
+header .header .header-brand .header-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+header .header-brand-link.has-mobile-logo .header-logo-desktop {
+  display: none;
+}
+
+/* actions: the second button and the icons sit in the bar; the first button is the promo bar */
+header .header-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+header .header-button:is(:any-link, button) {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: 80px;
+  max-width: 80px;
+  height: 28px;
+  overflow: hidden;
+  padding: 4px var(--spacing-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  background-color: var(--header-button-bg);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  line-height: 18px;
+  text-align: center;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+  white-space: nowrap;
+  transition: all var(--duration-normal) var(--ease-standard);
+}
+
+header .header-button.is-first {
+  display: none;
+}
+
+header .header-button:hover,
+header .header-button:focus-visible {
+  border-color: var(--header-maroon);
+  background-color: var(--color-background);
+  color: var(--header-maroon);
+  text-decoration: none;
+}
+
+/* the icon actions right of the buttons, right to left from the menu button, as the source */
+header .header-utilities {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+
+header .header-utility:is(:any-link, button) {
+  position: relative;
+  display: inline-flex;
+  margin: 0 0 0 var(--spacing-3);
+  color: var(--header-maroon);
+  font-size: var(--font-size-md);
+  line-height: 1;
+  text-decoration: none;
+}
+
+/* the first icon (right-most, the user icon) is 14px on phones, 8px from the menu button */
+header .header-utility:first-child {
+  margin-right: var(--spacing-3);
+  font-size: var(--font-size-sm);
+}
+
+/* icon actions keep their glyph's proportions (user 14 x 16, cart 18 x 16 at 16px) */
+header .header-utility .icon {
+  width: auto;
+}
+
+header .header .header-utility .icon img {
+  width: auto;
+  aspect-ratio: auto;
+}
+
+header .header-utility.is-in-menu-footer,
+header .header-utility-label {
+  display: none;
+}
+
+/* the cart's count, as the source's: on the desktop bar only (see below), an 18px black circle
+   over the icon's top right (out of the flow, so nothing moves when it shows) */
+header .header-cart-count {
+  --header-cart-count-size: 18px;
+  --header-cart-count-top: -5px;
+  --header-cart-count-right: -6px;
+
+  display: none;
+  position: absolute;
+  top: var(--header-cart-count-top);
+  right: var(--header-cart-count-right);
+  min-width: var(--header-cart-count-size);
+  height: var(--header-cart-count-size);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  padding: 0 var(--spacing-1);
+  background-color: var(--color-text-strong);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--header-cart-count-size);
+  text-align: center;
+}
+
+
+/* menu button: three 23px lines, a white close cross when the menu is open */
+header .header-toggle {
+  position: relative;
+  flex: 0 0 auto;
+  width: 35px;
+  height: 32px;
+  margin: -4px 0 0 var(--spacing-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+header .header-toggle-lines,
+header .header-toggle-lines::before,
+header .header-toggle-lines::after {
+  position: absolute;
+  left: 0;
+  width: 23px;
+  height: 2px;
+
+  /* one-off: the source menu button grey */
+  background-color: #707274;
+  transition: all var(--duration-slow) var(--ease-standard);
+  content: '';
+}
+
+header .header-toggle-lines {
+  top: 16px;
+}
+
+header .header-toggle-lines::before {
+  top: -7px;
+}
+
+header .header-toggle-lines::after {
+  top: 7px;
+}
+
+header.is-menu-open .header-toggle-lines {
+  background-color: transparent;
+}
+
+header.is-menu-open .header-toggle {
+  translate: -5px 0;
+}
+
+header.is-menu-open .header-toggle-lines::before,
+header.is-menu-open .header-toggle-lines::after {
+  top: 7px;
+  background-color: var(--color-text-inverse);
+  transform: rotate(45deg);
+}
+
+header.is-menu-open .header-toggle-lines::after {
+  transform: rotate(-45deg);
+}
+
+/* --- slide-in menu (below 1200px) ------------------------------------------------------------- */
+header .header-nav {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  overflow-y: auto;
+  background-color: var(--header-menu-bg);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-nav);
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast);
+}
+
+header.is-menu-open .header-nav {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+header.is-menu-open .header-inner {
+  background-color: var(--header-menu-bg);
+}
+
+header.is-menu-open .header-brand,
+header.is-menu-open .header-actions {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body.header-menu-open {
+  overflow: hidden;
+}
+
+body.header-menu-open > main,
+body.header-menu-open > footer {
+  opacity: 0;
+}
+
+header .header-menu {
+  margin: 0 0 100px;
+  padding: 0;
+  list-style: none;
+}
+
+header .header-item {
+  position: relative;
+}
+
+header .header-link {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--spacing-5) 32px var(--spacing-5) 17px;
+  border: 0;
+  border-bottom: 1px solid var(--header-divider);
+  background: none;
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-nav);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: 25px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+header a.header-link:any-link {
+  color: var(--color-text-inverse);
+}
+
+header .header-trigger .header-chrome-icon {
+  position: absolute;
+  top: 50%;
+  right: 23px;
+  rotate: var(--header-arrow-rotate, 0deg);
+  translate: 0 -50%;
+  transition: rotate var(--duration-normal) var(--ease-standard);
+}
+
+header .header-item.is-open > .header-trigger {
+  --header-arrow-rotate: 90deg;
+
+  background-color: rgb(0 0 0 / 8%);
+}
+
+/* accordion (a dropdown in the mobile menu) */
+header .header-dropdown {
+  box-sizing: border-box;
+  display: none;
+  max-height: 300px;
+  margin: 0;
+  padding: 0 0 var(--spacing-11);
+  overflow-y: auto;
+  background-color: var(--header-maroon);
+  list-style: none;
+  scrollbar-color: var(--color-text-inverse) var(--header-maroon);
+  scrollbar-width: thin;
+}
+
+header .header-item.is-open > .header-dropdown {
+  display: block;
+}
+
+header .header-dropdown-link:is(:any-link, button) {
+  display: block;
+  padding: var(--spacing-4) 0 var(--spacing-4) 16px;
+  color: var(--color-text-inverse);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  text-decoration: none;
+}
+
+header .header-dropdown-link:hover {
+  text-decoration: underline;
+}
+
+/* a mega menu is a step-by-step panel below 1200px */
+header .header-mega {
+  display: none;
+}
+
+/* menu footer: language and currency fixed at the bottom of the open menu */
+header .header-menu-footer {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1060;
+  display: none;
+}
+
+header.is-menu-open .header-menu-footer {
+  display: flex;
+}
+
+header .header-menu-footer-link:is(:any-link, button) {
+  flex: 1 1 50%;
+  padding: var(--spacing-6);
+  background-color: var(--color-background);
+  color: var(--header-maroon);
+  font-family: var(--font-family-primary);
+  font-size: inherit;
+  font-weight: var(--font-weight-medium);
+  line-height: 21px;
+  text-align: center;
+  text-decoration: none;
+}
+
+header .header-menu-footer-link:first-child {
+  border-right: 1px solid var(--header-maroon);
+}
+
+header .header-menu-footer-link .icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 0.29em;
+}
+
+header .header-menu-footer-link .header-chrome-icon {
+  margin-left: 0.29em;
+}
+
+/* step-by-step panel (e.g. Locations: regions, then countries, then cities) */
+header .header-drill {
+  position: fixed;
+  inset: 0 0 50px;
+  z-index: 1050;
+  overflow: auto;
+  background-color: var(--header-maroon);
+  color: var(--color-text-inverse);
+}
+
+header .header-drill[hidden] {
+  display: none;
+}
+
+header .header-drill-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  background-color: var(--header-menu-bg);
+}
+
+header .header-drill-page[hidden] {
+  display: none;
+}
+
+header .header-drill-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-5);
+  padding: var(--spacing-7) 17px;
+}
+
+header .header-drill-back,
+header .header-drill-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  min-height: 21px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+}
+
+header .header-drill-back.is-hidden {
+  visibility: hidden;
+}
+
+header .header-drill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+header .header-drill-list > li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--header-divider);
+}
+
+header .header-drill-list > li:last-child {
+  border-bottom: 0;
+}
+
+header .header-drill-item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-inverse);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+header .header-drill-label,
+header .header-drill-link {
+  flex: 1;
+  min-width: 0;
+  padding: var(--spacing-5) 17px;
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+  text-decoration: none;
+}
+
+header .header-drill-item .header-chrome-icon {
+  flex: 0 0 auto;
+  padding: 0 17px;
+  font-size: var(--font-size-xl);
+  background-clip: content-box;
+}
+
+header .header-drill .header-link-wrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+header .header-drill .header-link-wrap .header-drill-link {
+  flex: 0 1 auto;
+  padding-right: 0;
+}
+
+/* lounge-type badges after a city */
+header .header .header-badge {
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  margin-left: 13px;
+  color: var(--color-text-inverse);
+}
+
+/* --- logged-in user: the initials badge and the account menu ------------------------------- */
+
+/* the badge (source .loggedIn-user): a 20px circle with 11px initials; dark navy with white
+   initials on the white bar */
+header .header-account {
+  position: relative;
+  display: inline-flex;
+}
+
+header .header-initials {
+  /* one-off: the source mobile badge colour */
+  --header-initials-bg: #001c2a;
+
+  box-sizing: border-box;
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-circle);
+  background-color: var(--header-initials-bg);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-primary);
+  font-size: 11px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.9;
+  text-align: center;
+}
+
+/* the desktop dropdown is only used from 1200px */
+header .header-account-dropdown {
+  display: none;
+}
+
+/* tablet and mobile: the "View Profile" panel (source #mobileProfileNavModal), full screen on
+   phones, a 500px rounded box over the dimmed page from 576px */
+header .header-account-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 var(--spacing-11);
+  overflow: auto;
+
+  /* the background runs under the 1px border, as the source, so it shows as a darker line */
+  border: 1px solid var(--color-border-translucent);
+  border-radius: 0;
+  background-color: var(--header-maroon);
+  color: var(--color-text-inverse);
+  font-family: var(--font-family-primary);
+}
+
+header .header-account-panel::backdrop {
+  background-color: var(--color-overlay-backdrop);
+}
+
+header .header-account-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--modal-padding) var(--modal-padding) var(--spacing-8);
+}
+
+header .header-account-back {
+  position: relative;
+  top: var(--spacing-4);
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-inverse);
+  font-family: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+}
+
+/* the arrow's 5px padding plus the space after it, as the source */
+header .header-account-back .header-chrome-icon {
+  margin-right: calc(var(--spacing-2) + 0.27em);
+}
+
+/* the close cross (source Bootstrap btn-close, inverted): a 1em cross with 8px around it */
+header .header-account-close {
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  width: 1em;
+  height: 1em;
+  margin: var(--spacing-4) calc(-1 * var(--spacing-3)) calc(-1 * var(--spacing-3)) auto;
+  padding: var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-text-inverse);
+  cursor: pointer;
+  mask: url('../../icons/close-thin.svg') center / 1em auto no-repeat;
+}
+
+header .header-account-list {
+  margin: 0;
+  padding: var(--modal-padding);
+  list-style: none;
+}
+
+header .header-account-panel .header-account-list > li {
+  position: relative;
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-1) var(--spacing-2);
+}
+
+header .header-account-link:is(:any-link, button) {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-inverse);
+  font-family: inherit;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+header .header-account-link .header-chrome-icon {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  font-size: 1em;
+  translate: 0 -50%;
+}
+
+/* --- cart dropdown (desktop) ------------------------------------------------------------------- */
+header .header-cart-dropdown {
+  position: absolute;
+  top: calc(100% - 6px);
+  right: var(--spacing-6);
+  z-index: var(--z-megamenu);
+  box-sizing: border-box;
+  width: 200px;
+  padding: var(--spacing-4);
+  border: 1px solid rgb(0 0 0 / 17.5%);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+header .header-cart-dropdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-4);
+  padding-bottom: var(--spacing-4);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+header .header-cart-dropdown p {
+  margin: 0 0 var(--spacing-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header .header *,
+  header .header *::before,
+  header .header *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* breakpoint-exception: source logo padding changes at 381px */
+@media (width >= 381px) {
+  header .header-brand-link {
+    margin: 0;
+    padding: var(--spacing-6);
+  }
+}
+
+/* breakpoint-exception: source button width and menu-button spacing change at 651px */
+@media (width >= 651px) {
+  header .header-button:is(:any-link, button) {
+    max-width: none;
+  }
+
+  header .header-toggle {
+    margin-left: var(--spacing-6);
+  }
+}
+
+/* breakpoint-exception: source (Bootstrap) modal breakpoint, 576px */
+@media (width >= 576px) {
+  header .header-account-panel {
+    width: 500px;
+    max-width: calc(100% - 16px);
+    height: fit-content;
+    max-height: calc(100% - 56px);
+    margin: var(--modal-margin-top) auto auto;
+    border-radius: 22px;
+  }
+}
+
+@media (width >= 768px) {
+  header .header-promo {
+    display: none;
+  }
+
+  header .header-button.is-first {
+    display: inline-block;
+    margin-right: var(--spacing-3);
+  }
+
+  header .header-utility:first-child {
+    font-size: var(--font-size-md);
+  }
+
+  header .header-menu-footer-link:is(:any-link, button) {
+    line-height: 25px;
+  }
+
+  header .header-drill-close {
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 23px;
+  }
+}
+
+/* --- desktop bar (from 1200px) ------------------------------------------------------------------ */
+
+/* breakpoint-exception: source desktop menu from 1200px */
+@media (width >= 1200px) {
+  header .header {
+    --header-height: var(--nav-height-desktop);
+    --header-link-line: 105px;
+  }
+
+  /* (the icon has 5px either side here: the source's -11px from the glyph) */
+  header .header-cart-count:not([hidden]) {
+    display: block;
+  }
+
+  header.is-scrolled .header {
+    --header-height: var(--nav-height-desktop-scrolled);
+    --header-link-line: 70px;
+  }
+
+  header .header-bar {
+    height: var(--header-height);
+    background-color: transparent;
+    transition: all var(--duration-slow) var(--ease-standard);
+  }
+
+  /* maroon on hover, after scrolling, or while a menu is open (keyboard) */
+  header .header-bar:hover,
+  header .header-bar:has(:focus-visible),
+  header.is-scrolled .header-bar {
+    background-color: var(--header-maroon);
+  }
+
+  header .header-inner {
+    display: block;
+    max-width: 1290px;
+    height: 100%;
+    margin: 0 auto;
+    background: none;
+  }
+
+  header .header-brand {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 240px;
+    max-width: none;
+    padding-top: var(--spacing-3);
+    transition: all var(--duration-slow) var(--ease-standard);
+  }
+
+  header.is-scrolled .header-brand {
+    width: 175px;
+    padding: 3px 0;
+  }
+
+  header .header-brand-link {
+    margin: 0 0 0 var(--spacing-6);
+    padding: 0;
+  }
+
+  header .header-brand .header-logo-desktop {
+    width: 215px;
+    transition: width var(--duration-slow) var(--ease-standard);
+  }
+
+  header.is-scrolled .header-brand .header-logo-desktop {
+    width: 160px;
+  }
+
+  header .header-brand-link.has-mobile-logo .header-logo-desktop {
+    display: block;
+  }
+
+  header .header-brand:has(.is-text) {
+    max-width: none;
+  }
+
+  header .header-brand-link.is-text {
+    padding: 0;
+    line-height: calc(var(--header-link-line) - var(--spacing-3));
+  }
+
+  header .header-brand-link.has-mobile-logo .header-logo-mobile,
+  header .header-promo,
+  header .header-toggle {
+    display: none;
+  }
+
+  /* the maroon logo turns white over a hero and on the maroon bar, as the source */
+  header.is-transparent .header .header-logo img,
+  header.is-scrolled .header .header-logo img,
+  header .header-bar:hover .header-logo img,
+  header .header-bar:has(:focus-visible) .header-logo img {
+    filter: invert(1) grayscale(1) brightness(100);
+  }
+
+  /* menu: centred (offset for the logo), links on the bar's bottom border */
+  header .header-nav {
+    position: static;
+    height: 100%;
+    overflow: visible;
+    background: none;
+    color: inherit;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  header .header-menu {
+    display: flex;
+    justify-content: center;
+    height: 100%;
+    margin: 0 125px 0 -125px;
+  }
+
+  header .header-item {
+    position: relative;
+  }
+
+  header .header-link,
+  header a.header-link:any-link {
+    padding: 0 var(--spacing-4);
+    border-bottom: 3px solid transparent;
+    color: var(--header-link-color);
+    font-size: var(--font-size-sm);
+    line-height: var(--header-link-line);
+    text-transform: capitalize;
+    transition: all var(--duration-slow) var(--ease-standard);
+  }
+
+  header .header-link:hover,
+  header .header-link:focus-visible,
+  header .header-item.is-open > .header-trigger {
+    background: none;
+    text-decoration: underline;
+  }
+
+  header.is-transparent .header-link,
+  header.is-scrolled .header-link,
+  header.is-transparent a.header-link:any-link,
+  header.is-scrolled a.header-link:any-link,
+  header .header-bar:hover .header-link,
+  header .header-bar:has(:focus-visible) .header-link {
+    color: var(--color-text-inverse);
+  }
+
+  header .header-trigger .header-chrome-icon {
+    display: none;
+  }
+
+  /* dropdown and mega menu: fold down after 0.3s on hover, or open with the button */
+  header .header-dropdown,
+  header .header-mega {
+    position: absolute;
+    top: var(--header-link-line);
+    display: block;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background-color: var(--header-maroon);
+    opacity: 0;
+    visibility: hidden;
+    transform: rotateX(-75deg);
+    transform-origin: 0 0;
+    transition: transform var(--duration-slow) var(--ease-standard) var(--duration-medium), opacity var(--duration-slow) var(--ease-standard) var(--duration-medium), visibility 0s linear 0.8s;
+  }
+
+  header .header-item:hover > :is(.header-dropdown, .header-mega),
+  header .header-item.is-open > :is(.header-dropdown, .header-mega) {
+    opacity: 1;
+    visibility: visible;
+    transform: rotateX(0deg);
+    transition: transform var(--duration-slow) var(--ease-standard) var(--duration-medium), opacity var(--duration-slow) var(--ease-standard) var(--duration-medium), visibility 0s linear 0s;
+  }
+
+  header .header-dropdown {
+    left: 0;
+    width: max-content;
+  }
+
+  header .header-dropdown-link:is(:any-link, button) {
+    padding: var(--spacing-3) var(--spacing-8);
+    line-height: 22px;
+  }
+
+  header .header-mega {
+    position: fixed;
+    inset: var(--header-link-line) 0 auto;
+    z-index: var(--z-megamenu);
+    padding: 14px var(--spacing-2);
+    color: var(--color-text-inverse);
+    font-family: var(--font-family-primary);
+    font-size: 13px;
+  }
+
+  header .header-mega-inner {
+    box-sizing: border-box;
+    max-width: 1390px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-5);
+  }
+
+  header .header-mega-list {
+    box-sizing: border-box;
+    max-height: 40vh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-color: var(--color-text-inverse) var(--header-maroon);
+    scrollbar-width: thin;
+  }
+
+  header .header-mega-item {
+    margin-right: var(--spacing-9);
+  }
+
+  /* a list of links only (the last level) is a column of links, 2px apart */
+  header .header-mega-list:has(> .header-mega-leaf) {
+    display: flex;
+    flex-flow: column;
+    gap: var(--spacing-1) var(--spacing-4);
+    min-height: 120px;
+    padding: 0 var(--spacing-2);
+  }
+
+  /* columns: the first list a third wide, each further level splits the rest, with dividers */
+  header .header-mega-level {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  header .header-mega-level-1 > .header-mega-list {
+    width: 33.33%;
+  }
+
+  header .header-mega-panels {
+    flex: 1;
+    min-width: 0;
+    border-left: 1px solid var(--header-mega-divider);
+  }
+
+  header .header-mega-level-1 > .header-mega-panels {
+    width: 66.66%;
+  }
+
+  header .header-mega-level:not(.header-mega-level-1) {
+    padding: 0 var(--spacing-9);
+  }
+
+  header .header-mega-level:not(.header-mega-level-1) > .header-mega-list {
+    width: 50%;
+  }
+
+  header .header-mega-level:not(.header-mega-level-1) > .header-mega-panels {
+    width: 50%;
+    min-height: 40vh;
+  }
+
+  header .header-mega-panel[hidden] {
+    display: none;
+  }
+
+  header .header-mega-leaf {
+    margin-right: 0;
+  }
+
+  header .header-mega-tab {
+    position: relative;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    margin-bottom: -1px;
+    padding: var(--spacing-5) var(--spacing-9) var(--spacing-5) 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-inverse);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  header .header-mega-tab .header-chrome-icon {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    display: none;
+    translate: 0 -50%;
+  }
+
+  header .header-mega-tab[aria-expanded='true'] .header-chrome-icon {
+    display: inline-block;
+  }
+
+  header .header-mega-link:is(:any-link, button) {
+    display: inline-block;
+    padding: var(--spacing-3) 0;
+    color: var(--color-text-inverse);
+    font-size: 13px;
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-body);
+    text-decoration: none;
+  }
+
+  header .header-mega-link:hover {
+    text-decoration: underline;
+  }
+
+  header .header-mega .header-link-wrap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  header .header-drill {
+    display: none;
+  }
+
+  /* actions: right of the bar, buttons then icons, inline like the source (a space between) */
+  header .header-actions {
+    position: absolute;
+    top: 0;
+    right: var(--spacing-6);
+    z-index: 1;
+    display: block;
+    padding: var(--spacing-10) 0;
+    transition: all var(--duration-slow) var(--ease-standard);
+  }
+
+  header.is-scrolled .header-actions {
+    padding: var(--spacing-7) 0;
+  }
+
+  header .header-button:is(:any-link, button),
+  header .header-button.is-first {
+    display: inline-block;
+    min-width: 120px;
+    max-width: none;
+    height: 33px;
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-4);
+    font-size: var(--font-size-sm);
+    line-height: 21px;
+    vertical-align: middle;
+  }
+
+  /* the space between the inline buttons, as the source */
+  header .header-button.is-first {
+    margin-right: 4.6px;
+  }
+
+  /* white with maroon text on the maroon bar */
+  header.is-scrolled .header-button:is(:any-link, button),
+  header .header-bar:hover .header-button:is(:any-link, button),
+  header .header-bar:has(:focus-visible) .header-button:is(:any-link, button) {
+    background-color: var(--color-background);
+    color: var(--header-maroon);
+  }
+
+  header .header-utilities {
+    position: relative;
+    display: inline-block;
+    margin-left: 4.6px;
+    padding: 4px var(--spacing-4) 4px 0;
+    border-radius: var(--radius-lg);
+    vertical-align: middle;
+  }
+
+  header .header-utility:is(:any-link, button),
+  header .header-utility.is-in-menu-footer {
+    display: inline-block;
+    margin: 0;
+    padding: 0 var(--spacing-2);
+    color: var(--header-link-color);
+    font-size: var(--font-size-md);
+    line-height: 22.4px;
+    vertical-align: top;
+  }
+
+  header .header-utility + .header-utility {
+    margin-left: 4.6px;
+  }
+
+  /* icons 2px below the top of the line, as the source */
+  header .header-utility .icon {
+    margin-top: var(--spacing-1);
+    vertical-align: top;
+  }
+
+  /* logged in: the badge sits like the icons; white with maroon initials on the maroon bar, and
+     on the white bar what the source's colour filter makes of it (black, light grey initials) */
+  header .header-account {
+    display: inline-block;
+    vertical-align: top;
+  }
+
+  header .header-account + .header-utility {
+    margin-left: 4.6px;
+  }
+
+  header .header-initials {
+    /* one-offs: the source's white-bar filter (invert, greyscale) applied to the badge */
+    --header-initials-bg: var(--color-text-strong);
+    --header-initials-color: #e0e0e0;
+
+    display: inline-block;
+    margin-top: var(--spacing-1);
+    color: var(--header-initials-color);
+    vertical-align: top;
+  }
+
+  header.is-transparent .header-initials,
+  header.is-scrolled .header-initials,
+  header .header-bar:hover .header-initials,
+  header .header-bar:has(:focus-visible) .header-initials {
+    --header-initials-bg: var(--color-background);
+    --header-initials-color: var(--header-maroon);
+  }
+
+  /* the account dropdown (source .dropdown-menu): under the badge, 200px wide, centred items
+     with lines between them; the items' 5px margins collapse between them, as the source. Moved
+     left by --header-account-shift when it would run past the window's right edge (header.js) */
+  header .header-account-dropdown {
+    /* one-offs: the source dropdown border, item lines and text */
+    --header-account-border: #666;
+    --header-account-line: #ccc;
+    --header-account-text: #1b1b1b;
+    --header-account-radius: 10px;
+
+    position: absolute;
+    top: calc(100% + 1px);
+    left: calc(var(--spacing-2) - var(--header-account-shift, 0px));
+    z-index: var(--z-megamenu);
+    box-sizing: border-box;
+    display: block;
+    min-width: 200px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--header-account-border);
+    border-radius: var(--header-account-radius);
+    background-color: var(--color-background);
+    list-style: none;
+    text-align: center;
+  }
+
+  header .header-account-dropdown[hidden] {
+    display: none;
+  }
+
+  header .header-account-dropdown li {
+    margin: var(--spacing-2);
+  }
+
+  header .header-account-dropdown li + li {
+    border-top: 1px solid var(--header-account-line);
+  }
+
+  header .header-account-dropdown-link:is(:any-link, button) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 6px 16px;
+    border: 0;
+    background: none;
+    color: var(--header-account-text);
+    font-family: var(--font-family-primary);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-body);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity var(--duration-normal) var(--ease-standard);
+  }
+
+  header .header-account-dropdown-link:hover {
+    opacity: 0.8;
+  }
+
+  header .header-utility:has(.icon-globe) {
+    font-size: var(--font-size-lg);
+  }
+
+  header.is-transparent .header-utility:is(:any-link, button),
+  header.is-scrolled .header-utility:is(:any-link, button),
+  header .header-bar:hover .header-utility:is(:any-link, button),
+  header .header-bar:has(:focus-visible) .header-utility:is(:any-link, button) {
+    color: var(--color-text-inverse);
+  }
+
+  header .header-utility-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  header .header-menu-footer {
+    display: none !important;
+  }
+
+  header.is-scrolled .header-mega,
+  header.is-scrolled .header-dropdown {
+    top: var(--header-link-line);
+  }
+}
+
+/* cookie consent banner (scripts/cookie-consent.js): kept in the header's stylesheet, which
+   every page loads, so the banner needs no stylesheet of its own. As the source's: fixed along
+   the bottom, the text then the I agree button; side by side from 480px */
+.cookie-consent {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: calc(var(--z-header) - 1);
+  padding: var(--spacing-6);
+  border-top: 2px solid var(--color-brand-primary-action);
+  background-color: var(--color-background);
+}
+
+.cookie-consent > div > p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-body);
+}
+
+.cookie-consent a:any-link {
+  color: inherit;
+  font-weight: var(--font-weight-regular);
+  text-decoration: underline;
+}
+
+.cookie-consent .button {
+  flex: none;
+  margin-top: var(--spacing-3);
+  font-size: var(--font-size-xs);
+}
+
+/* breakpoint-exception: the source's banner goes side by side at 480px */
+@media (width >= 480px) {
+  .cookie-consent {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+  }
+
+  .cookie-consent .button {
+    font-size: var(--font-size-sm);
+  }
+}

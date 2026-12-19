@@ -1,0 +1,61 @@
+{
+  "definitions": [
+    {
+      "title": "Product Passes",
+      "id": "product-passes",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Product Passes",
+              "model": "product-passes",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "product-passes",
+      "fields": [
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "classes",
+          "value": "",
+          "label": "Style",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "Raised",
+              "value": "raised"
+            }
+          ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "products",
+          "value": "",
+          "label": "Products",
+          "description": "The passes' product codes, separated by commas (e.g. PRD3696, PRD3654). Left empty: every pass the service answers"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "empty-message",
+          "value": "",
+          "label": "Empty message",
+          "description": "Optional. Shown when the service answers no passes"
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

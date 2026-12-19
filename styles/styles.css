@@ -1,0 +1,1279 @@
+/*
+ * Copyright 2020 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+:root {
+  /* baseline structural variables (neutral, used by existing blocks) */
+  --base-background: #fff;
+  --base-surface: #f5f5f5;
+  --base-text: #000;
+  --base-border: #ddd;
+  --base-font-family: system-ui, -apple-system, 'Segoe UI', arial, sans-serif;
+  --base-font-size: 16px;
+  --base-font-size-s: 14px;
+  --base-border-width: 1px;
+
+  /* nav height: the header's height, reserved before it loads (mobile-first, see below) */
+  --nav-height: var(--nav-height-mobile);
+
+  /* ---------------------------------------------------------------
+   * Plaza Premium Lounge design tokens (extracted from the source site).
+   * Source: https://www.plazapremiumlounge.com/en-uk - see /design-system/
+   * --------------------------------------------------------------- */
+
+  /* brand colors */
+  --color-brand-primary: #530e2a;
+  --color-brand-primary-action: #681235;
+  --color-brand-first: #2a5236;
+  --color-brand-primary-dark: #5c0f2d;
+  --color-brand-primary-deep: #4a0d26;
+  --color-brand-maroon-dark: #800000;
+
+  /* the source's lighter maroon: jump-link pills (.btn-default), list-page titles and headings */
+  --color-brand-plum: #711b45;
+  --color-brand-tint: rgb(104 18 53 / 10%);
+  --color-brand-blush: #f3d7d3;
+  --color-brand-coral: #ea7368;
+
+  /* surface colors */
+  --color-background: #fff;
+  --color-surface-warm: #f5f4f1;
+  --color-surface-footer: #1b1b1b;
+  --color-overlay-hero: rgb(0 0 0 / 35%);
+  --color-overlay-nav: rgb(0 0 0 / 45%);
+  --color-overlay-backdrop: rgb(0 0 0 / 50%);
+
+  /* text colors */
+  --color-text: #333;
+  --color-text-strong: #000;
+  --color-text-secondary: #666;
+  --color-text-muted: #6b6b6b;
+  --color-text-control: #212529;
+  --color-text-soft-dark: #555;
+
+  /* partner campaign palette (offer pages, e.g. Rogers Bank): Campaign, Planner, Title editorial */
+  --color-campaign-gold: #ae8f5e;
+  --color-campaign-cream: #faf6f4;
+  --color-campaign-ink: #1d1d1d;
+  --color-campaign-grey: #585956;
+  --color-campaign-line: #efefef;
+  --color-campaign-blush-wash: rgb(242 214 211 / 25%);
+  --color-campaign-maroon-wash: rgb(83 14 42 / 5%);
+  --color-campaign-gold-tint: rgb(174 143 94 / 12%);
+  --color-campaign-note: #888;
+  --color-campaign-divider: #f0f0f0;
+  --color-campaign-plum-deep: #2d0515;
+  --color-campaign-pink: #e0b2d3;
+  --color-campaign-gold-hover: #c2a16d;
+
+
+  /* (source West Kowloon campaign, `--c-light` and the facility card border) */
+  --color-campaign-mist: #f7f4f5;
+  --color-campaign-outline: #e6e0e3;
+
+  /* (source CTBC Reward campaign, `#ctbc-campaign-container`: the partner's navy and orange, the
+     thin card border) */
+  --color-campaign-navy: #002d72;
+  --color-campaign-orange: #ff8c42;
+  --color-campaign-border: #eee;
+  --color-campaign-cloud: #f8f9fa;
+  --color-campaign-copy: #444;
+  --gradient-campaign-promo: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-campaign-plum-deep) 100%);
+  --color-text-subtle: #999;
+  --color-text-inverse: #fff;
+  --color-link: var(--color-brand-primary);
+  --color-link-hover: var(--color-text-subtle);
+
+  /* border colors */
+  --color-border: #d8d8d8;
+  --color-border-subtle: #dee2e6;
+  --color-border-card: #e5e7eb;
+  --color-border-strong: var(--color-brand-primary);
+  --color-divider-inverse: rgb(0 0 0 / 13%);
+
+  /* (source `hr`: black at 25% opacity) */
+  --color-divider: rgb(0 0 0 / 25%);
+  --color-border-translucent: rgb(0 0 0 / 17.6%);
+
+  /* state colors */
+  --color-error: #dc3545;
+  --color-disabled-bg: #ccc;
+  --color-disabled-text: #666;
+  --color-focus-ring: rgb(13 110 253 / 25%);
+
+  /* (a loading skeleton's, or a missing photo's, grey) */
+  --color-placeholder: #e5e5e5;
+  --color-placeholder-shine: rgb(255 255 255 / 60%);
+
+  /* other colors */
+  --color-yellow-400: #f5ca45;
+
+  /* typography */
+  --font-family-primary: polysans, polysans-fallback, sans-serif;
+  --font-family-display: recklessneue, sans-serif;
+  --font-family-nav: helvetica, sans-serif;
+
+  /* the campaign text font: the source renders its campaigns in Arial (its Plus Jakarta Sans never loads) */
+  --font-family-campaign: arial, sans-serif;
+  --font-family-campaign-accent: georgia, serif;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semi-bold: 600;
+  --font-weight-bold: 800;
+  --font-size-2xs: 10px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 32px;
+  --font-size-4xl: 40px;
+  --font-size-5xl: 42px;
+  --font-size-6xl: 50px;
+  --line-height-tight: 1.15;
+  --line-height-heading: 1.2;
+  --line-height-body: 1.4;
+  --line-height-relaxed: 1.5;
+  --line-height-loose: 1.6;
+  --line-height-campaign-copy: 1.9;
+  --letter-spacing-label: 1px;
+  --letter-spacing-eyebrow: 2px;
+  --letter-spacing-campaign: 1.5px;
+  --font-weight-campaign-bold: 700;
+  --font-size-campaign-small: 11pt;
+  --font-size-campaign-label: 10pt;
+  --font-size-campaign-heading: 28pt;
+  --font-size-campaign-card-title: 16pt;
+  --font-size-campaign-text: 11.5pt;
+  --font-size-campaign-note: 9.5pt;
+  --font-size-campaign-md: 13pt;
+  --font-size-campaign-lg: 20pt;
+  --body-font-size: 14px;
+  --heading-page-size: 30px;
+  --heading-section-size: 18px;
+  --heading-hero-size: 32px;
+  --heading-card-size: 18px;
+  --heading-large-size: 28px;
+
+  /* spacing */
+  --spacing-1: 2px;
+  --spacing-2: 5px;
+  --spacing-3: 8px;
+  --spacing-4: 10px;
+  --spacing-5: 12px;
+  --spacing-6: 15px;
+  --spacing-7: 20px;
+  --spacing-8: 25px;
+  --spacing-9: 30px;
+  --spacing-10: 35px;
+  --spacing-11: 50px;
+  --spacing-12: 80px;
+  --spacing-stack: 24px;
+  --spacing-bootstrap-3: 16px;
+  --spacing-bootstrap-5: 48px;
+  --button-large-padding-block: 9px;
+  --spacing-campaign-band-block: 40px;
+  --spacing-campaign-band-inline: 8%;
+  --spacing-campaign-band: var(--spacing-campaign-band-block) var(--spacing-campaign-band-inline);
+  --spacing-campaign-columns: 40px;
+  --spacing-campaign-xs: 6px;
+  --spacing-campaign-gap: 18px;
+  --margin-bottom-100: 100px;
+
+  /* campaign panels (source West Kowloon `__section`): 28px above and below (22px at 600px and
+     below), content inset 5% + 24px at the sides (4% + 24px at 768px and below) */
+  --spacing-campaign-panel-block: 28px;
+  --spacing-campaign-panel-block-sm: 22px;
+  --spacing-campaign-panel-inline: 5%;
+  --spacing-campaign-panel-inline-sm: 4%;
+  --size-campaign-callout-max: 720px;
+  --spacing-campaign-card: 36px;
+  --spacing-campaign-promo-block: 60px;
+  --spacing-campaign-promo-inline: var(--spacing-stack);
+  --spacing-campaign-button-label: calc(0.278em + var(--letter-spacing-campaign));
+  --size-campaign-promo-heading-max: 800px;
+  --size-campaign-promo-text-max: 600px;
+  --size-campaign-button-icon: 16px;
+  --size-campaign-icon-box: 44px;
+  --section-padding-block: 25px;
+  --section-title-gap: 25px;
+  --section-inset-padding: 0;
+
+  /* layout */
+  --container-max-width: 1390px;
+  --container-wide-max-width: 1490px;
+  --container-narrow-max-width: 860px;
+  --container-medium-max-width: 1100px;
+  --container-padding: 15px;
+  --container-wide-padding: 0;
+  --grid-gutter: 24px;
+  --nav-height-desktop: 108px;
+  --nav-height-desktop-scrolled: 70px;
+  --nav-height-mobile: 122px;
+  --modal-padding: 16px;
+  --modal-margin-top: 28px;
+  --z-header: 99;
+  --z-megamenu: 1000;
+
+  /* a property's photos (cards, sliders) */
+  --ratio-property-photo: 13 / 9;
+
+  /* radius */
+  --radius-xs: 6px;
+  --radius-sm: 12px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  --radius-input: 25px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+  --radius-campaign: 16px;
+  --radius-campaign-sm: 8px;
+  --radius-campaign-panel: 10px;
+  --radius-circle: 50%;
+
+  /* shadows */
+  --shadow-image: 0 5px 12px rgb(0 0 0 / 30%);
+  --shadow-card: 0 4px 24px rgb(0 0 0 / 10%);
+  --shadow-sm: 0 4px 6px -1px rgb(0 0 0 / 5%);
+
+  /* a card raised on hover (the source's lounge and pass cards) */
+  --shadow-card-hover: 0 10px 15px -3px rgb(0 0 0 / 10%);
+  --lift-card-hover: -4px;
+  --shadow-campaign-card: 0 4px 16px rgb(0 0 0 / 2%);
+  --shadow-campaign-soft: 0 3px 15px rgb(0 0 0 / 4%);
+  --shadow-campaign-button: 0 4px 14px rgb(0 0 0 / 18%);
+  --shadow-campaign-button-hover: 0 8px 24px rgb(0 0 0 / 28%);
+  --shadow-focus: 0 0 0 4px var(--color-focus-ring);
+
+  /* motion */
+  --duration-fast: 0.15s;
+  --duration-short: 0.2s;
+  --duration-normal: 0.25s;
+  --duration-medium: 0.3s;
+  --duration-slow: 0.5s;
+  --duration-shimmer: 1.4s;
+  --ease-standard: ease-in-out;
+  --ease-emphasized: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* fallback font sized to PolySans Neutral metrics (vs Arial) to limit layout shift */
+@font-face {
+  font-family: polysans-fallback;
+  size-adjust: 102.84%;
+  ascent-override: 106.97%;
+  descent-override: 26.26%;
+  src: local('Arial');
+}
+
+/* design token overrides (mobile-first: :root holds mobile values) */
+@media (width >=768px) {
+  :root {
+    --body-font-size: 16px;
+    --heading-page-size: 42px;
+    --heading-section-size: calc(1.325rem + 0.9vw);
+    --heading-hero-size: 40px;
+    --section-padding-block: 35px;
+    --container-padding: 12px;
+    --container-wide-padding: 50px;
+    --section-inset-padding: 15px;
+    --spacing-campaign-promo-block: var(--spacing-12);
+    --spacing-campaign-promo-inline: var(--spacing-campaign-band-block);
+  }
+}
+
+@media (width >=992px) {
+  :root {
+    --section-padding-block: 50px;
+    --section-title-gap: 35px;
+    --section-inset-padding: 70px;
+  }
+}
+
+@media (width >=1200px) {
+  :root {
+    --heading-section-size: 32px;
+    --heading-card-size: 24px;
+    --heading-large-size: 40px;
+  }
+}
+
+body {
+  display: none;
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family-primary);
+  font-size: var(--body-font-size);
+  line-height: var(--line-height-body);
+}
+
+body.appear {
+  display: block;
+}
+
+header {
+  height: var(--nav-height);
+}
+
+/* header height by breakpoint, as the source: promo bar + 82px row on small phones, 71px row
+   from 381px (smaller logo), no promo bar from 768px, the 108px desktop bar from 1200px */
+
+/* breakpoint-exception: source logo padding changes at 381px */
+@media (width >=381px) {
+  :root {
+    --nav-height: 111px;
+  }
+}
+
+@media (width >=768px) {
+  :root {
+    --nav-height: 71px;
+  }
+}
+
+/* breakpoint-exception: source desktop menu from 1200px */
+@media (width >=1200px) {
+  :root {
+    --nav-height: var(--nav-height-desktop);
+  }
+
+  /* page metadata header = transparent: the bar sits over the page's hero */
+  html:has(meta[name="header" i][content="transparent" i]) header {
+    height: 0;
+  }
+}
+
+header .header,
+footer .footer {
+  visibility: hidden;
+}
+
+header .header[data-block-status="loaded"],
+footer .footer[data-block-status="loaded"] {
+  visibility: visible;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-3);
+  color: inherit;
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+  scroll-margin: 40px;
+}
+
+h1 {
+  font-size: var(--heading-page-size);
+}
+
+h2 {
+  margin-bottom: var(--section-title-gap);
+  font-size: var(--heading-section-size);
+}
+
+h3 {
+  font-size: var(--font-size-2xl);
+}
+
+h4 {
+  font-size: var(--heading-card-size);
+}
+
+h5 {
+  font-size: var(--font-size-xl);
+}
+
+h6 {
+  font-size: var(--font-size-md);
+}
+
+p,
+dl,
+ol,
+ul,
+pre,
+blockquote {
+  margin-top: 0;
+  margin-bottom: var(--spacing-7);
+}
+
+b,
+strong {
+  font-weight: var(--font-weight-medium);
+}
+
+code,
+pre {
+  font-size: var(--font-size-sm);
+}
+
+pre {
+  padding: var(--spacing-6);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-warm);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+main>div {
+  margin: 40px 16px;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+/* links */
+a:any-link {
+  color: var(--color-link);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  transition: color var(--duration-normal) var(--ease-standard);
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* buttons */
+p.button-wrapper {
+  margin: 0 0 var(--spacing-6);
+}
+
+a.button:any-link,
+a.button[aria-disabled='true'],
+button.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 120px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-2) var(--spacing-7);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-relaxed);
+  text-align: center;
+  text-decoration: none;
+  text-transform: capitalize;
+  cursor: pointer;
+  transition:
+    color var(--duration-medium) var(--ease-standard),
+    background-color var(--duration-medium) var(--ease-standard),
+    border-color var(--duration-medium) var(--ease-standard);
+}
+
+/* primary: filled maroon, inverts to white on hover */
+a.button.primary,
+button.button.primary {
+  background-color: var(--color-brand-primary-action);
+  color: var(--color-text-inverse);
+}
+
+a.button.primary:hover,
+a.button.primary:focus-visible,
+button.button.primary:hover,
+button.button.primary:focus-visible {
+  border-color: var(--color-brand-primary);
+  background-color: var(--color-background);
+  color: var(--color-brand-primary);
+}
+
+/* secondary: maroon outline, fills on hover */
+a.button.secondary,
+button.button.secondary {
+  border-color: var(--color-border-strong);
+  background-color: transparent;
+  color: var(--color-brand-primary);
+}
+
+/* accent: maroon tint (source .btn-secondary), fills on hover */
+a.button.accent,
+button.button.accent {
+  padding: var(--spacing-6) var(--spacing-9);
+  background-color: var(--color-brand-tint);
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* tertiary: white with a maroon border (source .btn-tertiary, 15px text and 24px corners are one-offs) */
+a.button.tertiary,
+button.button.tertiary {
+  --button-width: 240px;
+
+  width: var(--button-width);
+  border-color: var(--color-border-strong);
+  border-radius: 24px;
+  background-color: var(--color-background);
+  color: var(--color-brand-primary);
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+}
+
+a.button.tertiary:hover,
+a.button.tertiary:focus-visible,
+button.button.tertiary:hover,
+button.button.tertiary:focus-visible {
+  border-color: var(--color-text-inverse);
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+/* white: white outline for dark backgrounds (source .outline.white), dims on hover */
+a.button.white,
+button.button.white {
+  border-color: var(--color-text-inverse);
+  background-color: transparent;
+  color: var(--color-text-inverse);
+  transition: opacity var(--duration-medium) var(--ease-standard);
+}
+
+a.button.white:hover,
+a.button.white:focus-visible,
+button.button.white:hover,
+button.button.white:focus-visible {
+  opacity: 0.8;
+}
+
+/* large (source .btnLg); the filled primary hovers to #eee at this size */
+a.button.large,
+button.button.large {
+  min-width: 260px;
+  padding: var(--button-large-padding-block) var(--spacing-7);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+a.button.primary.large:hover,
+a.button.primary.large:focus-visible,
+button.button.primary.large:hover,
+button.button.primary.large:focus-visible {
+  background-color: #eee;
+}
+
+/* full width (source .fullWidth) */
+a.button.full-width,
+button.button.full-width {
+  width: 100%;
+}
+
+/* arrow: an arrow after the label, 10px away, in the text colour */
+a.button.arrow::after,
+button.button.arrow::after {
+  content: '';
+  flex: none;
+  width: 1em;
+  height: 1em;
+  margin-left: var(--spacing-4);
+  background-color: currentcolor;
+  mask: url('../icons/arrow-right.svg') center / contain no-repeat;
+}
+
+/* video: a play icon before the label of any button that plays a video (scripts/video.js), 8px
+   away, as the source's "▶ Watch Video" */
+button.button[data-action='video']::before {
+  content: '';
+  flex: none;
+  width: 0.875em;
+  height: 0.875em;
+  margin-right: var(--spacing-3);
+  background-color: currentcolor;
+  mask: url('/icons/play.svg') center / contain no-repeat;
+}
+
+a.button.secondary:hover,
+a.button.secondary:focus-visible,
+button.button.secondary:hover,
+button.button.secondary:focus-visible,
+a.button.accent:hover,
+a.button.accent:focus-visible,
+button.button.accent:hover,
+button.button.accent:focus-visible {
+  border-color: var(--color-brand-primary);
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+a.button[aria-disabled="true"],
+button.button:disabled {
+  border-color: transparent;
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+
+/* hidden from everyone (screen readers too), whatever a block's display: the id in :is() gives
+   it an id's weight, so it beats class rules without !important */
+:is(.hidden, #hidden) {
+  display: none;
+}
+
+/* text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* a loading placeholder (a block's skeleton): grey, a light sweeping across */
+.skeleton {
+  background:
+    linear-gradient(90deg, transparent, var(--color-placeholder-shine), transparent)
+    0 0 / 200% 100%,
+    var(--color-placeholder);
+  animation: skeleton-shimmer var(--duration-shimmer) linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0, 0 0;
+  }
+
+  to {
+    background-position: -100% 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+main img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+
+.icon {
+  display: inline-block;
+  height: 24px;
+  width: 24px;
+}
+
+.icon img {
+  height: 100%;
+  width: 100%;
+}
+
+/* sections */
+main>.section {
+  margin: 0;
+  padding-block: var(--section-padding-block);
+}
+
+main>.section>div {
+  box-sizing: border-box;
+  max-width: var(--container-max-width);
+  margin: auto;
+  padding-inline: var(--container-padding);
+}
+
+/* section metadata: Style classes, or the background / title-position keys */
+main .section:is(.grey, [data-background='grey']) {
+  background-color: var(--color-surface-warm);
+}
+
+main .section:is(.maroon, [data-background='maroon']) {
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+main .section:is(.maroon, [data-background='maroon']) a:any-link,
+main .section:is(.maroon, [data-background='maroon']) :focus-visible {
+  color: var(--color-text-inverse);
+  outline-color: var(--color-text-inverse);
+}
+
+main .section:is(.maroon, [data-background='maroon']) a.button.primary {
+  background-color: var(--color-background);
+  color: var(--color-brand-primary);
+}
+
+main .section:is(.maroon, [data-background='maroon']) a.button.secondary {
+  border-color: var(--color-text-inverse);
+}
+
+main .section:is(.maroon, [data-background='maroon']) a.button.primary:hover,
+main .section:is(.maroon, [data-background='maroon']) a.button.primary:focus-visible,
+main .section:is(.maroon, [data-background='maroon']) a.button.secondary:hover,
+main .section:is(.maroon, [data-background='maroon']) a.button.secondary:focus-visible {
+  border-color: var(--color-text-inverse);
+  background-color: var(--color-background);
+  color: var(--color-brand-primary);
+}
+
+/* tertiary keeps its maroon text on its white fill inside maroon sections */
+main .section:is(.maroon, [data-background='maroon']) a.button.tertiary {
+  color: var(--color-brand-primary);
+}
+
+main .section:is(.maroon, [data-background='maroon']) a.button.tertiary:hover,
+main .section:is(.maroon, [data-background='maroon']) a.button.tertiary:focus-visible {
+  color: var(--color-text-inverse);
+}
+
+/* section metadata "modal": the section is modal content, shown only inside a modal dialog,
+   wherever it is authored (page, nav, footer or a fragment) */
+.section[data-modal] {
+  display: none;
+}
+
+/* section style inset: the source offer pages' body section (`section.offer`), narrower than the
+   standard container (15px more at the sides from 768px, 70px from 992px), 25px above and below,
+   no space above from 992px (it follows the banner section) */
+main>.section.inset {
+  padding: var(--spacing-8) var(--section-inset-padding);
+}
+
+@media (width >=992px) {
+  main>.section.inset {
+    padding-top: 0;
+    padding-bottom: var(--section-padding-block);
+  }
+}
+
+/* section style flush-top: no space above the section at any width, e.g. a hero section, so the
+   banner starts right under the header as on the source (`section.pt-0`). Works with any other
+   section style */
+main>.section.flush-top {
+  padding-top: 0;
+}
+
+main .section.wide>div {
+  max-width: var(--container-wide-max-width);
+  padding-inline: var(--container-wide-padding);
+}
+
+/* section style fixed-width: the source landing pages' fixed container (Bootstrap .container, nested
+   in a second one, so double padding): full width on mobile, then 540/720/960/1140/1320px */
+main .section.fixed-width>div {
+  padding-inline: calc(var(--container-padding) * 2);
+}
+
+/* breakpoint-exception: Bootstrap container widths at 576px */
+@media (width >=576px) {
+  main .section.fixed-width>div {
+    max-width: 540px;
+  }
+}
+
+@media (width >=768px) {
+  main .section.fixed-width>div {
+    max-width: 720px;
+  }
+}
+
+@media (width >=992px) {
+  main .section.fixed-width>div {
+    max-width: 960px;
+  }
+}
+
+@media (width >=1200px) {
+  main .section.fixed-width>div {
+    max-width: 1140px;
+  }
+}
+
+/* breakpoint-exception: Bootstrap container width at 1400px */
+@media (width >=1400px) {
+  main .section.fixed-width>div {
+    max-width: 1320px;
+  }
+}
+
+/* section style lead-copy: a centred lead paragraph (source /your-destination-before-departure,
+   `.container.sm-container p.fs-5.text-center` under the destination banner): at most 860px wide,
+   16px on mobile and 20px from 768px with a 1.4 line height, 20px below each paragraph, and no
+   section padding (the space above is the previous section's) */
+main>.section.lead-copy {
+  padding-block: 0;
+}
+
+main>.section.lead-copy>div {
+  max-width: var(--container-narrow-max-width);
+}
+
+main>.section.lead-copy .default-content-wrapper {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+main>.section.lead-copy p {
+  margin: 0 0 var(--spacing-7);
+}
+
+@media (width >=768px) {
+  main>.section.lead-copy .default-content-wrapper {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* section style medium-width: the source partner campaign container (CTBC Reward,
+   `#ctbc-campaign-container .container`): at most 1100px wide including 20px at the sides (15px at
+   480px and below), centred, so the content is at most 1060px; 40px above and below, 30px at 768px
+   and below. Use with inset */
+main>.section.medium-width {
+  --medium-width-inline: var(--spacing-6);
+
+  /* the campaign container's own space above its first and below its last part */
+  --medium-width-edge: 28px;
+  --medium-width-block: var(--spacing-9);
+  --medium-width-after: var(--spacing-8);
+
+  padding-block: var(--medium-width-block);
+}
+
+/* the first campaign section: the campaign container's space above it, after the source's 30px
+   spacer under the title (an inset section before it ends with that spacer) */
+main>.section:not(.medium-width)+.section.medium-width {
+  padding-top: calc(var(--medium-width-block) + var(--medium-width-edge));
+}
+
+main>.section.inset:not(.medium-width):has(+ .section.medium-width) {
+  padding-bottom: var(--spacing-9);
+}
+
+/* the last campaign section: the campaign container's space below it, then the offer section's
+   own space (25px, 50px from 992px, as inset) */
+main>.section.inset.medium-width:not(:has(+ .section.medium-width)) {
+  padding-bottom: calc(var(--medium-width-block) + var(--medium-width-edge) + var(--medium-width-after));
+}
+
+main>.section.medium-width>* {
+  max-width: calc(var(--container-medium-max-width) + 2 * var(--container-padding));
+  padding-inline: calc(var(--container-padding) + var(--medium-width-inline));
+}
+
+/* breakpoint-exception: the source campaign container changes above 480px and 768px */
+@media (width > 480px) {
+  main>.section.medium-width {
+    --medium-width-inline: var(--spacing-7);
+  }
+}
+
+@media (width > 768px) {
+  main>.section.medium-width {
+    --medium-width-block: var(--spacing-campaign-band-block);
+  }
+}
+
+@media (width >=992px) {
+  main>.section.medium-width {
+    --medium-width-after: var(--section-padding-block);
+  }
+}
+
+/* section style band: a campaign band (the source `#ppl-campaign-container .section-padded`), used
+   with inset. No section padding, so consecutive bands touch; inside the content width each band has
+   40px above and below and 8% of that width at the sides, and its Section Metadata background
+   (white, cream, blush or mist). Option line: a 1px line under the band. The blocks inside carry no band
+   spacing, so they can be used in any section */
+main>.section.band {
+  /* the side inset of the band's content, also read by section style boxed-copy */
+  --band-inline: var(--spacing-campaign-band-inline);
+
+  padding-block: 0;
+}
+
+/* each block wrapper is the container: its side padding becomes a transparent border, so the band
+   background covers the content width only; it contains the blocks' margins (no gaps) */
+main>.section.band>div {
+  display: flow-root;
+  padding-inline: 0;
+  border-inline: var(--container-padding) solid transparent;
+  background: var(--band-background, none);
+  background-clip: padding-box;
+}
+
+main>.section.band>div:first-child {
+  padding-top: var(--spacing-campaign-band-block);
+}
+
+main>.section.band>div:last-child {
+  padding-bottom: var(--spacing-campaign-band-block);
+}
+
+/* 8% of the content width at the sides */
+main>.section.band>div>* {
+  margin-inline: var(--band-inline);
+}
+
+/* option flush: a band section whose block draws its own box (e.g. Promo): no band padding or side
+   margins, so it still touches the bands around it */
+main>.section.band.flush>div {
+  padding-block: 0;
+}
+
+main>.section.band.flush {
+  --band-inline: 0px;
+}
+
+/* (inside the band's edge, so it spans the content width only) */
+main>.section.band.line>div:last-child {
+  padding-bottom: calc(var(--spacing-campaign-band-block) + var(--base-border-width));
+  box-shadow: inset 0 calc(-1 * var(--base-border-width)) 0 var(--color-campaign-line);
+}
+
+main>.section.band[data-background='white'] {
+  --band-background: var(--color-background);
+}
+
+main>.section.band[data-background='cream'] {
+  --band-background: var(--color-campaign-cream);
+}
+
+/* the source's blush wash over the campaign cream */
+main>.section.band[data-background='blush'] {
+  --band-background: linear-gradient(var(--color-campaign-blush-wash), var(--color-campaign-blush-wash)), var(--color-campaign-cream);
+}
+
+/* the source's light pinkish grey panels (e.g. West Kowloon `__section--alt`) */
+main>.section.band[data-background='mist'] {
+  --band-background: var(--color-campaign-mist);
+}
+
+/* option panel: the source West Kowloon campaign panels (`__section`): 22px above and below, 28px
+   above 600px, instead of the band's 40px; the content inset 4% + 24px at the sides, 5% + 24px
+   above 768px, instead of 8% */
+main>.section.band.panel>div:first-child {
+  padding-top: var(--spacing-campaign-panel-block-sm);
+}
+
+main>.section.band.panel>div:last-child {
+  padding-bottom: var(--spacing-campaign-panel-block-sm);
+}
+
+main>.section.band.panel.line>div:last-child {
+  padding-bottom: calc(var(--spacing-campaign-panel-block-sm) + var(--base-border-width));
+}
+
+main>.section.band.panel {
+  --band-inline: calc(var(--spacing-campaign-panel-inline-sm) + var(--spacing-stack));
+}
+
+/* breakpoint-exception: the source panels change above 600px and 768px */
+@media (width > 600px) {
+  main>.section.band.panel>div:first-child {
+    padding-top: var(--spacing-campaign-panel-block);
+  }
+
+  main>.section.band.panel>div:last-child {
+    padding-bottom: var(--spacing-campaign-panel-block);
+  }
+
+  main>.section.band.panel.line>div:last-child {
+    padding-bottom: calc(var(--spacing-campaign-panel-block) + var(--base-border-width));
+  }
+}
+
+@media (width > 768px) {
+  main>.section.band.panel {
+    --band-inline: calc(var(--spacing-campaign-panel-inline) + var(--spacing-stack));
+  }
+}
+
+/* an inset section followed by a band ends with the source's 30px spacer */
+main>.section.inset:not(.band):has(+ .section.band) {
+  padding-bottom: var(--spacing-9);
+}
+
+/* an inset section right after a band starts with no space above, as the source's offer text after
+   the campaign (e.g. the Terms and Conditions under the Apply Now box) */
+main>.section.band+.section.inset:not(.band) {
+  padding-top: 0;
+}
+
+/* section style divider: a thin line across the content width above the section, as the source's
+   `spacer30, hr, spacer30` (PPG Entertainment, between the intro and the listing): 46px (30px + the
+   line's 16px) above and below the line at every width. It replaces the space between the
+   sections: the section before ends with no bottom padding */
+main>.section:has(+ .section.divider) {
+  padding-bottom: 0;
+}
+
+main>.section.divider {
+  padding-top: calc(var(--spacing-9) + var(--spacing-bootstrap-3));
+}
+
+main>.section.divider>div:first-child::before {
+  content: '';
+  display: block;
+  margin-bottom: calc(var(--spacing-9) + var(--spacing-bootstrap-3));
+  border-top: var(--base-border-width) solid var(--color-divider);
+}
+
+/* section styles soft-panel and card-copy (use with inset, medium-width): a layer behind the blocks
+   of the section, over the medium-width content (each block wrapper draws its part, the first one
+   the top, the last the bottom), with the section's own space inside it */
+main>.section.medium-width:is(.soft-panel, .card-copy)>* {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  padding-inline: calc(var(--container-padding) + var(--medium-width-inline) + var(--panel-inline));
+}
+
+main>.section.medium-width:is(.soft-panel, .card-copy)>*::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--container-padding) + var(--medium-width-inline));
+  z-index: -1;
+  background-color: var(--panel-background);
+  box-shadow: var(--panel-shadow, none);
+}
+
+main>.section.medium-width:is(.soft-panel, .card-copy)>*:first-child {
+  padding-top: var(--panel-block-start);
+}
+
+main>.section.medium-width:is(.soft-panel, .card-copy)>*:first-child::before {
+  border-start-start-radius: var(--panel-radius);
+  border-start-end-radius: var(--panel-radius);
+}
+
+main>.section.medium-width:is(.soft-panel, .card-copy)>*:last-child {
+  padding-bottom: var(--panel-block-end);
+}
+
+main>.section.medium-width:is(.soft-panel, .card-copy)>*:last-child::before {
+  border-end-start-radius: var(--panel-radius);
+  border-end-end-radius: var(--panel-radius);
+}
+
+/* soft-panel: a cool grey panel with 10px corners (source CTBC Reward `.section-alt`), 30px outside
+   it above and below; inside 40px above and below and 20px at the sides, 30px and no sides at
+   768px and below (as the source) */
+main>.section.medium-width.soft-panel {
+  --panel-background: var(--color-campaign-cloud);
+  --panel-radius: var(--radius-campaign-panel);
+  --panel-inline: 0px;
+  --panel-block-start: var(--medium-width-block);
+  --panel-block-end: var(--medium-width-block);
+
+  margin-block: var(--spacing-9);
+  padding-block: 0;
+}
+
+/* card-copy: the section's text in a white box with 8px corners and a soft shadow (source CTBC
+   Reward `.campaign-details`), 30px below the section's top space; inside 30px above and below and
+   25px at the sides. Headings in bold
+   navy 18px Arial (the source's title isn't a heading, so it shows Arial), paragraphs 15px dark
+   grey, 15px apart; line height 1.6 */
+main>.section.medium-width.card-copy {
+  --panel-background: var(--color-background);
+  --panel-radius: var(--radius-campaign-sm);
+  --panel-shadow: 0 3px 10px rgb(0 0 0 / 5%);
+  --panel-inline: var(--spacing-8);
+  --panel-block-start: var(--spacing-9);
+  --panel-block-end: var(--spacing-9);
+  --card-copy-text-size: 15px;
+}
+
+main>.section.medium-width.card-copy>*:first-child {
+  margin-top: var(--spacing-9);
+}
+
+@media (width > 768px) {
+  main>.section.medium-width.soft-panel {
+    --panel-inline: var(--spacing-7);
+  }
+}
+
+/* section style fine-print: small print such as terms and conditions (source offer pages' Terms):
+   14px text at every width, lists indented 20px with a little padding and 20px between items */
+main>.section.fine-print {
+  font-size: var(--font-size-sm);
+}
+
+main>.section.fine-print :is(ol, ul) {
+  margin-bottom: var(--spacing-bootstrap-3);
+  padding-left: var(--spacing-7);
+}
+
+main>.section.fine-print li {
+  padding: var(--spacing-1) var(--spacing-2) calc(var(--spacing-7) + var(--spacing-1));
+}
+
+main>.section.fine-print li>p {
+  margin: 0;
+}
+
+/* section style card-copy: its text (the box is drawn with soft-panel's layer, above) */
+main>.section.card-copy .default-content-wrapper {
+  font-family: var(--font-family-campaign);
+  line-height: var(--line-height-loose);
+}
+
+main>.section.card-copy .default-content-wrapper>:is(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--spacing-5);
+  color: var(--color-campaign-navy);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-loose);
+}
+
+main>.section.card-copy .default-content-wrapper>p {
+  margin: 0 0 var(--spacing-6);
+  color: var(--color-campaign-copy);
+  font-size: var(--card-copy-text-size);
+}
+
+/* section style centered-copy: default text as the source campaign copy (West Kowloon description,
+   `__body`): centred grey Arial (the source's undefined PolySans Slim shows as Arial), 16px at every
+   width with a 1.9 line height; paragraphs one line
+   apart and 18px before the block that follows (e.g. an Image carousel) */
+main>.section.centered-copy .default-content-wrapper {
+  color: var(--color-campaign-grey);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-campaign-copy);
+  text-align: center;
+}
+
+main>.section.centered-copy .default-content-wrapper>p {
+  margin-block: 0;
+}
+
+main>.section.centered-copy .default-content-wrapper>p+p {
+  margin-top: calc(var(--line-height-campaign-copy) * 1em);
+}
+
+main>.section.centered-copy .default-content-wrapper>p:last-child {
+  margin-bottom: var(--spacing-campaign-gap);
+}
+
+
+
+/* section style boxed-copy: the section's text as a white box with a thin border and 8px corners
+   (source West Kowloon Smart Traveller `__rewards-info`): at most 720px wide and centred inside the
+   band's side inset, padding 18px 24px, 8px between paragraphs, bold in maroon, 36px below. Drawn on
+   the text (paragraphs, lists, headings), as a band's text wrapper also paints the band. Use with
+   centered-copy for the source's grey centred Arial */
+main>.section.boxed-copy .default-content-wrapper>:is(p, ul, ol, h1, h2, h3, h4, h5, h6) {
+  box-sizing: border-box;
+  margin-inline: max(var(--band-inline, 0px), calc((100% - var(--size-campaign-callout-max)) / 2));
+  padding: 0 var(--spacing-stack);
+  border-inline: var(--base-border-width) solid var(--color-campaign-outline);
+  background-color: var(--color-background);
+}
+
+main>.section.boxed-copy .default-content-wrapper>:is(p, ul, ol, h1, h2, h3, h4, h5, h6)+:is(p, ul, ol, h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+  padding-top: var(--spacing-3);
+}
+
+main>.section.boxed-copy .default-content-wrapper>:is(p, ul, ol, h1, h2, h3, h4, h5, h6):first-child {
+  padding-top: var(--spacing-campaign-gap);
+  border-top: var(--base-border-width) solid var(--color-campaign-outline);
+  border-start-start-radius: var(--radius-campaign-sm);
+  border-start-end-radius: var(--radius-campaign-sm);
+}
+
+main>.section.boxed-copy .default-content-wrapper>:is(p, ul, ol, h1, h2, h3, h4, h5, h6):last-child {
+  margin-bottom: calc(var(--spacing-stack) + var(--spacing-5));
+  padding-bottom: var(--spacing-campaign-gap);
+  border-bottom: var(--base-border-width) solid var(--color-campaign-outline);
+  border-end-start-radius: var(--radius-campaign-sm);
+  border-end-end-radius: var(--radius-campaign-sm);
+}
+
+main>.section.boxed-copy .default-content-wrapper strong {
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-campaign-bold);
+}
+
+/* title-position: center centres the section heading from 768px (left on mobile, as on the source) */
+@media (width >=768px) {
+  main .section[data-title-position='center'] .default-content-wrapper> :is(h1, h2, h3, h4, h5, h6) {
+    text-align: center;
+  }
+}
+
+
+/* Block spacing: adds consistent spacing between blocks within a section */
+.space-bottom-30 {
+  margin-bottom: var(--spacing-7);
+}
+
+.space-bottom-50 {
+  margin-bottom: var(--spacing-11);
+}
+
+/* section style bottom-spacing: 20px of extra space below the whole section, outside its
+   background, at every width, e.g. under a Featured Carousel (image-inset) */
+main>.section.bottom-spacing {
+  margin-bottom: var(--spacing-10);
+}
+
+#spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgb(244 243 240 / 95%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+
+  #global-spinner {
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    pointer-events: none;
+    height: 100vh;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  #global-spinner img {
+    height: 100%;
+    width: 85%;
+    object-fit: contain;
+    transform: translateX(10%);
+  }
+}

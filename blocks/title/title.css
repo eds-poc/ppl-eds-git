@@ -1,0 +1,559 @@
+/* title: the source's section and page titles (title-wrapper). Left-aligned (option center:
+   centred from 768px); the heading uses the global heading sizes */
+.title {
+  text-align: left;
+}
+
+/* eyebrow: the small line above the heading (source `.title small`), maroon on mobile */
+.title .title-eyebrow {
+  margin: 0 0 var(--spacing-4);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-light);
+  line-height: 1;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: capitalize;
+}
+
+/* option large: the section heading stays 32px on mobile (source "Latest Offers") */
+.title.large h2.title-heading {
+  font-size: var(--font-size-3xl);
+}
+
+/* option large-multiline-heading: a large heading over several lines (soft line breaks), 32px on
+   mobile and 50px from 768px, lines 5px apart, with the source's space around it (About "Core
+   Values", `.mt-3.mb-5`) */
+.title.large-multiline-heading {
+  margin-top: var(--spacing-bootstrap-3);
+  margin-bottom: var(--spacing-bootstrap-5);
+}
+
+.title.large-multiline-heading .title-heading {
+  /* the 5px line gap is extra line height; trim its half above the first and below the last line */
+  margin: calc(var(--spacing-2) / -2) 0;
+  font-size: var(--font-size-3xl);
+  line-height: calc(var(--line-height-heading) * 1em + var(--spacing-2));
+}
+
+/* option text-lg: a large title, 28px and 40px from 1200px, the same for every heading level
+   (source `h2.title.text-lg`, e.g. the offer page titles) */
+.title.text-lg .title-heading {
+  margin-bottom: var(--section-title-gap);
+  font-size: var(--heading-large-size);
+
+  /* the font's own line height, as the source */
+  line-height: normal;
+}
+
+/* intro text under the heading (source `.fs-5.my-4.width500`) */
+.title .title-intro {
+  /* one-off: the source's 500px intro width */
+  max-width: 500px;
+  margin: var(--spacing-stack) 0;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+}
+
+.title .title-intro> :last-child {
+  margin-bottom: 0;
+}
+
+/* option editorial: a campaign feature header (source offer pages, e.g. Rogers Bank "Exquisite
+   Comfort"): a small gold label eyebrow, a light maroon heading with *italic* words as a gold
+   serif accent, and a small grey subtitle. The same at every width and heading level, with 40px to
+   what follows; the band around it comes from its section (style band) */
+.title.editorial {
+  margin-bottom: var(--spacing-campaign-band-block);
+}
+
+.title.editorial .title-eyebrow {
+  margin: 0 0 var(--spacing-campaign-xs);
+  color: var(--color-campaign-gold);
+  font-size: var(--font-size-campaign-label);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-eyebrow);
+  text-transform: uppercase;
+}
+
+.title.editorial .title-heading {
+  margin: 0 0 var(--spacing-campaign-gap);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-campaign-heading);
+  font-weight: var(--font-weight-light);
+  line-height: 1.3;
+}
+
+.title.editorial .title-heading em {
+  color: var(--color-campaign-gold);
+  font-family: var(--font-family-campaign-accent);
+  font-weight: var(--font-weight-regular);
+}
+
+.title.editorial .title-intro {
+  max-width: none;
+  margin: 0;
+  color: var(--color-campaign-grey);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-campaign-small);
+}
+
+/* option plum: a list page title (source Eligible Lounges): a 12px bold uppercase maroon
+   eyebrow, a 36px regular maroon heading, and the intro across the full width. The same at every
+   width and heading level; the intro's 24px is the only space below it */
+.title.plum {
+  margin-bottom: 0;
+}
+
+.title.plum .title-eyebrow {
+  margin: 0 0 var(--spacing-3);
+  color: var(--color-brand-plum);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title.plum .title-heading {
+  margin: 0 0 var(--spacing-7);
+  color: var(--color-brand-plum);
+
+  /* one-off: the source list page title's 36px */
+  font-size: 36px;
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+}
+
+.title.plum .title-intro {
+  max-width: none;
+  margin: 0 0 var(--spacing-stack);
+}
+
+/* option gap-small: 30px to what follows instead of the usual space (e.g. Title editorial's 40px),
+   as the source "Extended Journey Privileges" header above its cards */
+.title.gap-small {
+  margin-bottom: var(--spacing-9);
+}
+
+/* option center-all: centred at every width (option center is left-aligned on mobile) */
+.title.center-all {
+  text-align: center;
+}
+
+.title.center-all .title-intro {
+  margin-inline: auto;
+}
+
+/* option tagline: a lead-in (source West Kowloon `__lead`): a maroon Georgia heading from 22px to
+   30px with the screen width, at most 640px wide, over grey 15px Arial text at most 620px wide (the
+   source asks for undefined Reckless Neue Book and PolySans Slim faces, so it shows these); the same
+   at every heading level. With the lead-in's own space, 2px more than its panel above and below
+   (4px above only, above 600px). Use with center-all */
+.title.tagline {
+  --title-tagline-heading-size: clamp(22px, 3.2vw, 30px);
+  --title-tagline-heading-max: 640px;
+  --title-tagline-intro-size: 15px;
+  --title-tagline-intro-max: 620px;
+  --title-tagline-intro-line-height: 1.7;
+  --title-tagline-letter-spacing: 0.01em;
+
+  margin-bottom: 0;
+  padding-block: var(--spacing-1);
+}
+
+.title.tagline .title-heading {
+  max-width: var(--title-tagline-heading-max);
+  margin: 0 auto var(--spacing-4);
+  color: var(--color-brand-primary);
+  font-family: var(--font-family-campaign-accent);
+  font-size: var(--title-tagline-heading-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-relaxed);
+}
+
+.title.tagline .title-intro {
+  max-width: var(--title-tagline-intro-max);
+  margin: 0 auto;
+  color: var(--color-campaign-grey);
+  font-family: var(--font-family-campaign);
+  font-size: var(--title-tagline-intro-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--title-tagline-intro-line-height);
+  letter-spacing: var(--title-tagline-letter-spacing);
+}
+
+.title.tagline .title-intro p {
+  margin: 0;
+}
+
+/* option headline: a partner campaign section header (source CTBC Reward `.section-title` and
+   `.section-subtitle`): a bold navy heading (22px, 24px above 480px, 28px above 768px) 15px above
+   grey 16px Arial text at most 800px wide; 30px to what follows. The same at every heading level.
+   Use with center-all */
+.title.headline {
+  --title-headline-size: 22px;
+  --title-headline-size-lg: 28px;
+  --title-headline-intro-max: 800px;
+
+  margin-bottom: var(--spacing-9);
+}
+
+.title.headline .title-heading {
+  margin: 0 0 var(--spacing-6);
+  color: var(--color-campaign-navy);
+  font-size: var(--title-headline-size);
+  font-weight: var(--font-weight-campaign-bold);
+  line-height: var(--line-height-heading);
+}
+
+.title.headline .title-intro {
+  max-width: var(--title-headline-intro-max);
+  margin: 0 auto;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-loose);
+}
+
+.title.headline .title-intro p {
+  margin: 0;
+}
+
+/* option callout: a call-to-action header (source West Kowloon redemption `__cta-block`): at most
+   720px wide and centred, 12px above and below; a maroon Georgia heading from 20px to 26px with the
+   screen width, 16px above the intro; the intro in a white box with a thin border and 8px corners,
+   16px grey Arial text with a 1.9 line height, bold in maroon (as the source shows them). The same
+   at every heading level. Use with center-all */
+.title.callout {
+  --title-callout-heading-size: clamp(20px, 2.8vw, 26px);
+  --title-callout-text-max: 760px;
+
+  margin-bottom: 0;
+  padding-block: var(--spacing-5);
+}
+
+/* a callout with only a heading (e.g. above a Responsive Content block): no space below it */
+.title.callout:not(:has(.title-intro)) {
+  padding-bottom: 0;
+}
+
+/* (the 720px limit is on the parts: a band section sets the block's own side margins) */
+.title.callout .title-heading {
+  max-width: var(--size-campaign-callout-max);
+  margin: 0 auto var(--spacing-bootstrap-3);
+  color: var(--color-brand-primary);
+  font-family: var(--font-family-campaign-accent);
+  font-size: var(--title-callout-heading-size);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+.title.callout .title-intro {
+  box-sizing: border-box;
+  max-width: var(--size-campaign-callout-max);
+  margin: 0 auto var(--spacing-stack);
+  padding: var(--spacing-campaign-gap) var(--spacing-stack);
+  border: var(--base-border-width) solid var(--color-campaign-outline);
+  border-radius: var(--radius-campaign-sm);
+  background-color: var(--color-background);
+  color: var(--color-campaign-grey);
+  font-family: var(--font-family-campaign);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-campaign-copy);
+}
+
+.title.callout .title-intro p {
+  max-width: var(--title-callout-text-max);
+  margin: 0 auto var(--spacing-3);
+}
+
+.title.callout .title-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.title.callout .title-intro strong {
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-campaign-bold);
+}
+
+/* option page-title: a page title band (source legal pages `section.pageTitle`): 50px above and
+   below the heading at every width, and no space under the heading. The section keeps its own
+   padding (25px, 35px from 768px, 50px from 992px), so the block adds the rest. Use in a section
+   with background grey */
+.title.page-title {
+  margin-bottom: 0;
+  padding-block: calc(var(--spacing-11) - var(--section-padding-block));
+}
+
+.title.page-title .title-heading {
+  margin-bottom: 0;
+}
+
+/* option lead: a news article's lead paragraph (source `.news-content p`) as the intro: across the
+   full width (at most 80% from 992px), 16px and 20px above 600px, 25px under the heading (55px
+   above 600px, 65px from 1200px; the heading's own gap is smaller, so this one shows) */
+.title.lead .title-intro {
+  max-width: none;
+  margin-top: var(--spacing-8);
+}
+
+/* breakpoint-exception: the source campaign headings change above 480px and 768px */
+@media (width > 480px) {
+  .title.headline {
+    --title-headline-size: var(--font-size-2xl);
+  }
+}
+
+@media (width > 768px) {
+  .title.headline {
+    --title-headline-size: var(--title-headline-size-lg);
+  }
+}
+
+/* breakpoint-exception: the source lead-in's space and news lead change above 600px */
+@media (width > 600px) {
+  .title.tagline {
+    padding-block: calc(var(--spacing-1) * 2) 0;
+  }
+
+  .title.lead .title-intro {
+    margin-top: calc(var(--spacing-11) + var(--spacing-2));
+    font-size: var(--font-size-xl);
+  }
+}
+
+@media (width >=768px) {
+  .title.center {
+    text-align: center;
+  }
+
+  .title .title-eyebrow {
+    color: inherit;
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-heading);
+  }
+
+  .title.large h2.title-heading {
+    font-size: var(--heading-section-size);
+  }
+
+  .title.large-multiline-heading .title-heading {
+    font-size: var(--font-size-6xl);
+  }
+
+  /* page title (h1.title): 32px until the 42px desktop size */
+  .title h1.title-heading {
+    font-size: var(--font-size-3xl);
+  }
+
+  .title.center .title-intro {
+    margin-inline: auto;
+    font-size: var(--font-size-xl);
+  }
+}
+
+@media (width >=992px) {
+  .title {
+    /* at least 30px to what follows (the heading's own 35px gap wins) */
+    margin-bottom: var(--spacing-9);
+  }
+
+  /* option compact: at most 600px wide, from the left (source `.title-wrapper.compact`) */
+  .title.compact {
+    /* one-off: the source's 600px compact title width */
+    max-width: 600px;
+  }
+
+  .title.lead .title-intro {
+    /* one-off: the source news lead's 80% width */
+    max-width: 80%;
+  }
+}
+
+@media (width >=1200px) {
+  .title h1.title-heading {
+    font-size: var(--heading-page-size);
+  }
+
+  .title.lead .title-intro {
+    margin-top: calc(var(--spacing-11) + var(--spacing-6));
+  }
+}
+
+/* option back: a "← Back to …" page title, as the source's booking pages (guest checkout): the
+   heading 18px/500 (32px from 992px) with the maroon arrow before its text (14 x 16px, 21 x 24px
+   from 768px; grey on hover), the text 20px after it (23px from 768px, as the source's 15px after
+   its arrow glyph's box); the whole line the link; 25px (35px from 992px) to what follows. From
+   1400px it starts 10px left of the page's column, as the source's */
+.title.back {
+  --title-back-arrow-width: 14px;
+  --title-back-arrow-height: 16px;
+  --title-back-gap: var(--spacing-7);
+
+  margin-bottom: 0;
+}
+
+.title.back .title-heading {
+  margin: 0 0 var(--spacing-8);
+  font-size: var(--heading-section-size);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+}
+
+.title.back .title-back {
+  display: flex;
+  align-items: center;
+  gap: var(--title-back-gap);
+  color: inherit;
+  text-decoration: none;
+}
+
+.title.back .title-back-arrow {
+  display: block;
+  flex: none;
+  width: var(--title-back-arrow-width);
+  height: var(--title-back-arrow-height);
+  background-color: var(--color-brand-primary);
+  mask: url('../../icons/arrow-left-regular.svg') center / contain no-repeat;
+}
+
+.title.back .title-back:hover .title-back-arrow {
+  background-color: var(--color-text-subtle);
+}
+
+@media (width >= 768px) {
+  .title.back {
+    --title-back-arrow-width: 21px;
+    --title-back-arrow-height: 24px;
+    --title-back-gap: calc(var(--spacing-6) + var(--spacing-3));
+  }
+}
+
+@media (width >= 992px) {
+  .title.back {
+    margin-bottom: 0;
+  }
+
+  .title.back .title-heading {
+    margin-bottom: var(--spacing-10);
+  }
+}
+
+@media (width >= 1400px) {
+  .title.back .title-heading {
+    margin-left: calc(-1 * var(--spacing-4));
+  }
+}
+
+/* option fluid: a campaign page title (source lounge passes `h1.title`, as its trial restyles
+   it): a maroon heading growing with the screen, 26px on phones up to 38px (6% of the width
+   between), at most 840px wide, 14px below. The same at every heading level. Use with center-all */
+.title.fluid {
+  --title-fluid-size: clamp(26px, 6vw, 38px);
+  --title-fluid-max: 840px;
+  --title-fluid-gap: 14px;
+  --title-fluid-weight: var(--font-weight-semi-bold);
+  --title-fluid-line-height: 1.25;
+}
+
+.title.fluid .title-heading {
+  max-width: var(--title-fluid-max);
+  margin: 0 0 var(--title-fluid-gap);
+  color: var(--color-brand-primary);
+  font-size: var(--title-fluid-size);
+  font-weight: var(--title-fluid-weight);
+  line-height: var(--title-fluid-line-height);
+}
+
+/* option highlight: a lead-in with a highlighted offer (source lounge passes
+   `#ppl-gtm-hero-block`): a maroon heading growing with the screen (16px on phones up to 22px,
+   3.2% of the width between) where **bold** words sit in a cream highlight with 8px corners, a
+   little larger and bolder, then grey 15.5px text; at most 820px wide, 8px below. The same at
+   every heading level. Use with center-all */
+.title.highlight {
+  --title-highlight-size: clamp(16px, 3.2vw, 22px);
+  --title-highlight-max: 820px;
+  --title-highlight-weight: var(--font-weight-medium);
+  --title-highlight-bg: #fdf3e3;
+  --title-highlight-color: #7c0040;
+  --title-highlight-pad: calc(2 * var(--spacing-1)) var(--spacing-5);
+  --title-highlight-radius: 8px;
+  --title-highlight-scale: 1.15em;
+  --title-highlight-intro-color: #5c4149;
+  --title-highlight-intro-size: 15.5px;
+
+  max-width: var(--title-highlight-max);
+  margin-bottom: var(--spacing-3);
+}
+
+.title.highlight .title-heading {
+  margin: 0 0 var(--spacing-5);
+  color: var(--color-brand-primary);
+  font-size: var(--title-highlight-size);
+  font-weight: var(--title-highlight-weight);
+  line-height: var(--line-height-loose);
+}
+
+.title.highlight .title-heading strong {
+  display: inline-block;
+  padding: var(--title-highlight-pad);
+  border-radius: var(--title-highlight-radius);
+  background-color: var(--title-highlight-bg);
+  color: var(--title-highlight-color);
+  font-size: var(--title-highlight-scale);
+  font-weight: var(--font-weight-bold);
+}
+
+.title.highlight .title-intro {
+  max-width: none;
+  margin: 0;
+  color: var(--title-highlight-intro-color);
+  font-size: var(--title-highlight-intro-size);
+  line-height: var(--line-height-loose);
+}
+
+.title.highlight .title-intro>* {
+  margin: 0;
+}
+
+.title.center-all:is(.fluid, .highlight),
+.title.center-all.fluid .title-heading {
+  margin-inline: auto;
+}
+
+/* option intro-wide: the intro in the body size, centred and at most 800px wide at every width
+   (source group booking `.width800.text-center`) */
+.title.intro-wide .title-intro {
+  /* one-off: the source's 800px intro width */
+  max-width: 800px;
+  margin-inline: auto;
+  font-size: var(--body-font-size);
+  text-align: center;
+}
+
+/* with the source's space under it, to the line that follows (its 20px, a 40px spacer and the
+   line's 16px) */
+.title.intro-wide {
+  /* one-off: the source's 76px */
+  margin-bottom: 76px;
+}
+
+/* option intro-full: the intro across the full content width, 16px and 20px from 768px, 20px to
+   what follows (source card and bank pages' `.cc-top` intro, e.g. /en-uk/cmb) */
+.title.intro-full {
+  margin-bottom: 0;
+}
+
+.title.intro-full .title-intro {
+  max-width: none;
+  margin: 0 0 var(--spacing-7);
+}
+
+@media (width >= 768px) {
+  .title.intro-full .title-intro {
+    font-size: var(--font-size-xl);
+  }
+}

@@ -1,0 +1,1484 @@
+{
+  "groups": [
+    {
+      "title": "Default Content",
+      "id": "default",
+      "components": [
+        {
+          "title": "Text",
+          "id": "text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/text/v1/text",
+                "template": {}
+              }
+            }
+          }
+        },
+        {
+          "title": "Heading",
+          "id": "title",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/title/v1/title",
+                "template": {
+                  "model": "title"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Image",
+          "id": "image",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/image/v1/image",
+                "template": {}
+              }
+            }
+          }
+        },
+        {
+          "title": "Button",
+          "id": "button",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/button/v1/button",
+                "template": {
+                  "model": "button"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Sections",
+      "id": "sections",
+      "components": [
+        {
+          "title": "Section",
+          "id": "section",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/section/v1/section",
+                "template": {
+                  "model": "section"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Blocks",
+      "id": "blocks",
+      "components": [
+        {
+          "title": "Accordion",
+          "id": "accordion",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Accordion",
+                  "model": "accordion",
+                  "filter": "accordion"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Accordion Item",
+          "id": "accordion-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Accordion Item",
+                  "model": "accordion-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Add-ons",
+          "id": "add-ons",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Add-ons",
+                  "model": "add-ons",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Book Now",
+          "id": "book-now",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Book Now",
+                  "model": "book-now",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Book Your Visit",
+          "id": "book-your-visit",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Book Your Visit",
+                  "model": "book-your-visit",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking Form",
+          "id": "booking-form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Booking Form",
+                  "model": "booking-form",
+                  "filter": "booking-form"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking Form Field",
+          "id": "booking-form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Booking Form Field",
+                  "model": "booking-form-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking Form Text",
+          "id": "booking-form-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Booking Form Text",
+                  "model": "booking-form-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking List",
+          "id": "booking-list",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Booking List",
+                  "model": "booking-list",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking Steps",
+          "id": "booking-steps",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Booking Steps",
+                  "model": "booking-steps"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Booking Widget",
+          "id": "booking-widget",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Booking Widget"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Branding Card",
+          "id": "branding-card",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Branding Card",
+                  "filter": "branding-card"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Card",
+          "id": "branding-card-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Card",
+                  "model": "branding-card-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Breadcrumb",
+          "id": "breadcrumb",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Breadcrumb",
+                  "model": "breadcrumb"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Buttons",
+          "id": "buttons",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Buttons",
+                  "model": "buttons",
+                  "filter": "buttons"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Button",
+          "id": "buttons-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Button",
+                  "model": "buttons-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Campaign",
+          "id": "campaign",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Campaign",
+                  "model": "campaign"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Cancel Booking Confirmation",
+          "id": "cancel-booking-confirmation",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Cancel Booking Confirmation",
+                  "model": "cancel-booking-confirmation",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Cancel Booking",
+          "id": "cancel-booking",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Cancel Booking",
+                  "model": "cancel-booking",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Cards",
+          "id": "cards",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Cards",
+                  "model": "cards",
+                  "filter": "cards"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Card",
+          "id": "card",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Card",
+                  "model": "card"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Carousel Cards",
+          "id": "carousel-cards",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Carousel Cards",
+                  "filter": "carousel-cards"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Card",
+          "id": "carousel-cards-card",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Card",
+                  "model": "carousel-cards-card"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Setting",
+          "id": "carousel-cards-setting",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Setting",
+                  "model": "carousel-cards-setting"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Button",
+          "id": "carousel-cards-button",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Button",
+                  "model": "carousel-cards-button"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Checkout",
+          "id": "checkout",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Checkout",
+                  "filter": "checkout"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Checkout Text",
+          "id": "checkout-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Checkout Text",
+                  "model": "checkout-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Checkout Field",
+          "id": "checkout-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Checkout Field",
+                  "model": "checkout-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Checkout Message",
+          "id": "checkout-message",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Checkout Message",
+                  "model": "checkout-message"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Columns",
+          "id": "columns",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/columns/v1/columns",
+                "template": {
+                  "columns": "2",
+                  "rows": "1"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Contact Form",
+          "id": "contact-form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Contact Form",
+                  "filter": "contact-form"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Contact Form Field",
+          "id": "contact-form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Contact Form Field",
+                  "model": "contact-form-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Contact Form Text",
+          "id": "contact-form-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Contact Form Text",
+                  "model": "contact-form-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Cookie Consent",
+          "id": "cookie-consent",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Cookie Consent",
+                  "model": "cookie-consent",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Directory",
+          "id": "directory",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Directory",
+                  "model": "directory",
+                  "filter": "directory"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Directory Group",
+          "id": "directory-group",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Directory Group",
+                  "model": "directory-group"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Divider",
+          "id": "divider",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Divider"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Dropdown",
+          "id": "dropdown",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Dropdown",
+                  "model": "dropdown",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Edit Booking",
+          "id": "edit-booking",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Edit Booking",
+                  "model": "edit-booking",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Embed Code",
+          "id": "embed-code",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Embed Code",
+                  "filter": "embed-code"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Embed Code Item",
+          "id": "embed-code-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Embed Code Item",
+                  "model": "embed-code-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Featured Carousel",
+          "id": "featured-carousel",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Featured Carousel",
+                  "model": "featured-carousel",
+                  "filter": "featured-carousel"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Slide",
+          "id": "featured-carousel-slide",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Slide",
+                  "model": "featured-carousel-slide"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Form",
+          "id": "form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Form",
+                  "filter": "form"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Form Field",
+          "id": "form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Form Field",
+                  "model": "form-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Form Text",
+          "id": "form-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Form Text",
+                  "model": "form-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Fragment",
+          "id": "fragment",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Fragment",
+                  "model": "fragment"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Hero",
+          "id": "hero",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Hero",
+                  "model": "hero"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "HSBC Offer",
+          "id": "hsbcoffer",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "HSBC Offer",
+                  "model": "hsbcoffer",
+                  "filter": "hsbcoffer"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "HSBC Offer Row",
+          "id": "hsbcoffer-row",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "HSBC Offer Row",
+                  "model": "hsbcoffer-row"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "HSBC Offer Logos",
+          "id": "hsbcoffer-logos",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "HSBC Offer Logos",
+                  "model": "hsbcoffer-logos"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Image Banner",
+          "id": "image-block",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Image",
+                  "model": "image-block",
+                  "filter": "image-block"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Image Banner Item",
+          "id": "image-block-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Image",
+                  "model": "image-block-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Lounge List",
+          "id": "lounge-list",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Lounge List",
+                  "model": "lounge-list",
+                  "filter": "lounge-list"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Lounge",
+          "id": "lounge-list-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Lounge",
+                  "model": "lounge-list-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Media Slider",
+          "id": "media-slider",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Media Slider",
+                  "model": "media-slider",
+                  "filter": "media-slider"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Slide",
+          "id": "media-slider-slide",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Slide",
+                  "model": "media-slider-slide"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Newsletter",
+          "id": "newsletter",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Newsletter",
+                  "model": "newsletter",
+                  "filter": "newsletter"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Newsletter Field",
+          "id": "newsletter-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Newsletter Field",
+                  "model": "newsletter-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Newsletter Text",
+          "id": "newsletter-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Newsletter Text",
+                  "model": "newsletter-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Offer List",
+          "id": "offer-list",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Offer List",
+                  "model": "offer-list",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Feature Cards",
+          "id": "partner-feature-cards",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Partner Feature Cards",
+                  "filter": "partner-feature-cards"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Feature Card",
+          "id": "partner-feature-card",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Partner Feature Card",
+                  "model": "partner-feature-card",
+                  "content_titleType": "h3"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Festival Content",
+          "id": "partner-festival-content",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Partner Festival Content",
+                  "model": "partner-festival-content",
+                  "filter": "partner-festival-content"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Festival CTA",
+          "id": "partner-festival-cta",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Partner Festival CTA",
+                  "model": "partner-festival-cta"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Password",
+          "id": "partner-password",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Partner Password",
+                  "model": "partner-password",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Travel Package",
+          "id": "partner-travel-package",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Partner Travel Package",
+                  "model": "partner-travel-package",
+                  "filter": "partner-travel-package",
+                  "header_titleType": "h3"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Partner Travel Package Step",
+          "id": "partner-travel-package-step",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Partner Travel Package Step",
+                  "model": "partner-travel-package-step"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Pass Finder",
+          "id": "pass-finder",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Pass Finder",
+                  "model": "pass-finder",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Planner",
+          "id": "planner",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Planner",
+                  "model": "planner",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Product Passes",
+          "id": "product-passes",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Product Passes",
+                  "model": "product-passes",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Profile Form",
+          "id": "profile-form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Profile Form",
+                  "filter": "profile-form"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Profile Form Field",
+          "id": "profile-form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Profile Form Field",
+                  "model": "profile-form-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Profile Form Text",
+          "id": "profile-form-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Profile Form Text",
+                  "model": "profile-form-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Promo",
+          "id": "promo",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Promo",
+                  "model": "promo"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Property Detail",
+          "id": "property-detail",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Property Detail"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Property Filter",
+          "id": "property-filter",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Property Filter",
+                  "model": "property-filter",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Property List",
+          "id": "property-list",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Property List",
+                  "model": "property-list",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Quick Buy",
+          "id": "quick-buy",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Quick Buy",
+                  "model": "quick-buy",
+                  "filter": "quick-buy"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Quick Buy Pass",
+          "id": "quick-buy-pass",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Quick Buy Pass",
+                  "model": "quick-buy-pass"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Responsive Content",
+          "id": "responsive-content",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Responsive Content",
+                  "model": "responsive-content",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Side Nav",
+          "id": "side-nav",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Side Nav",
+                  "filter": "side-nav"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Side Nav Link",
+          "id": "side-nav-link",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Side Nav Link",
+                  "model": "side-nav-link"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Signup Form",
+          "id": "signup-form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Signup Form",
+                  "filter": "signup-form"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Signup Form Field",
+          "id": "signup-form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Signup Form Field",
+                  "model": "signup-form-field"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Signup Form Text",
+          "id": "signup-form-text",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Signup Form Text",
+                  "model": "signup-form-text"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Status Page",
+          "id": "status-page",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Status Page",
+                  "model": "status-page"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Tiles",
+          "id": "tiles",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Tiles",
+                  "filter": "tiles"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Tile",
+          "id": "tile",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Tile",
+                  "model": "tile"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Title",
+          "id": "title-block",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Title",
+                  "model": "title-block"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "View Booking",
+          "id": "view-booking",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "View Booking",
+                  "model": "view-booking",
+                  "key-value": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

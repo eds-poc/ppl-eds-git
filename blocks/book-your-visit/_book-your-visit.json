@@ -1,0 +1,126 @@
+{
+  "definitions": [
+    {
+      "title": "Book Your Visit",
+      "id": "book-your-visit",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block",
+            "template": {
+              "name": "Book Your Visit",
+              "model": "book-your-visit",
+              "key-value": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "book-your-visit",
+      "fields": [
+        {
+          "component": "richtext",
+          "valueType": "string",
+          "name": "note",
+          "label": "Note",
+          "description": "Shown above the form (links allowed), e.g. the 1 hour notice and the Group Booking link. Default: nothing"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "date",
+          "label": "Date label",
+          "description": "Default: Date"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "time",
+          "label": "Time label",
+          "description": "Default: Time"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "adults",
+          "label": "Adults label",
+          "description": "Default: Adult(s)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "children",
+          "label": "Children label",
+          "description": "Default: Child(ren)"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "children-note",
+          "label": "Children note",
+          "description": "Default: Complimentary for under 2 years old"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "service",
+          "label": "Service label",
+          "description": "Default: Service Details"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "summary",
+          "label": "Summary title",
+          "description": "Default: Booking Summary"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "checkout",
+          "label": "Check Out button",
+          "description": "Default: Check Out"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "proceed",
+          "label": "Phone button",
+          "description": "Default: Confirm & Proceed"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "subtotal",
+          "label": "Subtotal label",
+          "description": "Default: Subtotal"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "no-timeslot",
+          "label": "No time slot message",
+          "description": "Default: Only time slots at least 1 hour from now are available."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "lead-time",
+          "label": "Lead time message",
+          "description": "Default: Booking must be made at least 1 hour in advance."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "error",
+          "label": "Error message",
+          "description": "Default: An error occurred. Please try again."
+        }
+      ]
+    }
+  ],
+  "filters": []
+}

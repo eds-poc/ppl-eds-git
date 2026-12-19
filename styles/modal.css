@@ -1,0 +1,303 @@
+/* modal dialog, measured from the source Bootstrap modal (Log In): 500px panel, maroon header */
+body.modal-open {
+  overflow: hidden;
+}
+
+dialog.modal {
+  /* the source (Bootstrap) modal header line */
+  --modal-header-line: var(--color-border-subtle);
+
+  /* the source's (Bootstrap) success green, e.g. the System Alert's "sent" message */
+  --modal-success: #198754;
+
+  box-sizing: border-box;
+  width: calc(100% - 16px);
+  max-width: 500px;
+  max-height: calc(100% - 16px);
+  margin: var(--spacing-3) auto auto;
+  border: 0;
+  padding: 0;
+  overflow: visible auto;
+  background: none;
+  color: var(--color-text);
+  font-size: var(--body-font-size);
+  line-height: var(--line-height-body);
+}
+
+dialog.modal::backdrop {
+  background-color: var(--color-overlay-backdrop);
+}
+
+dialog.modal[open] {
+  animation: modal-slide-in var(--duration-medium) ease-out;
+}
+
+dialog.modal[open]::backdrop {
+  animation: modal-fade-in var(--duration-fast) linear;
+}
+
+/* the translucent border sits over the backdrop, not the white panel (no light ring), as the source */
+dialog.modal .modal-content {
+  border: 1px solid var(--color-border-translucent);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-background);
+  background-clip: padding-box;
+}
+
+dialog.modal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-6);
+  padding: var(--modal-padding);
+  border-bottom: 1px solid var(--modal-header-line);
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+/* the title keeps one look whatever heading level was authored */
+dialog.modal .modal-header .modal-title {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-relaxed);
+}
+
+/* close: the solid cross the source shows (21px glyph box), grey on hover */
+dialog.modal .modal-close {
+  flex: none;
+  width: 16px;
+  height: 21px;
+  margin: calc(-1 * var(--spacing-1)) 0 0 auto;
+  border: 0;
+  padding: 0;
+  background-color: currentcolor;
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  mask: url('../icons/modal-close.svg') center / contain no-repeat;
+  transition: color var(--duration-normal) var(--ease-standard);
+}
+
+/* the source's grey close hover */
+dialog.modal .modal-close:hover {
+  color: var(--color-text-subtle);
+}
+
+dialog.modal :focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+dialog.modal .modal-close:focus-visible {
+  outline-color: var(--color-text-inverse);
+}
+
+dialog.modal .modal-body {
+  padding: var(--modal-padding);
+}
+
+/* no trailing space at the very end of the modal body */
+dialog.modal .modal-body > :last-child :is(p, ul, ol):last-child {
+  margin-bottom: 0;
+}
+
+dialog.modal.is-bouncing .modal-content {
+  animation: modal-bounce var(--duration-medium) var(--ease-standard);
+}
+
+@keyframes modal-bounce {
+  50% { transform: scale(1.02); }
+}
+
+@keyframes modal-slide-in {
+  from { transform: translateY(-50px); }
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal[open],
+  dialog.modal[open]::backdrop,
+  dialog.modal.is-bouncing .modal-content {
+    animation: none;
+  }
+}
+
+/* breakpoint-exception: source Bootstrap modal breakpoint (576px) */
+@media (width >= 576px) {
+  dialog.modal {
+    width: 500px;
+    max-height: calc(100% - 56px);
+    margin-top: var(--modal-margin-top);
+  }
+}
+
+@media (width >= 768px) {
+  dialog.modal .modal-header .modal-title {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* square (modal page Section Metadata style): square corners and a 21px title at every width,
+   as the source Language and currency modal */
+dialog.modal.square .modal-content {
+  border-radius: 0;
+}
+
+/* one-off: the source (Bootstrap h4) 21px title */
+dialog.modal.square .modal-header .modal-title {
+  font-size: 21px;
+}
+
+/* a form's thank-you dialog (scripts/forms.js successDialog, e.g. Contact Us): centred on the
+   screen, as the source's */
+dialog.modal.form-success {
+  margin: auto;
+}
+
+/* the group booking's (blocks/booking-form): as the source's, a Bootstrap h4 (21px) title and the
+   message's 20px margin below it */
+dialog.modal.group-booking-success .modal-header .modal-title {
+  font-size: 21px;
+}
+
+dialog.modal.group-booking-success .modal-body p {
+  margin: 0 0 var(--spacing-7);
+}
+
+/* the leave-site popup (scripts/leave-site.js): the source's Cancel Redirect button centred below
+   the text */
+dialog.modal.leave-site .leave-site-actions {
+  margin-top: var(--spacing-7);
+  text-align: center;
+}
+
+/* confirm (scripts/confirm-dialog.js): the source's booking confirmations. Everything centred, the
+   title in the body (the maroon bar keeps only the close), the yes button outlined beside the no
+   button filled (180px each); wide: 800px from 992px (Bootstrap modal-lg), its text 18px */
+dialog.modal.confirm {
+  --confirm-button: 180px;
+  --confirm-wide-width: 800px;
+}
+
+dialog.modal.confirm .modal-body {
+  padding: var(--spacing-9) var(--spacing-10);
+  text-align: center;
+}
+
+dialog.modal.confirm .confirm-title {
+  margin: 0 0 var(--spacing-7);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semi-bold);
+  line-height: var(--line-height-heading);
+}
+
+dialog.modal.confirm .confirm-text {
+  margin: 0 0 var(--spacing-7);
+  font-size: var(--font-size-md);
+}
+
+dialog.modal.confirm .confirm-text b {
+  font-weight: var(--font-weight-semi-bold);
+}
+
+dialog.modal.confirm .confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-6) var(--spacing-11);
+}
+
+dialog.modal.confirm .confirm-actions .button {
+  width: var(--confirm-button);
+  min-width: 0;
+  padding-block: var(--spacing-3);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (width >= 768px) {
+  dialog.modal.confirm .confirm-title {
+    font-size: var(--font-size-3xl);
+  }
+
+  dialog.modal.confirm.wide .confirm-text {
+    font-size: var(--font-size-lg);
+  }
+}
+
+/* breakpoint-exception: the source Bootstrap modal-lg breakpoint (992px) */
+@media (width >= 992px) {
+  dialog.modal.confirm.wide {
+    width: var(--confirm-wide-width);
+    max-width: var(--confirm-wide-width);
+  }
+}
+
+/* the System Alert for an inactive membership (scripts/member-status.js), as the source's:
+   centred on the screen, its text centred, a 48px maroon exclamation, the 20px heading, the
+   two buttons (uppercase) side by side, and the resend result under them (green when sent) */
+dialog.modal.member-alert {
+  margin: auto;
+}
+
+dialog.modal.member-alert .modal-body {
+  text-align: center;
+}
+
+dialog.modal.member-alert .member-alert-icon {
+  margin-bottom: var(--spacing-5);
+  color: var(--color-brand-primary);
+  line-height: 0;
+}
+
+dialog.modal.member-alert .member-alert-heading {
+  margin: 0 0 var(--spacing-5);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+}
+
+dialog.modal.member-alert .member-alert-text {
+  margin: 0 0 var(--spacing-7);
+}
+
+dialog.modal.member-alert .member-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+  justify-content: center;
+}
+
+dialog.modal.member-alert .member-alert-actions .button {
+  padding: var(--spacing-5) var(--spacing-7);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+}
+
+dialog.modal.member-alert .member-alert-actions .button:disabled {
+  border-color: transparent;
+  background-color: var(--color-surface-warm);
+  color: var(--color-text-subtle);
+  cursor: default;
+}
+
+dialog.modal.member-alert .member-alert-result {
+  margin: var(--spacing-5) 0 0;
+}
+
+dialog.modal.member-alert .member-alert-result:empty {
+  display: none;
+}
+
+dialog.modal.member-alert .member-alert-result.is-error {
+  color: var(--color-error);
+}
+
+dialog.modal.member-alert .member-alert-result.is-success {
+  color: var(--modal-success);
+}

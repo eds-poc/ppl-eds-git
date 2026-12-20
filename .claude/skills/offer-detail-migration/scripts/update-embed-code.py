@@ -2,8 +2,8 @@
 written by xml2json-offers.py, then reads each value back and checks it.
 
 usage: AUTHOR=https://author-pXXXX-eYYYY.adobeaemcloud.com \
-         python3 -I update-embed-code.py <json dir> [offers path] [--check]
-  [offers path]  defaults to /content/ppl-eds-git/en-uk/offers
+         python3 -I update-embed-code.py <json dir> <locale> [site] [--check]
+  pages are below <site>/<locale>/offers (site defaults to /content/ppl-eds-git)
   --check        compare only, change nothing (run this first)
 Credentials are added to Author requests automatically; never pass a token.
 Author stores a no-break space as &nbsp;, which is the same text.
@@ -17,8 +17,10 @@ import tempfile
 A = os.environ.get('AUTHOR') or sys.exit('set AUTHOR to the site\'s AEM Author')
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 CHECK = '--check' in sys.argv
-src = args[0]
-B = args[1] if len(args) > 1 else '/content/ppl-eds-git/en-uk/offers'
+if len(args) < 2:
+    sys.exit(__doc__)
+src, locale = args[0], args[1]
+B = f"{args[2] if len(args) > 2 else '/content/ppl-eds-git'}/{locale}/offers"
 
 
 def curl(*a):

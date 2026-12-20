@@ -3,7 +3,7 @@
 # files: initiateUpload -> PUT part(s) -> completeUpload. The DAM folder must exist.
 #
 # usage: AUTHOR=https://author-pXXXX-eYYYY.adobeaemcloud.com upload-asset.sh <dam folder> <file> <mime>
-#   e.g. upload-asset.sh /content/dam/ppl-eds/en-uk/offers/petit /tmp/offers-imgs/.../banner.jpg image/jpeg
+#   e.g. upload-asset.sh /content/dam/ppl-eds/<locale>/offers/petit /tmp/offers-imgs/.../banner.jpg image/jpeg
 # Credentials are added to Author requests automatically; never pass a token.
 # Create a folder first with:
 #   curl -X POST -H "CSRF-Token: $T" -H 'Content-Type: application/json' \

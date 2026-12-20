@@ -2,7 +2,7 @@
 import JSON written by xml2json-offers.py: title, description, embed code, banner, heading, widget.
 
 usage: python3 -I verify-author.py <json dir> <delivery base>
-  <delivery base>  e.g. $AUTHOR/bin/franklin.delivery/eds-poc/ppl-eds-git/main/en-uk/offers/
+  <delivery base>  e.g. $AUTHOR/bin/franklin.delivery/eds-poc/ppl-eds-git/main/<locale>/offers/
 Read-only. Credentials are added to Author requests automatically; never pass a token.
 """
 import json, os, re, subprocess, html, sys
@@ -80,7 +80,7 @@ for f in sorted(x for x in os.listdir(SRC) if x.endswith('.json')):
             issues.append(f'embeds want {len(want_codes)} got {len(got_codes)}')
     banner = next((b for b in p.blocks if b['cls'].startswith('image')), None)
     want_banner = root.get('section', {}).get('block', {}).get('item_0', {}).get('image')
-    banner_img = [i for i in p.imgs if 'ppl-eds/en-uk/offers' in (i.get('src') or '') and not i.get('src', '').startswith('data:')]
+    banner_img = [i for i in p.imgs if '/content/dam/' in (i.get('src') or '') and not i.get('src', '').startswith('data:')]
     if want_banner and not banner:
         issues.append('no banner block')
     title_block = next((b for b in p.blocks if b['cls'].startswith('title')), None)

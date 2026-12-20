@@ -3,14 +3,14 @@
 # replaces a page: one that already exists is reported and left as it is (use
 # update-embed-code.py to change an existing page's code).
 #
-# usage: AUTHOR=https://author-pXXXX-eYYYY.adobeaemcloud.com create-pages.sh <json dir> [offers path]
-#   [offers path] defaults to /content/ppl-eds-git/en-uk/offers. A "~" in a file name is a
+# usage: AUTHOR=https://author-pXXXX-eYYYY.adobeaemcloud.com create-pages.sh <json dir> <locale> [site]
+#   pages go below <site>/<locale>/offers (site defaults to /content/ppl-eds-git). A "~" in a file name is a
 #   sub-folder ("2x-rewards-hsbc~elevate-your-winter-travel.json"): the parent page
 #   (offers, 2x-rewards-hsbc) is created first as an empty page if it doesn't exist.
 # Credentials are added to Author requests automatically; never pass a token.
 set -u
 A=${AUTHOR:?set AUTHOR to the site\'s AEM Author}
-dir=$1; B=${2:-/content/ppl-eds-git/en-uk/offers}
+dir=${1:?json dir}; locale=${2:?locale, e.g. en-uk}; B=${3:-/content/ppl-eds-git}/$locale/offers
 work=$(mktemp -d /tmp/pages.XXXXXX)
 T=$(curl -s -A 'AEM-Coder/1.0' "$A/libs/granite/csrf/token.json" | python3 -I -c "import json,sys;print(json.load(sys.stdin)['token'])")
 

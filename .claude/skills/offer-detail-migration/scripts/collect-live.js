@@ -1,24 +1,26 @@
 /* eslint-disable no-await-in-loop */
 // Collects live offer detail pages for build-offers.mjs. The live site blocks plain downloads
 // (Cloudflare), so this runs in a browser tab already open on https://www.plazapremiumlounge.com
-// (same-origin fetch + DOMParser). Run it with the browser's evaluate tool, once per output:
+// (same-origin fetch + DOMParser). Run it with the browser's evaluate tool, once per output and
+// language:
 //
-//   collectLive(PATHS)  -> save as migration-work/offers-src/live.json
-//   collectCssJs(PATHS) -> save as migration-work/offers-src/live-css-js.json
+//   collectLive(LOCALE, PATHS)  -> save as migration-work/offers-src/<locale>/live.json
+//   collectCssJs(LOCALE, PATHS) -> save as migration-work/offers-src/<locale>/live-css-js.json
 //
-// PATHS are the page paths below /en-uk/offers/ as the live site writes them
-// (e.g. 'vino-volo-dining-pass', '2x_rewards_hsbc/elevate_your_winter_travel').
+// LOCALE is the live site's language folder (e.g. 'en-uk', 'zh-cn'); PATHS are the page paths
+// below /<LOCALE>/offers/ as the live site writes them (e.g. 'vino-volo-dining-pass',
+// '2x_rewards_hsbc/elevate_your_winter_travel').
 
-const OFFERS = '/en-uk/offers/';
+const offers = (locale) => `/${locale}/offers/`;
 const parse = async (url) => new DOMParser().parseFromString(await (await fetch(url)).text(), 'text/html');
 
 // banner, heading, .fr-view HTML, title, description, keywords and whether a lounge widget is there
 // eslint-disable-next-line no-unused-vars
-async function collectLive(paths) {
+async function collectLive(locale, paths) {
   const out = [];
   // eslint-disable-next-line no-restricted-syntax
   for (const path of paths) {
-    const d = await parse(OFFERS + path);
+    const d = await parse(offers(locale) + path);
     const bg = d.querySelector('.pagebannerImg')?.getAttribute('style') || '';
     const h2 = d.querySelector('.title-wrapper h2');
     out.push({
@@ -41,15 +43,15 @@ async function collectLive(paths) {
 // directly in <body>, outside .fr-view and the lounge widget, not on the listing page, no
 // tracking or form tokens). build-offers.mjs also drops a script found on 3+ pages (site code).
 // eslint-disable-next-line no-unused-vars
-async function collectCssJs(paths) {
+async function collectCssJs(locale, paths) {
   const norm = (t) => t.replace(/\s+/g, ' ').trim();
-  const base = await parse(OFFERS.replace(/\/$/, ''));
+  const base = await parse(offers(locale).replace(/\/$/, ''));
   const baseStyles = new Set([...base.querySelectorAll('style')].map((s) => norm(s.textContent)));
   const baseScripts = new Set([...base.querySelectorAll('script')].map((s) => norm(s.textContent)));
   const out = {};
   // eslint-disable-next-line no-restricted-syntax
   for (const path of paths) {
-    const d = await parse(OFFERS + path);
+    const d = await parse(offers(locale) + path);
     const css = [...d.querySelectorAll('style')]
       .filter((s) => !baseStyles.has(norm(s.textContent)) && !s.closest('.fr-view'))
       .map((s) => s.textContent);

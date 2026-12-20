@@ -1,13 +1,16 @@
 // Offer detail pages (live site -> Universal Editor): image map, JCR XML and local preview copies.
 //
-// Usage (from the repo root):
-//   node build-offers.mjs map   --src <dir> --config <offers-config.json>
+// Usage (from the repo root), once per language:
+//   node build-offers.mjs map   --locale <locale> [--src <dir>] [--config <file>]
 //     -> prints "live image url<TAB>dam path" lines (the images to download and upload)
-//   node build-offers.mjs build --src <dir> --config <offers-config.json> [--out <dir>]
+//   node build-offers.mjs build --locale <locale> [--src <dir>] [--config <file>] [--out <dir>]
 //     -> writes <out>/migration-work/jcr-content/<locale>/offers/<page>.xml
 //        and <out>/content/<locale>/offers/<page>.plain.html (out defaults to the current folder)
 //
-// <src> holds live.json and live-css-js.json, written by collect-live.js.
+// <locale> is the site's language folder (en-uk, zh-cn, ...). <src> (default
+// migration-work/offers-src/<locale>) holds live.json and live-css-js.json, written by
+// collect-live.js; <config> defaults to <src>/offers-config.json. Every "{locale}" in the config
+// is replaced by <locale>.
 /* eslint-disable no-console */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,16 +21,18 @@ const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const SRC = opt('src', 'migration-work/offers-src');
-const OUT = opt('out', '.');
-const CONFIG = JSON.parse(readFileSync(opt('config', join(SRC, 'offers-config.json')), 'utf8'));
-if (!['map', 'build'].includes(mode)) {
-  console.error('usage: node build-offers.mjs map|build --src <dir> --config <file> [--out <dir>]');
+const locale = opt('locale');
+if (!['map', 'build'].includes(mode) || !/^[a-z]{2}(-[a-z]{2,4})?$/.test(locale || '')) {
+  console.error('usage: node build-offers.mjs map|build --locale <locale> [--src <dir>] [--config <file>] [--out <dir>]');
   process.exit(1);
 }
+const SRC = opt('src', `migration-work/offers-src/${locale}`);
+const OUT = opt('out', '.');
+const CONFIG = JSON.parse(readFileSync(opt('config', join(SRC, 'offers-config.json')), 'utf8')
+  .split('{locale}').join(locale));
 
 const {
-  site, locale, liveOrigin, damBase, renamedFiles = {}, filterLabels = [],
+  site, liveOrigin, damBase, renamedFiles = {}, filterLabels = [],
 } = CONFIG;
 const PAGES = CONFIG.pages || {};
 

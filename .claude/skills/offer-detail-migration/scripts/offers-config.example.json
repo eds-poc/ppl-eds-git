@@ -1,14 +1,13 @@
 {
   "site": "/content/ppl-eds-git",
-  "locale": "en-uk",
   "liveOrigin": "https://www.plazapremiumlounge.com",
-  "damBase": "/content/dam/ppl-eds/en-uk/offers",
+  "damBase": "/content/dam/ppl-eds/{locale}/offers",
   "renamedFiles": {
     "ppl-logo-2026.svg": "ppl-logo-2026.png"
   },
   "filterLabels": [
     ["view-button", "View"],
-    ["view-link", "/en-uk/find/lounge"],
+    ["view-link", "/{locale}/find/lounge"],
     ["regions-label", "Regions"],
     ["country-placeholder", "Select Country"],
     ["city-placeholder", "Select City"],
@@ -24,9 +23,9 @@
         "empty-message": "No passes are available right now."
       },
       "links": [
-        ["href=\"/contact-us\"", "href=\"/en-uk/contact-us\""],
-        ["href=\"/eligible-lounges#canada\"", "href=\"/en-uk/eligible-lounges#canada\""],
-        ["href=\"/passes?currencyCode=", "href=\"/en-uk/airport-lounge-passes?currencyCode="]
+        ["href=\"/contact-us\"", "href=\"/{locale}/contact-us\""],
+        ["href=\"/eligible-lounges#canada\"", "href=\"/{locale}/eligible-lounges#canada\""],
+        ["href=\"/passes?currencyCode=", "href=\"/{locale}/airport-lounge-passes?currencyCode="]
       ]
     },
     "a-new-milestone-in-a-decade-of-skytrax-recognition": {
@@ -40,12 +39,12 @@
     },
     "smart-traveller-benefit": {
       "links": [
-        ["href=\"/sign-up\"", "href=\"/en-uk/sign-up\""]
+        ["href=\"/sign-up\"", "href=\"/{locale}/sign-up\""]
       ]
     },
     "art-of-travel": {
       "links": [
-        ["href=\"/ppl-pass/ppl-pass-home?category=global", "href=\"/en-uk/airport-lounge-passes?categoryID=global"]
+        ["href=\"/ppl-pass/ppl-pass-home?category=global", "href=\"/{locale}/airport-lounge-passes?categoryID=global"]
       ]
     }
   }

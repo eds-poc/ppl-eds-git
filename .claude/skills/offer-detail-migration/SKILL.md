@@ -1,12 +1,22 @@
 ---
 name: offer-detail-migration
-description: Migrate Plaza Premium Lounge offer detail pages (www.plazapremiumlounge.com/en-uk/offers/...) from the live site to Universal Editor (XWalk) on AEM Author, reusing the existing Image, Title, Embed Code, Product Passes and Property Filter blocks. Use when the user asks to migrate, re-migrate or add offer detail pages, or to fix their Embed Code, images or links. Not for other page types or for creating new blocks.
+description: Migrate Plaza Premium Lounge offer detail pages (www.plazapremiumlounge.com/<locale>/offers/..., any language: en-uk, zh-cn, ...) from the live site to Universal Editor (XWalk) on AEM Author, reusing the existing Image, Title, Embed Code, Product Passes and Property Filter blocks. Use when the user asks to migrate, re-migrate or add offer detail pages, or to fix their Embed Code, images or links. Not for other page types or for creating new blocks.
 ---
 
 # Offer Detail Page Migration (live site → UE)
 
 Offer pages on the live site are authored as free HTML (`.fr-view`) plus page-specific CSS and
 scripts. They move to Universal Editor with **existing blocks only**. No new blocks or models.
+
+## Languages
+
+The site has several languages (en-uk, zh-cn and others), each in its own folder: pages at
+`<site>/<locale>/offers/...`, images at `/content/dam/ppl-eds/<locale>/offers/...`. **Nothing in
+the scripts is tied to one language.** Every script takes the language (`<locale>`), and the config
+writes paths with a `{locale}` placeholder. Work one language at a time, with its own folder
+`migration-work/offers-src/<locale>/` (collected data and config). Ask which languages to migrate
+when the user doesn't say. The en-uk offers migrated first keep their data in
+`migration-work/offers-src/` (pass `--src migration-work/offers-src` for them).
 
 ## Page layout in UE
 
@@ -23,9 +33,9 @@ scripts. They move to Universal Editor with **existing blocks only**. No new blo
 
 | Script | Does |
 |---|---|
-| `collect-live.js` | browser functions `collectLive`, `collectCssJs`, `liveStats` that collect the live pages |
+| `collect-live.js` | browser functions `collectLive(locale, paths)`, `collectCssJs(locale, paths)`, `liveStats` that collect the live pages |
 | `build-offers.mjs` | `map`: image URL → DAM path list; `build`: JCR XML + local preview copies |
-| `offers-config.example.json` | site paths, DAM base, Property Filter labels, file renames, and per page: `passes`, `filter`, `links` |
+| `offers-config.example.json` | site paths, DAM base, Property Filter labels, file renames, and per page: `passes`, `filter`, `links` (the en-uk example, with `{locale}` in paths) |
 | `xml2json-offers.py` | XML → Sling import JSON (one file per page, `~` = sub-folder) |
 | `upload-asset.sh` | direct binary upload of one file to the DAM (multi-part for large files) |
 | `create-pages.sh` | creates pages (and empty parent pages) with Sling import, never replaces |
@@ -39,25 +49,31 @@ from `fstab.yaml`. Credentials are injected automatically: never ask for or pass
 ## Workflow
 
 ### 1. Collect the live pages (local only)
-1. Get the page paths below `/en-uk/offers/`, exactly as the live site writes them (underscores included).
-2. The live site blocks plain downloads (Cloudflare 403), so open `https://www.plazapremiumlounge.com/en-uk/offers`
-   in the browser. Run `collectLive(PATHS)` and `collectCssJs(PATHS)` from `collect-live.js` (paste
-   the functions into the evaluate call) and save the results as `migration-work/offers-src/live.json`
-   and `live-css-js.json`. Then run `liveStats(<live.json data>)` and save `live-stats.json`.
+1. Get the language and the page paths below `/<locale>/offers/`, exactly as the live site
+   writes them (underscores included). The same offer can have a different path in another language.
+2. The live site blocks plain downloads (Cloudflare 403), so open `https://www.plazapremiumlounge.com/<locale>/offers`
+   in the browser. Run `collectLive(LOCALE, PATHS)` and `collectCssJs(LOCALE, PATHS)` from
+   `collect-live.js` (paste the functions into the evaluate call) and save the results as
+   `migration-work/offers-src/<locale>/live.json` and `live-css-js.json`. Then run
+   `liveStats(<live.json data>)` and save `live-stats.json` there.
+   If the live site's language code differs from the site's folder, ask which one to use.
 3. Note the widget pages (`widget: true`, or a Product Passes listing on the page) and read how
    the matching DA page authors them, if the user gives one.
 
 ### 2. Configure
-Copy `offers-config.example.json` to `migration-work/offers-src/offers-config.json` and set, per page:
+Copy `offers-config.example.json` to `migration-work/offers-src/<locale>/offers-config.json`. Keep
+`{locale}` in paths (it becomes the language). Translate `filterLabels` and `empty-message` into
+the page language, using the labels the live page shows. Then set, per page:
 - `passes`: `products` (comma-separated product codes) and `empty-message`. **The pass service
   is on staging, so live product codes may not exist there.** Check them and ask the user which codes to use.
 - `filter`: the lounge widget's codes (`iata`, `region`, `country` or `property`). The labels come from `filterLabels`.
-- `links`: `[start of link as written, new start]` for links without `/en-uk`. Use the address the live site
-  redirects to (check it), keeping the other parameters. Change only the links the user agrees to.
+- `links`: `[start of link as written, new start]` for links without the language folder. Write the
+  new start as `/{locale}/...`, using the address the live site redirects to (check it in that
+  language), and keep the other parameters. Change only the links the user agrees to.
 - `renamedFiles`: a file whose extension doesn't match its content (found in step 3), mapped to its correct name.
 
 ### 3. Images (local only)
-1. `node <skill>/scripts/build-offers.mjs map --src migration-work/offers-src --config migration-work/offers-src/offers-config.json`
+1. `node <skill>/scripts/build-offers.mjs map --locale <locale>` (reads `migration-work/offers-src/<locale>/`)
    lists `live URL<TAB>DAM path`. These are images on `getContentAsset` and `img.plazapremiumlounge.com`.
    Third-party icons and fonts stay external, and URLs inside script data aren't moved.
 2. Download them with `curl -A 'Mozilla/5.0'` (images download directly) into a new folder under
@@ -67,20 +83,20 @@ Copy `offers-config.example.json` to `migration-work/offers-src/offers-config.js
 3. Mirror the files under `content/content/dam/...` so the local preview shows them.
 
 ### 4. Build and check locally
-1. `node <skill>/scripts/build-offers.mjs build --src migration-work/offers-src --config migration-work/offers-src/offers-config.json`
-   writes `content/en-uk/offers/<page>.plain.html` and `migration-work/jcr-content/en-uk/offers/<page>.xml`.
+1. `node <skill>/scripts/build-offers.mjs build --locale <locale>`
+   writes `content/<locale>/offers/<page>.plain.html` and `migration-work/jcr-content/<locale>/offers/<page>.xml`.
    Page names get hyphens instead of underscores.
 2. Run the model check: `node <excat-content-import>/scripts/check-xwalk-jcr.mjs --no-write-root <plain.html files>`.
 3. Check the local preview (see Verification).
 
 ### 5. AEM Author (only when the user's message explicitly asks)
 1. **Re-run `build`** right before converting: the model check rewrites `migration-work/jcr-content`.
-2. `python3 -I <skill>/scripts/xml2json-offers.py migration-work/jcr-content/en-uk/offers /tmp/<new folder>`.
+2. `python3 -I <skill>/scripts/xml2json-offers.py migration-work/jcr-content/<locale>/offers /tmp/<new folder> <locale>`.
 3. Create DAM folders (`POST /api/assets/<path>` with `{"class":"assetFolder",...}`), then run
    `upload-asset.sh` per file. Check sizes with querybuilder (`dam:size`).
-4. `create-pages.sh /tmp/<json folder>`. Existing pages are reported, not replaced. To change one,
-   run `update-embed-code.py <json folder> --check`, then without `--check`.
-5. `verify-author.py <json folder> $AUTHOR/bin/franklin.delivery/<org>/<site>/main/en-uk/offers/`.
+4. `create-pages.sh /tmp/<json folder> <locale>`. Existing pages are reported, not replaced. To
+   change one, run `update-embed-code.py <json folder> <locale> --check`, then without `--check`.
+5. `verify-author.py <json folder> $AUTHOR/bin/franklin.delivery/<org>/<site>/main/<locale>/offers/`.
 
 ### 6. Edge Delivery preview (only when explicitly asked)
 - Preview every page **and every DAM file**:
@@ -116,7 +132,7 @@ Copy `offers-config.example.json` to `migration-work/offers-src/offers-config.js
 
 ## Verification
 
-- **Local preview** (`/content/en-uk/offers/<page>`), per page against `live-stats.json`:
+- **Local preview** (`/content/<locale>/offers/<page>`), per page against `live-stats.json`:
   - Embed text length, image count and link count match live.
   - No broken images, and the page's `<style>` is applied.
   - All blocks are `loaded`, the heading matches, and the widget renders rows (passes or lounges).

@@ -1,0 +1,133 @@
+---
+name: offer-detail-migration
+description: Migrate Plaza Premium Lounge offer detail pages (www.plazapremiumlounge.com/en-uk/offers/...) from the live site to Universal Editor (XWalk) on AEM Author, reusing the existing Image, Title, Embed Code, Product Passes and Property Filter blocks. Use when the user asks to migrate, re-migrate or add offer detail pages, or to fix their Embed Code, images or links. Not for other page types or for creating new blocks.
+---
+
+# Offer Detail Page Migration (live site → UE)
+
+Offer pages on the live site are authored as free HTML (`.fr-view`) plus page-specific CSS and
+scripts. They move to Universal Editor with **existing blocks only**. No new blocks or models.
+
+## Page layout in UE
+
+| Section | Block | Content |
+|---|---|---|
+| `section` (only if the live page has a banner) | Image (`image-block`, classes `offer-banner`, `border-rounded`) | banner from `.pagebannerImg` background, alt = the page heading |
+| next section, style `inset` | Title (`title-block`, class `text-lg`, `h2`) | the `.title-wrapper h2` text |
+| same section | Embed Code (`embed-code`, item type `html`) | page CSS `<style>` + 1st `.fr-view` HTML + page `<script>` |
+| same section (optional) | 2nd Embed Code | 2nd `.fr-view` (usually terms and conditions); empty ones are left out |
+| last section (optional) | Product Passes (key-value: `products`, `empty-message`) or Property Filter (key-value: `iata`/`region`/`country`/`property` + labels) | pages with a pass or lounge widget |
+| page properties | | title, description, keywords (list) |
+
+## Scripts (`scripts/`)
+
+| Script | Does |
+|---|---|
+| `collect-live.js` | browser functions `collectLive`, `collectCssJs`, `liveStats` that collect the live pages |
+| `build-offers.mjs` | `map`: image URL → DAM path list; `build`: JCR XML + local preview copies |
+| `offers-config.example.json` | site paths, DAM base, Property Filter labels, file renames, and per page: `passes`, `filter`, `links` |
+| `xml2json-offers.py` | XML → Sling import JSON (one file per page, `~` = sub-folder) |
+| `upload-asset.sh` | direct binary upload of one file to the DAM (multi-part for large files) |
+| `create-pages.sh` | creates pages (and empty parent pages) with Sling import, never replaces |
+| `update-embed-code.py` | `--check` compares, otherwise updates only Embed Code on existing pages and reads it back |
+| `verify-author.py` | compares Author's delivery output (`/bin/franklin.delivery/...`) with the import JSON |
+
+Author scripts take `AUTHOR=<author host>`. Get it from the site configuration
+(`contentSourceUrl` from `https://admin.hlx.page/sidekick/{org}/{site}/main/config.json`), never
+from `fstab.yaml`. Credentials are injected automatically: never ask for or pass a token.
+
+## Workflow
+
+### 1. Collect the live pages (local only)
+1. Get the page paths below `/en-uk/offers/`, exactly as the live site writes them (underscores included).
+2. The live site blocks plain downloads (Cloudflare 403), so open `https://www.plazapremiumlounge.com/en-uk/offers`
+   in the browser. Run `collectLive(PATHS)` and `collectCssJs(PATHS)` from `collect-live.js` (paste
+   the functions into the evaluate call) and save the results as `migration-work/offers-src/live.json`
+   and `live-css-js.json`. Then run `liveStats(<live.json data>)` and save `live-stats.json`.
+3. Note the widget pages (`widget: true`, or a Product Passes listing on the page) and read how
+   the matching DA page authors them, if the user gives one.
+
+### 2. Configure
+Copy `offers-config.example.json` to `migration-work/offers-src/offers-config.json` and set, per page:
+- `passes`: `products` (comma-separated product codes) and `empty-message`. **The pass service
+  is on staging, so live product codes may not exist there.** Check them and ask the user which codes to use.
+- `filter`: the lounge widget's codes (`iata`, `region`, `country` or `property`). The labels come from `filterLabels`.
+- `links`: `[start of link as written, new start]` for links without `/en-uk`. Use the address the live site
+  redirects to (check it), keeping the other parameters. Change only the links the user agrees to.
+- `renamedFiles`: a file whose extension doesn't match its content (found in step 3), mapped to its correct name.
+
+### 3. Images (local only)
+1. `node <skill>/scripts/build-offers.mjs map --src migration-work/offers-src --config migration-work/offers-src/offers-config.json`
+   lists `live URL<TAB>DAM path`. These are images on `getContentAsset` and `img.plazapremiumlounge.com`.
+   Third-party icons and fonts stay external, and URLs inside script data aren't moved.
+2. Download them with `curl -A 'Mozilla/5.0'` (images download directly) into a new folder under
+   `/tmp`, keeping the DAM path. Check each file with `file`:
+   - Empty files are failed downloads. Don't upload them; report them.
+   - A wrong extension (e.g. an `.svg` that is a PNG) goes into `renamedFiles`. Re-run `map`.
+3. Mirror the files under `content/content/dam/...` so the local preview shows them.
+
+### 4. Build and check locally
+1. `node <skill>/scripts/build-offers.mjs build --src migration-work/offers-src --config migration-work/offers-src/offers-config.json`
+   writes `content/en-uk/offers/<page>.plain.html` and `migration-work/jcr-content/en-uk/offers/<page>.xml`.
+   Page names get hyphens instead of underscores.
+2. Run the model check: `node <excat-content-import>/scripts/check-xwalk-jcr.mjs --no-write-root <plain.html files>`.
+3. Check the local preview (see Verification).
+
+### 5. AEM Author (only when the user's message explicitly asks)
+1. **Re-run `build`** right before converting: the model check rewrites `migration-work/jcr-content`.
+2. `python3 -I <skill>/scripts/xml2json-offers.py migration-work/jcr-content/en-uk/offers /tmp/<new folder>`.
+3. Create DAM folders (`POST /api/assets/<path>` with `{"class":"assetFolder",...}`), then run
+   `upload-asset.sh` per file. Check sizes with querybuilder (`dam:size`).
+4. `create-pages.sh /tmp/<json folder>`. Existing pages are reported, not replaced. To change one,
+   run `update-embed-code.py <json folder> --check`, then without `--check`.
+5. `verify-author.py <json folder> $AUTHOR/bin/franklin.delivery/<org>/<site>/main/en-uk/offers/`.
+
+### 6. Edge Delivery preview (only when explicitly asked)
+- Preview every page **and every DAM file**:
+  `POST https://admin.hlx.page/preview/<org>/<site>/main/<path>`. After that, a DAM address
+  redirects (301) to its `media_<hash>` file, so image and CSS references work.
+- **Never publish live** unless the user asks for it in that message.
+
+## Rules learned
+
+- **Embed Code is stored as an escaped `<pre>`.** Author delivers a textarea as raw HTML, and
+  Edge Delivery strips `<style>`, `<script>` and class-bearing markup. The generator stores
+  `<pre>escaped code</pre>`; `embed-code.js` reads `pre.textContent`, line breaks included, so
+  `//` comments in scripts still work. Author drops a `<code>` inside the `<pre>`, so use
+  `<pre>` alone. Authors see `&lt;`/`&gt;` in the field and must keep the `<pre>` wrapper.
+- **Page CSS and scripts.** A page's own CSS sits in a head `<style>` and its script in a
+  body-level `<script>`, both outside `.fr-view`. A script found on 3+ pages is site code and is left out.
+- **No underscores in page names.** Edge Delivery normalizes the name to hyphens and asks Author
+  for the hyphenated page, which fails with a 404. DAM folders and files can keep underscores.
+- **Lounge widget.** The live site's lounge widget becomes a Property Filter in its own section
+  below the content. A "Reserve your visit"-style heading in the HTML stays where it was, with
+  the filter below it.
+- **Local preview.** Product Passes calls the staging pass service. Check that its products show.
+
+## Safety
+
+- Writing to Author, the DAM or Edge Delivery preview needs the user's explicit request in their
+  current message. If the guard blocks a call, don't retry or work around it. Give the user the
+  exact wording to send, e.g. "Upload the offer images to the AEM Author DAM and create the offer
+  pages on AEM Author, then preview the pages and their images on Edge Delivery".
+- Pages are created with `:replace=false`. Check existing values before updating (`--check`).
+- Never delete or move Author pages without the user's agreement (renames use `:operation=move`).
+- Temporary files go under `/tmp`, never in `content/`.
+
+## Verification
+
+- **Local preview** (`/content/en-uk/offers/<page>`), per page against `live-stats.json`:
+  - Embed text length, image count and link count match live.
+  - No broken images, and the page's `<style>` is applied.
+  - All blocks are `loaded`, the heading matches, and the widget renders rows (passes or lounges).
+  - Layout height is roughly the live height.
+- **Author**: `verify-author.py` gives every page `title=ok desc=ok code=ok banner=ok`, plus widget rows.
+- **Edge Delivery preview**: the same checks as local, plus no page errors. Images load
+  through the `media_` redirect.
+
+## Report
+
+Tell the user:
+- Which pages changed, and where: local, Author, DAM, Edge Delivery preview (live is never touched).
+- Known differences: links to pages that aren't migrated yet, dead links on the live site,
+  large images, substituted product codes, and an empty widget slot under a heading.

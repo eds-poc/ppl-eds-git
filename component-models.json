@@ -324,6 +324,13 @@
       {
         "component": "text",
         "valueType": "string",
+        "name": "section-id",
+        "label": "Section Id",
+        "description": "Shows this section only while the matching Dropdown option is selected (an option's id, or default for the default option). Leave empty for a section that always shows."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
         "name": "hide-on",
         "label": "Hide on",
         "description": "Page paths where this section is hidden, comma separated (e.g. /en-uk/sign-up-successful-page)"

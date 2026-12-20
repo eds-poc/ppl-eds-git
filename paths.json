@@ -1,11 +1,11 @@
 {
   "mappings": [
-    "/content/ppl-poc/:/",
-    "/content/ppl-poc/configuration:/.helix/config.json",
-    "/content/ppl-poc/metadata:/metadata.json"
+    "/content/ppl-eds-git/:/",
+    "/content/ppl-eds-git/configuration:/.helix/config.json",
+    "/content/ppl-eds-git/metadata:/metadata.json"
   ],
   "includes": [
-    "/content/ppl-poc/",
-    "/content/dam/ppl-poc/"
+    "/content/ppl-eds-git/",
+    "/content/dam/ppl-eds/"
   ]
 }

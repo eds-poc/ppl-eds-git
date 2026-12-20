@@ -27,7 +27,7 @@ when the user doesn't say. The en-uk offers migrated first keep their data in
 | same section | Embed Code (`embed-code`, item type `html`) | page CSS `<style>` + 1st `.fr-view` HTML + page `<script>` |
 | same section (optional) | 2nd Embed Code | 2nd `.fr-view` (usually terms and conditions); empty ones are left out |
 | last section (optional) | Product Passes (key-value: `products`, `empty-message`) or Property Filter (key-value: `iata`/`region`/`country`/`property` + labels) | pages with a pass or lounge widget |
-| page properties | | title, description, keywords (list) |
+| page properties | | title, description, keywords (list); for the offers list: tag, showonhomepage, published-date, image (card picture of a page without a banner) |
 
 ## Scripts (`scripts/`)
 
@@ -41,6 +41,7 @@ when the user doesn't say. The en-uk offers migrated first keep their data in
 | `create-pages.sh` | creates pages (and empty parent pages) with Sling import, never replaces |
 | `update-embed-code.py` | `--check` compares, otherwise updates only Embed Code on existing pages and reads it back |
 | `verify-author.py` | compares Author's delivery output (`/bin/franklin.delivery/...`) with the import JSON |
+| `set-page-props.py` | `--check` compares, otherwise sets the offers-list page properties (typed: Boolean, Date) from the XML |
 
 Author scripts take `AUTHOR=<author host>`. Get it from the site configuration
 (`contentSourceUrl` from `https://admin.hlx.page/sidekick/{org}/{site}/main/config.json`), never
@@ -64,6 +65,10 @@ from `fstab.yaml`. Credentials are injected automatically: never ask for or pass
 Copy `offers-config.example.json` to `migration-work/offers-src/<locale>/offers-config.json`. Keep
 `{locale}` in paths (it becomes the language). Translate `filterLabels` and `empty-message` into
 the page language, using the labels the live page shows. Then set, per page:
+- `list`: the page's place in the offers list: `tag` (category, e.g. "Limited Time"; commas for more
+  than one), `showOnHomepage` (true), `date` (`2026-10-12`, the Latest/Oldest order) and `image`
+  (a file in the page's DAM folder, for a page without a banner: its hero image). Ask the user
+  for tags and dates the source doesn't have.
 - `passes`: `products` (comma-separated product codes) and `empty-message`. **The pass service
   is on staging, so live product codes may not exist there.** Check them and ask the user which codes to use.
 - `filter`: the lounge widget's codes (`iata`, `region`, `country` or `property`). The labels come from `filterLabels`.
@@ -96,13 +101,35 @@ the page language, using the labels the live page shows. Then set, per page:
    `upload-asset.sh` per file. Check sizes with querybuilder (`dam:size`).
 4. `create-pages.sh /tmp/<json folder> <locale>`. Existing pages are reported, not replaced. To
    change one, run `update-embed-code.py <json folder> <locale> --check`, then without `--check`.
-5. `verify-author.py <json folder> $AUTHOR/bin/franklin.delivery/<org>/<site>/main/<locale>/offers/`.
+5. `set-page-props.py migration-work/jcr-content/<locale>/offers <locale> --check`, then without
+   `--check`: sets tag, homepage flag, date and image (the import can't type a date).
+6. `verify-author.py <json folder> $AUTHOR/bin/franklin.delivery/<org>/<site>/main/<locale>/offers/`.
 
 ### 6. Edge Delivery preview (only when explicitly asked)
 - Preview every page **and every DAM file**:
   `POST https://admin.hlx.page/preview/<org>/<site>/main/<path>`. After that, a DAM address
   redirects (301) to its `media_<hash>` file, so image and CSS references work.
-- **Never publish live** unless the user asks for it in that message.
+- **Never publish live** unless the user asks for it in that message. The offer appears in the
+  offers list only once it is published (`POST https://admin.hlx.page/live/<org>/<site>/main/<path>`).
+  Then check `/<locale>-offers.json` lists it.
+
+## Offers list and index
+
+- The listing page `<site>/<locale>/offers` has a Title (Compact, h2) and an **Offer List** block
+  with Source and Page size empty. It then reads its language's index `/<locale>-offers.json`
+  (10 offers a page).
+- The index is one per language: en-uk, zh-cn, zh-hk, ja-jp and pt-br. Each includes
+  `/<locale>/offers/**`, and its columns are title, description, image (og:image), tag, date
+  (`published-date`), showOnHomepage and lastModified.
+- This site reads the index setup from the **site configuration**
+  (`https://admin.hlx.page/config/<org>/sites/<site>/content/query.yaml`). `helix-query.yaml`
+  is kept the same as it. Change both, the configuration only on the user's explicit request,
+  and add a new language there before migrating its offers.
+- **Indexes fill on publish (live) only.** A previewed offer is not listed until it is published,
+  and publishing needs the user's explicit request.
+- Exclude folder pages that aren't offers (e.g. `/<locale>/offers/2x-rewards-hsbc`) in the index,
+  and don't publish them.
+- Offers without a `date` sort by their last change on Author (on top under Latest).
 
 ## Rules learned
 

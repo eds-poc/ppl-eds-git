@@ -122,6 +122,28 @@ if (mode === 'map') {
 // the block as written, line breaks included (embed-code reads a cell's <pre> as its code)
 const codeBlock = (code) => `<pre>${escText(code)}</pre>`;
 
+// the page properties the offers list (Offer List block, /<locale>-offers.json) reads, from the
+// page's config "list": tag (e.g. "Limited Time"), showOnHomepage (true), date (2026-10-12) and
+// image (a file in the page's DAM folder or a DAM path: the card picture of a page without a
+// banner; with a banner the card shows the banner)
+function offerProps(path) {
+  const {
+    tag, showOnHomepage, date, image,
+  } = (PAGES[path] || {}).list || {};
+  return {
+    ...(tag ? { tag } : {}),
+    ...(showOnHomepage ? { showonhomepage: 'true' } : {}),
+    ...(date ? { 'published-date': date } : {}),
+    ...(image ? { image: image.startsWith('/') ? image : `${damBase}/${path}/${image}` } : {}),
+  };
+}
+// a page property as Author stores it: a Boolean, a date, or text
+const jcrValue = (k, v) => {
+  if (k === 'showonhomepage') return '{Boolean}true';
+  if (k === 'published-date') return `{Date}${v}T00:00:00.000Z`;
+  return v;
+};
+
 // links without the language folder, which the live site redirects: per page, the start of the
 // link as written -> the address the live site opens (its other parameters kept)
 const fixLinks = (path, html) => ((PAGES[path] || {}).links || [])
@@ -179,16 +201,20 @@ pages.forEach((page) => {
     html.push(`<div><div class="${widget.model}">${rows.map(([k, v]) => `<div><div>${k}</div><div>${cell(k, v)}</div></div>`).join('')}</div></div>`);
   }
 
+  // the offer's list properties from the config (see offerProps)
+  const props = offerProps(page.path);
   const meta = {
     title,
     ...(page.description ? { description: page.description } : {}),
     ...(page.keywords ? { keywords: page.keywords } : {}),
+    ...props,
   };
-  html.push(`<div><div class="metadata">${Object.entries(meta).map(([k, v]) => `<div><div>${k}</div><div>${escText(v)}</div></div>`).join('')}</div></div>`);
+  const metaCell = (k, v) => (k === 'image' ? `<picture><img src="${esc(v)}" alt=""></picture>` : escText(v));
+  html.push(`<div><div class="metadata">${Object.entries(meta).map(([k, v]) => `<div><div>${k}</div><div>${metaCell(k, v)}</div></div>`).join('')}</div></div>`);
 
-  const keywords = page.keywords
+  const pageProps = (page.keywords
     ? ` keywords="${esc(`[${page.keywords.split(',').map((k) => k.trim()).filter(Boolean).join(',')}]`)}"`
-    : '';
+    : '') + Object.entries(props).map(([k, v]) => ` ${k}="${esc(jcrValue(k, v))}"`).join('');
   // page names: Edge Delivery serves no underscores (the images keep the live names in the DAM)
   const webPath = page.path.replace(/_/g, '-');
   const xmlFile = join(OUT, `migration-work/jcr-content/${locale}/offers/${webPath}.xml`);
@@ -197,7 +223,7 @@ pages.forEach((page) => {
   mkdirSync(dirname(htmlFile), { recursive: true });
   writeFileSync(xmlFile, `<?xml version="1.0" encoding="UTF-8"?>
 <jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:sling="http://sling.apache.org/jcr/sling/1.0" jcr:primaryType="cq:Page">
-  <jcr:content cq:template="/libs/core/franklin/templates/page" sling:resourceType="core/franklin/components/page/v1/page" jcr:primaryType="cq:PageContent" jcr:title="${esc(title)}"${page.description ? ` jcr:description="${esc(page.description)}"` : ''}${keywords}>
+  <jcr:content cq:template="/libs/core/franklin/templates/page" sling:resourceType="core/franklin/components/page/v1/page" jcr:primaryType="cq:PageContent" jcr:title="${esc(title)}"${page.description ? ` jcr:description="${esc(page.description)}"` : ''}${pageProps}>
     <root jcr:primaryType="nt:unstructured" sling:resourceType="core/franklin/components/root/v1/root">
 ${xml.join('\n')}
     </root>

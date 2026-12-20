@@ -9,6 +9,7 @@ usage: python3 -I xml2json-offers.py <xml dir> <json dir> <locale> [site]
   [site]      the site root on Author (default /content/ppl-eds-git)
 
 Values: `{Boolean}true` becomes a Boolean, `[a,b]` a list, and links to /<locale>/... the site path.
+A `{Date}` value (published-date) is left out: the import can't type it, so set-page-props.py sets it.
 The embed code (`code`) is left as authored: its links are text, served as written.
 """
 import json
@@ -25,6 +26,8 @@ SITE = sys.argv[4] if len(sys.argv) > 4 else '/content/ppl-eds-git'
 def conv(key, v):
     if v == '{Boolean}true':
         return True
+    if v.startswith('{Date}'):
+        return None
     if key != 'code':
         v = v.replace(f'href="/{LOCALE}/', f'href="{SITE}/{LOCALE}/')
     if key != 'code' and v.startswith('[') and v.endswith(']'):
@@ -37,7 +40,9 @@ def node(e):
     for k, v in e.attributes.items():
         if k.startswith('xmlns'):
             continue
-        d[k] = conv(k, v)
+        value = conv(k, v)
+        if value is not None:
+            d[k] = value
     for c in e.childNodes:
         if c.nodeType == c.ELEMENT_NODE:
             d[c.tagName] = node(c)

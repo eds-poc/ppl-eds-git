@@ -96,6 +96,42 @@
           "label": "Analytics site section"
         },
         {
+          "component": "reference",
+          "valueType": "string",
+          "name": "image",
+          "label": "Card and share image",
+          "description": "The image of the page's card in lists (e.g. the offers list) and when shared. Leave empty to use the page's first image",
+          "multi": false
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "tag",
+          "label": "Offer tag",
+          "description": "Offer pages: the category in the offers list filter (e.g. Limited Time); separate more than one with commas"
+        },
+        {
+          "component": "boolean",
+          "valueType": "boolean",
+          "name": "showonhomepage",
+          "label": "Show on homepage",
+          "description": "Offer pages: show this offer in the homepage offers"
+        },
+        {
+          "component": "date-time",
+          "valueType": "date",
+          "name": "published-date",
+          "label": "Published date",
+          "description": "Offer pages: the date the offers list sorts by (Latest / Oldest). Leave empty to use the last change"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "partner-member-name",
+          "label": "Partner member name",
+          "description": "Partner pages: visitors must log in on this partner's password page first (e.g. travelwise)"
+        },
+        {
           "component": "multiselect",
           "name": "cq:robotsTags",
           "label": "Robots",

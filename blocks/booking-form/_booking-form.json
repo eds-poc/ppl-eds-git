@@ -192,10 +192,10 @@
           "label": "Label (the button text or message for submit, success and error rows)"
         },
         {
-          "component": "textarea",
+          "component": "richtext",
           "valueType": "string",
           "name": "placeholder",
-          "label": "Placeholder (dropdowns: the empty choice, then one option per line)"
+          "label": "Placeholder (dropdowns: the empty choice, then one option per paragraph)"
         },
         {
           "component": "select",
@@ -215,10 +215,10 @@
           ]
         },
         {
-          "component": "textarea",
+          "component": "richtext",
           "valueType": "string",
           "name": "validation_error",
-          "label": "Error messages (line 1: when empty; line 2: when the format is wrong)"
+          "label": "Error messages (paragraph 1: when empty; paragraph 2: when the format is wrong)"
         }
       ]
     },

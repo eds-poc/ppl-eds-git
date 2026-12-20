@@ -1,0 +1,15 @@
+{
+  "type": "xwalk",
+  "sites": {
+    "ppl-eds": {
+      "previewOrg": "aem-plazapremiumloungemanagementli",
+      "previewSite": "ppl-eds-git",
+      "contentHostUrl": "author-p243461-e2407510.adobeaemcloud.com",
+      "botProtected": true,
+      "aemSitePath": "/content/ppl-eds-git",
+      "aemAssetsFolderPath": "/content/dam/ppl-eds",
+      "aemSiteName": "ppl-eds",
+      "aemSiteTitle": "PPL EDS GIT"
+    }
+  }
+}

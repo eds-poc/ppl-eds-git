@@ -301,6 +301,24 @@
         ]
       },
       {
+        "component": "select",
+        "name": "title-position",
+        "label": "Title position",
+        "description": "Alignment of the section's heading (from 768px wide)",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Center",
+            "value": "center"
+          }
+        ]
+      },
+      {
         "component": "text",
         "valueType": "string",
         "name": "modal",

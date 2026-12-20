@@ -6,15 +6,42 @@
     "ppl-logo-2026.svg": "ppl-logo-2026.png"
   },
   "filterLabels": [
-    ["view-button", "View"],
-    ["view-link", "/{locale}/find/lounge"],
-    ["regions-label", "Regions"],
-    ["country-placeholder", "Select Country"],
-    ["city-placeholder", "Select City"],
-    ["search-label", "Search"],
-    ["countries-label", "Countries and cities"],
-    ["services-label", "Services"],
-    ["status", "{n} results in {city}"]
+    [
+      "view-button",
+      "View"
+    ],
+    [
+      "view-link",
+      "/{locale}/find/lounge"
+    ],
+    [
+      "regions-label",
+      "Regions"
+    ],
+    [
+      "country-placeholder",
+      "Select Country"
+    ],
+    [
+      "city-placeholder",
+      "Select City"
+    ],
+    [
+      "search-label",
+      "Search"
+    ],
+    [
+      "countries-label",
+      "Countries and cities"
+    ],
+    [
+      "services-label",
+      "Services"
+    ],
+    [
+      "status",
+      "{n} results in {city}"
+    ]
   ],
   "pages": {
     "ppl-pass-canada": {
@@ -23,29 +50,112 @@
         "empty-message": "No passes are available right now."
       },
       "links": [
-        ["href=\"/contact-us\"", "href=\"/{locale}/contact-us\""],
-        ["href=\"/eligible-lounges#canada\"", "href=\"/{locale}/eligible-lounges#canada\""],
-        ["href=\"/passes?currencyCode=", "href=\"/{locale}/airport-lounge-passes?currencyCode="]
+        [
+          "href=\"/contact-us\"",
+          "href=\"/{locale}/contact-us\""
+        ],
+        [
+          "href=\"/eligible-lounges#canada\"",
+          "href=\"/{locale}/eligible-lounges#canada\""
+        ],
+        [
+          "href=\"/passes?currencyCode=",
+          "href=\"/{locale}/airport-lounge-passes?currencyCode="
+        ]
       ]
     },
     "a-new-milestone-in-a-decade-of-skytrax-recognition": {
-      "filter": { "iata": "FCO, LHR, LGW, DXB, KUL" }
+      "filter": {
+        "iata": "FCO, LHR, LGW, DXB, KUL"
+      },
+      "list": {
+        "tag": "Limited Time",
+        "showOnHomepage": true,
+        "date": "2026-10-13"
+      }
     },
     "christmas-gifting": {
-      "filter": { "region": "CH, AS, EP, AP, IM" }
+      "filter": {
+        "region": "CH, AS, EP, AP, IM"
+      },
+      "list": {
+        "tag": "Limited Time",
+        "image": "christmas-2026-banner-ibe-1400-x-550-px-with-card.jpg"
+      }
     },
     "cts-ppl-opening": {
-      "filter": { "iata": "CTS" }
+      "filter": {
+        "iata": "CTS"
+      },
+      "list": {
+        "tag": "Limited Time",
+        "image": "cts-kv-campaign-page-hero-banner-1400x550.jpg"
+      }
     },
     "smart-traveller-benefit": {
       "links": [
-        ["href=\"/sign-up\"", "href=\"/{locale}/sign-up\""]
+        [
+          "href=\"/sign-up\"",
+          "href=\"/{locale}/sign-up\""
+        ]
       ]
     },
     "art-of-travel": {
       "links": [
-        ["href=\"/ppl-pass/ppl-pass-home?category=global", "href=\"/{locale}/airport-lounge-passes?categoryID=global"]
-      ]
+        [
+          "href=\"/ppl-pass/ppl-pass-home?category=global",
+          "href=\"/{locale}/airport-lounge-passes?categoryID=global"
+        ]
+      ],
+      "list": {
+        "tag": "Limited Time"
+      }
+    },
+    "rogers-bank-2026": {
+      "list": {
+        "tag": "Limited Time",
+        "showOnHomepage": true,
+        "date": "2026-10-12"
+      }
+    },
+    "wek-hkg": {
+      "list": {
+        "tag": "Limited Offer",
+        "date": "2026-10-14"
+      }
+    },
+    "ctbcreward": {
+      "list": {
+        "tag": "Limited Time",
+        "date": "2026-10-16"
+      }
+    },
+    "vino-volo-dining-pass": {
+      "list": {
+        "showOnHomepage": true
+      }
+    },
+    "beyond_the_event": {
+      "list": {
+        "image": "be-campaign-banner-herobanner-1600x500.jpg"
+      }
+    },
+    "2x_rewards_hsbc/elevate_your_winter_travel": {
+      "list": {
+        "tag": "Limited Time"
+      }
+    },
+    "now-welcoming-guests-at-montreal-us-transborder": {
+      "list": {
+        "tag": "Limited Time",
+        "image": "yul-seating.jpg"
+      }
+    },
+    "where-journeys-find-their-rhythm": {
+      "list": {
+        "tag": "Limited Time",
+        "image": "t2-offer-banner.jpg"
+      }
     }
   }
 }

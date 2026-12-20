@@ -156,6 +156,11 @@
         "tag": "Limited Time",
         "image": "t2-offer-banner.jpg"
       }
+    },
+    "2x_rewards_hsbc": {
+      "list": {
+        "tag": "Limited Time"
+      }
     }
   }
 }

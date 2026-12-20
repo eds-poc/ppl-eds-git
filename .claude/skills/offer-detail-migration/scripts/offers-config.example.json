@@ -1,0 +1,51 @@
+{
+  "site": "/content/ppl-eds-git",
+  "liveOrigin": "https://www.plazapremiumlounge.com",
+  "damBase": "/content/dam/ppl-eds/{locale}/offers",
+  "renamedFiles": {
+    "ppl-logo-2026.svg": "ppl-logo-2026.png"
+  },
+  "filterLabels": [
+    ["view-button", "View"],
+    ["view-link", "/{locale}/find/lounge"],
+    ["regions-label", "Regions"],
+    ["country-placeholder", "Select Country"],
+    ["city-placeholder", "Select City"],
+    ["search-label", "Search"],
+    ["countries-label", "Countries and cities"],
+    ["services-label", "Services"],
+    ["status", "{n} results in {city}"]
+  ],
+  "pages": {
+    "ppl-pass-canada": {
+      "passes": {
+        "products": "PRD3684, PRD3677, PRD3693",
+        "empty-message": "No passes are available right now."
+      },
+      "links": [
+        ["href=\"/contact-us\"", "href=\"/{locale}/contact-us\""],
+        ["href=\"/eligible-lounges#canada\"", "href=\"/{locale}/eligible-lounges#canada\""],
+        ["href=\"/passes?currencyCode=", "href=\"/{locale}/airport-lounge-passes?currencyCode="]
+      ]
+    },
+    "a-new-milestone-in-a-decade-of-skytrax-recognition": {
+      "filter": { "iata": "FCO, LHR, LGW, DXB, KUL" }
+    },
+    "christmas-gifting": {
+      "filter": { "region": "CH, AS, EP, AP, IM" }
+    },
+    "cts-ppl-opening": {
+      "filter": { "iata": "CTS" }
+    },
+    "smart-traveller-benefit": {
+      "links": [
+        ["href=\"/sign-up\"", "href=\"/{locale}/sign-up\""]
+      ]
+    },
+    "art-of-travel": {
+      "links": [
+        ["href=\"/ppl-pass/ppl-pass-home?category=global", "href=\"/{locale}/airport-lounge-passes?categoryID=global"]
+      ]
+    }
+  }
+}

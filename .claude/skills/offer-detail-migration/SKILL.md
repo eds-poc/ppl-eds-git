@@ -134,11 +134,12 @@ the page language, using the labels the live page shows. Then set, per page:
 
 ## Rules learned
 
-- **Embed Code is stored as an escaped `<pre>`.** Author delivers a textarea as raw HTML, and
-  Edge Delivery strips `<style>`, `<script>` and class-bearing markup. The generator stores
-  `<pre>escaped code</pre>`; `embed-code.js` reads `pre.textContent`, line breaks included, so
-  `//` comments in scripts still work. Author drops a `<code>` inside the `<pre>`, so use
-  `<pre>` alone. Authors see `&lt;`/`&gt;` in the field and must keep the `<pre>` wrapper.
+- **Embed Code is stored as an escaped `<pre>`.** Author's delivery strips the tags from field
+  values: raw `<style>`, `<script>`, `<div class>` and inline `style` reach Edge Delivery as plain
+  text only. A rich text field does the same (tested 2026-12-20 on `/content/ppl-eds-git/drafts/embed-code-test`).
+  The generator stores `<pre>escaped code</pre>`; `embed-code.js` reads `pre.textContent`, line
+  breaks included, so `//` comments in scripts still work. Author drops a `<code>` inside the
+  `<pre>`, so use `<pre>` alone. Never store raw HTML, and don't suggest rich text for code.
 - **Page CSS and scripts.** A page's own CSS sits in a head `<style>` and its script in a
   body-level `<script>`, both outside `.fr-view`. A script found on 3+ pages is site code and is left out.
 - **No underscores in page names.** Edge Delivery normalizes the name to hyphens and asks Author
@@ -147,6 +148,19 @@ the page language, using the labels the live page shows. Then set, per page:
   below the content. A "Reserve your visit"-style heading in the HTML stays where it was, with
   the filter below it.
 - **Local preview.** Product Passes calls the staging pass service. Check that its products show.
+
+## Authors: editing Embed Code
+
+The Embed Code item's **Code or address** field in Universal Editor shows these steps as its
+help text. Tell authors the same when they ask how to change offer code:
+
+1. Keep the code inside `<pre>` … `</pre>`, which is already there on migrated pages.
+2. Write every `&` as `&amp;` and every `<` as `&lt;` (`>` may stay). For example:
+   `<pre>&lt;style&gt;.offer { color: red; }&lt;/style&gt;&lt;div class="offer"&gt;Hi&lt;/div&gt;</pre>`.
+   To paste new code, escape it first, e.g. with any "HTML escape" tool.
+3. Line breaks are kept. CSS, HTML and the page's script can all go in one item, in that order.
+4. Without the `<pre>`, or unescaped, AEM removes the tags, styles and scripts.
+5. A file address (`.js`, `.css`, or a page for an iframe) needs no `<pre>`.
 
 ## Safety
 

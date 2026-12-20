@@ -127,8 +127,9 @@ the page language, using the labels the live page shows. Then set, per page:
   and add a new language there before migrating its offers.
 - **Indexes fill on publish (live) only.** A previewed offer is not listed until it is published,
   and publishing needs the user's explicit request.
-- Exclude folder pages that aren't offers (e.g. `/<locale>/offers/2x-rewards-hsbc`) in the index,
-  and don't publish them.
+- Every published page below `/<locale>/offers/` is listed, folder pages too (e.g.
+  `/<locale>/offers/2x-rewards-hsbc`). Give one a title, description and image before
+  publishing it, or keep it unpublished.
 - Offers without a `date` sort by their last change on Author (on top under Latest).
 
 ## Rules learned

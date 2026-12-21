@@ -3902,6 +3902,19 @@
     ]
   },
   {
+    "id": "property-detail",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "property-code",
+        "value": "",
+        "label": "Property code",
+        "description": "The lounge (or pass property) this page shows, e.g. PRPRTY816."
+      }
+    ]
+  },
+  {
     "id": "property-filter",
     "fields": [
       {

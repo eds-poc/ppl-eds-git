@@ -22,6 +22,12 @@ page adds only the heading and the codes the service is asked with.
 - Nothing else is authored. Any other row is left out (the preview site says so).
 - To leave a pass out or change one, change it in the passes service.
 
+## Universal Editor
+
+The block has three fields, the same as the table: **Header** (rich text: the heading, e.g.
+Heading 2, then the intro line; optional), **Property code** and **Airport (IATA) code**. Each field is
+one row on the page, in that order, so a header with an intro only (no heading) still works.
+
 ## What visitors see
 
 - **A white panel** with the header, then the search, the region and the sort:

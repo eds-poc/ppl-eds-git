@@ -122,7 +122,8 @@
   margin: 0;
 }
 
-.featured-carousel .featured-carousel-content > p + p {
+/* a paragraph right after a paragraph (marked by the block script) */
+.featured-carousel .featured-carousel-content .featured-carousel-spaced {
   margin-top: 1.4em;
 }
 

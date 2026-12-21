@@ -86,6 +86,11 @@ function buildContent(cell, eager) {
         link.classList.add('button');
       }
     }
+    // a paragraph right after a paragraph gets a blank line above it (a class rather than a
+    // `p + p` selector, so the spacing holds in editors that wrap each paragraph)
+    if (child.matches('p') && content.lastElementChild?.matches('p')) {
+      child.classList.add('featured-carousel-spaced');
+    }
     content.append(child);
   });
   return content;

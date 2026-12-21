@@ -16,6 +16,22 @@
   line-height: var(--line-height-body);
 }
 
+/* Universal Editor only: a newly added tile without a title or body yet */
+.tiles .tiles-tile.tiles-tile-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border: 2px dashed var(--color-border);
+}
+
+.tiles .tiles-placeholder {
+  margin: 0;
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 .tiles .tiles-tile.tiles-blush {
   background-color: var(--color-brand-blush);
   color: var(--color-brand-primary);

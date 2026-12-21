@@ -480,6 +480,11 @@ main > .section:has(> .columns-wrapper > .columns.social.space-above) {
   transform: scale(1.1);
 }
 
+/* Universal Editor only: an empty column, kept so authors can select it and add an image */
+.columns.media-image .columns-media-image-item.is-empty .columns-media-image-card {
+  border: 1px dashed var(--color-border, #ccc);
+}
+
 .columns.media-image .columns-media-image-card picture {
   display: contents;
 }

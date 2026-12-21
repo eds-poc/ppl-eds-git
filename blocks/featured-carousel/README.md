@@ -20,6 +20,7 @@ A maroon feature card with text and an image side by side. With one slide it's a
 - **Image cell:** the slide image. It can be an animated GIF, which stays animated.
 - **Order of cells** doesn't matter. A slide without an image shows the text full width.
 - **One row = one card, more rows = carousel.** No setting needed.
+- **Adding a slide in Universal Editor:** a new slide starts empty and shows as a dashed "New slide: add text and an image" placeholder, so you can select it and fill in its fields. New slides go at the end, and the carousel moves to a slide as soon as you add it. After any other change it stays on the slide you were on, and selecting a slide in the content tree brings it into view. The carousel doesn't play automatically in the editor. A slide left without text and an image is not shown on the live site.
 
 ## Options
 

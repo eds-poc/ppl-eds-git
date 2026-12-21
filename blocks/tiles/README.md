@@ -31,3 +31,4 @@ height.
   `Title (left, short, large)` with the `LATEST OFFERS` eyebrow, and use Section Metadata
   `background` = `grey`, as on the homepage.
 - Empty rows are skipped.
+- **Adding a tile in Universal Editor:** a new tile starts empty and shows as a dashed "New tile: add a title and body" card, so you can select it and fill in its fields. A tile left without a title and body is not shown on the live site.

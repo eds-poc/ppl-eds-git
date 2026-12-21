@@ -68,6 +68,22 @@
   text-transform: uppercase;
 }
 
+/* Universal Editor only: a newly added lounge without a photo or label yet */
+.lounge-list .lounge-list-item-empty .lounge-list-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--color-border);
+}
+
+.lounge-list .lounge-list-placeholder {
+  margin: 0;
+  padding: var(--spacing-6);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 .lounge-list a.lounge-list-card:focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 3px;

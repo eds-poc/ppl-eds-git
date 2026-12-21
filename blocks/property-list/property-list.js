@@ -509,8 +509,9 @@ function readView() {
 }
 
 /**
- * The authored settings: rows of name | value, `city-code` (e.g. HKHKG) and `iata-code` (e.g.
- * HKG); names ignore capitals and spaces. A table with a single value is read as the city code.
+ * The authored settings: rows of name | value, `city-code` (e.g. HKHKG) and/or `iata-code` (e.g.
+ * HKG), at least one of them; names ignore capitals and spaces. A table with a single value is
+ * read as the city code.
  * Every card has a View button (see readView); other rows are ignored.
  * @param {HTMLElement} block
  * @returns {{city: string, iata: string, view: Object|null}}
@@ -531,19 +532,20 @@ function readSettings(block) {
       const code = value.textContent.trim().replace(/\s+/g, '').toUpperCase();
       if (/^[A-Z0-9]+$/.test(code)) settings.iata = code;
       // eslint-disable-next-line no-console
-      else if (code && isPreview()) console.warn(`property-list: iata-code "${code}" is not a code (letters and digits only); the whole city is shown`);
+      else if (code && isPreview()) console.warn(`property-list: iata-code "${code}" is not a code (letters and digits only) and is ignored`);
     }
   });
   return settings;
 }
 
 /**
- * Decorates the property list block: the authored city code (e.g. HKHKG) is all it needs. An
- * optional airport code (`iata-code`, e.g. HKG)
- * makes it an airport listing: that airport's or station's lounges only (and the city's passes),
- * whatever the page address asks. The API address comes from scripts/endpoints.js
- * (the API domain + the `properties` path), the language from the page's site folder (or the
- * page metadata `language-code`); the block fetches the city's properties and renders them in
+ * Decorates the property list block: the authored city code (e.g. HKHKG) or airport code
+ * (`iata-code`, e.g. HKG) is all it needs. An airport code makes it an airport listing: that
+ * airport's or station's lounges only (and, with the city code too, the city's passes), whatever
+ * the page address asks. Without either code nothing is asked for. The API address comes from
+ * scripts/endpoints.js (the API domain + the `properties` path), the language from the page's
+ * site folder (or the page metadata `language-code`); the block fetches the properties and
+ * renders them in
  * location groups, with filters (airport, service type, features). The first property list on a
  * page keeps its filters in the page address (others keep them to themselves) and shows the
  * breadcrumb above the filters and cards ("Home < Lounges in {country}", see drawCrumb).
@@ -599,21 +601,29 @@ export default async function decorate(block) {
   // the Kwanko listing tag went out (once a page, not on a retry)
   let tagged = false;
   const render = async () => {
-    if (!city) {
-      showMessage(results, translate('propertyEmpty'), null, 'Add a "city-code" row (e.g. city-code | HKHKG) in the block.');
+    // (neither code: the service would answer every property of every city, so nothing is asked)
+    if (!city && !settings.iata) {
+      showMessage(results, translate('propertyEmpty'), null, 'Add a "city-code" row (e.g. city-code | HKHKG) or an "iata-code" row (e.g. iata-code | HKG) in the block.');
       return;
     }
     const url = apiUrl('properties');
-    url.searchParams.set('cityCode', city);
-    // the airport chosen in the page address (?airport=KUL, e.g. the home page search widget's
-    // links), for the first list on a city page: one code, letters and digits only. An airport
-    // listing page (`iata-code`) asks for the whole city instead: the service's answer for one
-    // airport leaves out the city's passes, which the source's airport pages list too (the block
-    // keeps the airport's lounges itself, below), and the address can't change its airport
-    const airport = !settings.iata && useUrl
-      ? (new URLSearchParams(window.location.search).get('airport') || '').trim().toUpperCase()
-      : '';
-    if (/^[A-Z0-9]+$/.test(airport)) url.searchParams.set('iataCode', airport);
+    if (city) {
+      url.searchParams.set('cityCode', city);
+      // the airport chosen in the page address (?airport=KUL, e.g. the home page search widget's
+      // links), for the first list on a city page: one code, letters and digits only. An airport
+      // listing page with its city (`iata-code` and `city-code`) asks for the whole city instead:
+      // the service's answer for one airport leaves out the city's passes, which the source's
+      // airport pages list too (the block keeps the airport's lounges itself, below), and the
+      // address can't change its airport
+      const airport = !settings.iata && useUrl
+        ? (new URLSearchParams(window.location.search).get('airport') || '').trim().toUpperCase()
+        : '';
+      if (/^[A-Z0-9]+$/.test(airport)) url.searchParams.set('iataCode', airport);
+    } else {
+      // an airport listing page without its city: the service's answer for that airport alone
+      // (its lounges, without the city's passes)
+      url.searchParams.set('iataCode', settings.iata);
+    }
     url.searchParams.set('languageCode', getApiLanguage());
     // the lounges' own pages (the lounge index), for the View links, read meanwhile
     const pages = readLoungeIndex();
@@ -637,9 +647,13 @@ export default async function decorate(block) {
       .filter((p) => !settings.iata || p.pass || p.iata.toUpperCase() === settings.iata);
     // (none: nothing at all on a city page; no lounge at the airport on an airport page)
     if (settings.iata ? !properties.some((p) => !p.pass) : !properties.length) {
-      showMessage(results, translate('propertyEmpty'), null, settings.iata
-        ? `City code "${city}" has no lounges at "${settings.iata}".`
-        : `City code "${city}" returned no lounges.`);
+      let hint = `City code "${city}" returned no lounges.`;
+      if (settings.iata) {
+        hint = city
+          ? `City code "${city}" has no lounges at "${settings.iata}".`
+          : `IATA code "${settings.iata}" returned no lounges.`;
+      }
+      showMessage(results, translate('propertyEmpty'), null, hint);
       return;
     }
     // (cards without their stylesheet would show unstyled, then move: wait for it; a missing one

@@ -4042,15 +4042,14 @@
         "valueType": "string",
         "name": "city-code",
         "label": "City code",
-        "description": "The properties service's code for the city, e.g. HKHKG (Hong Kong) or SGSIN (Singapore). Required.",
-        "required": true
+        "description": "The properties service's code for the city, e.g. HKHKG (Hong Kong) or SGSIN (Singapore). Give a city code, an IATA code or both."
       },
       {
         "component": "text",
         "valueType": "string",
         "name": "iata-code",
         "label": "IATA code",
-        "description": "Optional: one airport or station of the city, e.g. HKG or HKKW, for an airport listing page. Leave empty for a city page."
+        "description": "One airport or station, e.g. HKG or HKKW, for an airport listing page; enough on its own. Add the city code too to list the city's passes. Leave empty for a city page."
       }
     ]
   },

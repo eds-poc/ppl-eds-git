@@ -92,6 +92,20 @@ function buildCard({
 }
 
 /**
+ * Builds the Universal Editor placeholder card for a lounge without a photo or label yet.
+ * @returns {HTMLLIElement}
+ */
+function buildPlaceholder() {
+  const li = el('li', 'lounge-list-item lounge-list-item-empty');
+  const card = el('div', 'lounge-list-card');
+  const hint = el('p', 'lounge-list-placeholder');
+  hint.textContent = 'New lounge: add a photo and label';
+  card.append(hint);
+  li.append(card);
+  return li;
+}
+
+/**
  * Turns the list into an endless mobile carousel: below 768px a copy of the card set is
  * added before and after the real cards (inert and hidden from assistive tech), and a
  * settled scroll inside a copy jumps to the same card in the real set. Dots track the
@@ -201,8 +215,16 @@ export default function decorate(block) {
       return;
     }
     const data = readRow(row);
-    if (!data.img && !data.label) return;
-    const card = buildCard(data, false);
+    let card;
+    if (data.img || data.label) {
+      card = buildCard(data, false);
+    } else if (row.hasAttribute('data-aue-resource')) {
+      // a lounge just added in the Universal Editor is empty: show a placeholder there so it
+      // can be selected and filled in (only editor rows carry data-aue-*, the live site skips it)
+      card = buildPlaceholder();
+    } else {
+      return;
+    }
     moveInstrumentation(row, card);
     list.append(card);
   });

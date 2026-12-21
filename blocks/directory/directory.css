@@ -113,11 +113,13 @@ html {
 }
 
 
-.divided {
-  &.margin-bottom-100 {
-    margin-bottom: var(--margin-bottom-100);
-  }
+/* the last section with a directory: 100px of space before what follows (e.g. the jump links
+   repeated at the end of the page), so no section style is needed for it */
+main > .section:has(.directory):not(:has(~ .section .directory)) {
+  margin-bottom: var(--margin-bottom-100);
+}
 
+.divided {
   .title.plum .title-heading {
     font-weight: var(--font-weight-regular);
   }

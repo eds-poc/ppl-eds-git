@@ -12,6 +12,7 @@ Credentials are added to Author requests automatically; never pass a token.
 """
 import json
 import os
+from datetime import datetime
 import subprocess
 import sys
 import xml.dom.minidom as m
@@ -43,13 +44,23 @@ def wanted(xml_file):
     return out
 
 
+def day(value):
+    """A date as YYYY-MM-DD: Author's JSON gives "Tue Oct 13 2026 00:00:00 GMT+0000", the XML
+    an ISO date."""
+    text = str(value)
+    try:
+        return datetime.strptime(text[:15], '%a %b %d %Y').strftime('%Y-%m-%d')
+    except ValueError:
+        return text[:10]
+
+
 def same(name, want, have):
     if have is None:
         return False
     if PROPS[name] == 'Boolean':
         return str(have).lower() == want.lower()
     if PROPS[name] == 'Date':
-        return str(have)[:10] == want[:10]
+        return day(have) == day(want)
     return have == want
 
 

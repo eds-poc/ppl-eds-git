@@ -28,7 +28,7 @@ async function collectLive(locale, paths) {
       title: d.querySelector('title')?.textContent.trim(),
       description: d.querySelector('meta[name=description]')?.getAttribute('content') || '',
       ogImage: d.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
-      banner: (bg.match(/url\(['"]?([^'")]+)/) || [])[1] || '',
+      banner: (bg.match(/url\((['"]?)(.+?)\1\)/) || [])[2] || '',
       h2: h2?.textContent.trim(),
       h2html: h2?.innerHTML.trim(),
       frs: [...d.querySelectorAll('.fr-view')].map((f) => f.innerHTML),

@@ -28,6 +28,9 @@ let count = 0;
  * The authored rows: an optional heading and intro, and the property and airport codes the passes
  * service asks for (`propertycode | …`, `iata-code | …`). The passes and everything on them come
  * from the service.
+ * Universal Editor gives the block's fields a one-cell row each, in order: the header, the
+ * property code, the airport code. The last two one-cell rows that aren't the header are the codes;
+ * with three, the first is the header even without a heading (an intro only).
  * @param {Element} block
  * @returns {{header: Node[], headerCell: Element|null, codes: Object<string, string>,
  *   skipped: string[]}} `headerCell` carries Universal Editor's instrumentation
@@ -37,14 +40,27 @@ function readRows(block) {
   const codes = {};
   const skipped = [];
   let headerCell = null;
-  [...block.children].forEach((row) => {
+  const rows = [...block.children];
+  const fields = rows.filter((row) => row.children.length === 1 && !row.querySelector(HEADINGS)
+    && !readApiRow(row));
+  const fieldCodes = fields.length >= 2 ? fields.slice(-2) : [];
+  const introOnly = fields.length >= 3 ? fields[0] : null;
+  rows.forEach((row) => {
     const api = readApiRow(row);
-    // Universal Editor's `header | the heading and intro` row: its value cell only
+    const fieldCode = fieldCodes.indexOf(row);
+    // a `header | the heading and intro` row (the block as a key-value table): its value cell only
     const [key, value] = row.children;
     const cells = row.children.length === 2 && !key.querySelector(HEADINGS)
       && key.textContent.trim().toLowerCase() === 'header' ? [value] : [...row.children];
     if (api) {
       codes[api.name] = api.value;
+    } else if (fieldCode >= 0) {
+      codes[['propertyCode', 'iataCode'][fieldCode]] = row.textContent.trim();
+    } else if (row === introOnly) {
+      if (row.textContent.trim()) {
+        [headerCell] = cells;
+        header.push(...headerCell.childNodes);
+      }
     } else if (!header.length && cells.some((cell) => cell.querySelector(HEADINGS))) {
       [headerCell] = cells;
       cells.forEach((cell) => header.push(...cell.childNodes));

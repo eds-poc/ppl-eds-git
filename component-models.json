@@ -3910,7 +3910,7 @@
         "name": "property-code",
         "value": "",
         "label": "Property code",
-        "description": "The lounge (or pass property) this page shows, e.g. PRPRTY816. Leave empty on the lounge template page (/find/lounge): the page address picks the lounge."
+        "description": "The lounge (or pass property) this page shows, e.g. PRPRTY816."
       }
     ]
   },

@@ -67,21 +67,6 @@
   object-position: center;
 }
 
-.carousel-cards .carousel-cards-tag {
-  position: absolute;
-  top: var(--spacing-6);
-  left: var(--spacing-6);
-  padding: var(--spacing-2) var(--spacing-7);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-background);
-  color: var(--color-brand-primary);
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-body);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
 /* text: typography by role, independent of the authored heading level */
 .carousel-cards .carousel-cards-body > .carousel-cards-title {
   margin: 0 0 var(--spacing-3);
@@ -181,7 +166,7 @@
   transform: scaleX(-1);
 }
 
-/* optional buttons, centred 30px below the cards (source "Explore Latest Offers") */
+/* the optional button, centred 30px below the cards (source "Explore Latest Offers") */
 .carousel-cards .carousel-cards-actions {
   display: flex;
   flex-wrap: wrap;
@@ -203,13 +188,8 @@
   }
 }
 
-/* breakpoint-exception: design-system breakpoint (768px): source tag and arrow sizes step up */
+/* breakpoint-exception: design-system breakpoint (768px): source arrow sizes step up */
 @media (width >= 768px) {
-  .carousel-cards .carousel-cards-tag {
-    padding: var(--spacing-1) var(--spacing-7);
-    font-size: var(--font-size-xs);
-  }
-
   .carousel-cards .carousel-cards-prev,
   .carousel-cards .carousel-cards-next {
     width: 28px;
@@ -221,20 +201,26 @@
   }
 }
 
-/* Universal Editor only: a newly added card without an image or text yet, in the image's place */
-.carousel-cards .carousel-cards-card-empty .carousel-cards-media {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed var(--color-border);
-  box-shadow: none;
+/* while the endpoint's offers load: placeholder cards (the image's place and two lines, shimmering:
+   .skeleton), the title's line as tall as a card title, the text's shorter */
+.carousel-cards .carousel-cards-bone {
+  display: block;
+  height: var(--heading-card-size);
+  margin-bottom: var(--spacing-4);
+  border-radius: var(--radius-xs);
 }
 
-.carousel-cards .carousel-cards-placeholder {
+.carousel-cards .carousel-cards-bone + .carousel-cards-bone {
+  width: 60%;
+  height: var(--body-font-size);
+}
+
+/* Universal Editor only: why no offers show (the endpoint failed or has no homepage offers) */
+.carousel-cards .carousel-cards-notice {
   margin: 0;
   padding: var(--spacing-6);
-  color: var(--color-brand-primary);
-  font-size: var(--font-size-xs);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-xs);
   text-align: center;
+  overflow-wrap: anywhere;
 }

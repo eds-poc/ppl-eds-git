@@ -57,7 +57,7 @@ const IGNORE_BUTTON_CLICKS = [
 // the home page's offers and banners (their link click is "explore offer", see trackOfferClick):
 // each Tiles tile's button, each Carousel Cards offer's link and each Featured Carousel slide's
 // button
-const OFFER_LINKS = '.tiles .tiles-button, .carousel-cards .carousel-cards-link a, .featured-carousel .featured-carousel-cta a';
+const OFFER_LINKS = '.tiles .tiles-button, .carousel-cards :is(.carousel-cards-link, .carousel-cards-title) a, .featured-carousel .featured-carousel-cta a';
 
 /**
  * A logged-in member's kept details; when there are none, they're read in the background (once a

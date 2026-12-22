@@ -1753,100 +1753,37 @@
     ]
   },
   {
-    "id": "carousel-cards-card",
+    "id": "carousel-cards",
     "fields": [
       {
-        "component": "reference",
+        "component": "text",
         "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
+        "name": "endpoint",
+        "label": "Offers endpoint",
+        "description": "The offers JSON on this site, e.g. /en-uk-offers.json?limit=10000 (empty: this language site's offers)",
+        "value": ""
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
+        "name": "linkLabel",
+        "label": "Offer link text",
+        "description": "The link on each card to its offer page, e.g. Explore Offer (empty: the title is the link)",
         "value": ""
       },
-      {
-        "component": "hidden",
-        "valueType": "string",
-        "name": "imageMimeType",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Text (optional tag, title as a heading, description, link)",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "carousel-cards-button",
-    "fields": [
       {
         "component": "aem-content",
         "valueType": "string",
-        "name": "link",
-        "label": "Link"
+        "name": "button",
+        "label": "Button link"
       },
       {
         "component": "text",
         "valueType": "string",
-        "name": "linkText",
-        "label": "Label",
+        "name": "buttonText",
+        "label": "Button label",
+        "description": "e.g. Explore Latest Offers",
         "value": ""
-      },
-      {
-        "component": "multiselect",
-        "valueType": "string",
-        "name": "style",
-        "label": "Style (empty: outline)",
-        "options": [
-          {
-            "name": "Primary",
-            "value": "primary"
-          },
-          {
-            "name": "Outline",
-            "value": "outline"
-          },
-          {
-            "name": "Tint",
-            "value": "tint"
-          },
-          {
-            "name": "Tertiary",
-            "value": "tertiary"
-          },
-          {
-            "name": "White",
-            "value": "white"
-          },
-          {
-            "name": "Large",
-            "value": "large"
-          },
-          {
-            "name": "Pill",
-            "value": "pill"
-          },
-          {
-            "name": "Arrow",
-            "value": "arrow"
-          },
-          {
-            "name": "Full width",
-            "value": "full-width"
-          },
-          {
-            "name": "Disabled",
-            "value": "disabled"
-          }
-        ]
       }
     ]
   },

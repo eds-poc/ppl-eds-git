@@ -101,13 +101,6 @@
     ]
   },
   {
-    "id": "carousel-cards",
-    "components": [
-      "carousel-cards-card",
-      "carousel-cards-button"
-    ]
-  },
-  {
     "id": "checkout",
     "components": [
       "checkout-text",

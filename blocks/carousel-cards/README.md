@@ -1,48 +1,36 @@
-# Carousel Cards: authoring guide
+# Carousel Cards
 
-A looping row of cards, as in the homepage offers carousel: an image, a title, a short description (up to 2 lines are shown) and a link. On phones one card is shown at a time; from 650px wide, two. Arrows on the sides move one card at a time, cards can be swiped or dragged, and the row loops back to the first card after the last. With fewer cards than fit, the cards just sit side by side without arrows.
+A carousel of offer cards loaded from an offers JSON (an Edge Delivery query index), with an
+optional button below it (source: the home page's "Explore Latest Offers" section).
 
-## Table: one row per card, 2 cells
+## Authoring (Universal Editor)
 
-| Carousel Cards |  |
+The block has three settings in its properties panel; the cards themselves aren't authored.
+
+| Field | What it does |
 | --- | --- |
-| *image* | #### Offer title<br>Short description…<br>[Explore Offer](/en-uk/offers/…) |
-| *image* | … |
+| **Offers endpoint** | The offers JSON on the page's own site: a path such as `/en-uk-offers.json?limit=10000`, or a full address on the same site. Empty: this language site's offers (`/en-uk-offers.json` on an en-uk page). |
+| **Offer link text** | The link on each card to its offer page, e.g. `Explore Offer`. The link's address comes from the offer's `path` in the JSON. Empty: the card's title is the link. |
+| **Button link** / **Button label** | The optional button below the cards, e.g. `Explore Latest Offers` linking to the offers page. Styled as an outline button. |
 
-- **Image cell:** the card image. Landscape images work best; they're shown at 5:3.
-- **Text cell, top to bottom:**
-  - **Tag (optional):** a short line before the title, e.g. `New`, shown as a small pill on the image. (The homepage offers carousel doesn't show one.)
-  - **Title:** any heading level. It always looks the same, so pick the level that fits the page.
-  - **Description:** any text. Only the first 2 lines are shown, ending with "…".
-  - **Link:** a paragraph with just a link becomes "Explore Offer →". Make it **bold** or *italic* to show it as a button instead.
-- **Order of cells** doesn't matter. Empty rows are skipped.
+## Which offers show
 
-## Optional buttons below the cards
+- The offers whose `showOnHomepage` column is `true`, newest first (the `date` column, else
+  `lastModified`).
+- Each card shows the offer's `image`, `title`, `description` and the offer link.
+- While the offers load, two placeholder cards hold their place.
+- With more than one card, arrows, swipe and the keyboard move through the cards (one card per
+  view below 650px, two from 650px).
 
-Add a row with a small **Buttons** table inside, written like a Buttons block, to show buttons centred below the cards (as "Explore Latest Offers" on the homepage):
+## When no offers show
 
-| Buttons |
-| --- |
-| [Explore Latest Offers](/en-uk/offers) |
+- On the live site the cards area stays empty, and the browser console says why.
+- In the Universal Editor, a dashed notice shows instead: the endpoint couldn't be loaded (and why),
+  or it has no homepage offers.
 
-- Without options, buttons are the outline style, as on the homepage. Use `Buttons (primary)` or a style cell per button (`tint`, `large`, …) to change it; see the Buttons block guide.
-- What a button does comes from its link: pages navigate, `#book-now` opens the Book Now modal, other websites open in a new tab.
+### Endpoints on another site
 
-## Authoring in Universal Editor
-
-Everything the carousel shows is authored in the block itself: the cards come from nowhere else.
-Select the Carousel Cards block and use **+** to add:
-
-- **Card:** one per card.
-  - **Image** and **Alt:** the card image and its description.
-  - **Text:** in this order, all optional except the title: a tag line (e.g. `New`), the title as
-    a heading, the description, and a paragraph with just a link (e.g. "Explore Offer").
-  - Edit the image and text in the card's properties panel: select the card on the page (or in
-    the content tree). The text can't be edited in place, as the card is rebuilt from it.
-  - A new card starts empty and shows as a dashed "New card: add an image and text" card, so you
-    can select it and fill it in. A card left without an image or text is not shown on the live
-    site.
-- **Button:** a button centred below the cards (e.g. "Explore Latest Offers"): its **Link**,
-  **Label** and **Style** (empty: outline).
-
-Cards show in the order of the items; drag them in the content tree to reorder.
+Only an endpoint on the page's own site is read. A full address on another site (e.g.
+`https://aem-dev.plazapremiumlounge.com/en-uk-offers.json` on an aem.page or author page) shows the
+notice "not an address on this site". Use the path form instead: it's read from whichever site
+the page is on.

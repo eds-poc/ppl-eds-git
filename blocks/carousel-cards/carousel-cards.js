@@ -1,11 +1,17 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
-import { buildButtonFromRow, readNestedButtons, styleWords } from '../../scripts/buttons.js';
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { buildButtonFromRow } from '../../scripts/buttons.js';
+import {
+  defaultOffersSource, fetchRows, newestFirst, readOffers, toSourceUrl,
+} from '../../scripts/offers.js';
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 // the source "Explore Latest Offers" button below the offer carousel
 const BUTTON_DEFAULT = ['outline'];
 const DRAG_THRESHOLD = 30;
+// the placeholder cards while the offers load (as many as a row shows from 650px)
+const PLACEHOLDERS = 2;
+// the offers endpoint: a JSON address on this site (e.g. /en-uk-offers.json?limit=10000)
+const JSON_ADDRESS = /\.json([?#]|$)/i;
 
 /**
  * Creates an element with an optional class name.
@@ -20,143 +26,144 @@ function el(tag, className) {
 }
 
 /**
- * A row or cell that holds an image and no text.
- * @param {Element} node
- * @returns {boolean}
- */
-function isImageOnly(node) {
-  return !!node.querySelector('picture, img') && !node.textContent.trim();
-}
-
-/**
- * A button row as Universal Editor renders a Button item: a cell holding only a link, then a
- * cell of style words or nothing (as a row of a Buttons table).
- * @param {Element} row
- * @returns {boolean}
- */
-function isButtonRow(row) {
-  const [linkCell, styleCell] = row.children;
-  if (row.children.length !== 2 || linkCell.querySelector(`picture, img, ${HEADINGS}`)) return false;
-  const links = linkCell.querySelectorAll('a[href]');
-  const style = styleCell.textContent.trim();
-  return links.length === 1 && linkCell.textContent.trim() === links[0].textContent.trim()
-    && !styleCell.children.length && styleWords(style).length === style.split(/[\s,]+/).filter(Boolean).length;
-}
-
-/**
- * Rebuilds an authored image as an optimized picture, keeping the authored width and height so
- * the browser reserves its space before it loads.
+ * Rebuilds an offer's image as an optimized picture.
  * @param {HTMLImageElement} img
  * @param {boolean} eager
  * @returns {HTMLPictureElement}
  */
 function optimize(img, eager) {
-  const picture = createOptimizedPicture(img.src, img.alt, eager, [
+  return createOptimizedPicture(img.src, img.alt, eager, [
     { media: '(width >= 650px)', width: '750' },
     { width: '500' },
   ]);
-  const optimized = picture.querySelector('img');
-  ['width', 'height'].forEach((attr) => {
-    if (img.hasAttribute(attr)) optimized.setAttribute(attr, img.getAttribute(attr));
-  });
-  moveInstrumentation(img, optimized);
-  return picture;
 }
 
 /**
- * Builds the text part of a card by role, so the look never depends on the heading level:
- * text before the first heading is the tag, a paragraph holding only a link is the card link,
- * everything else is the description.
+ * Builds the text part of a card by role: the heading is the title, a paragraph holding only a
+ * link is the card link, everything else is the description.
  * @param {Element} cell
- * @returns {{tag: string, body: HTMLElement}}
+ * @returns {HTMLElement}
  */
 function buildBody(cell) {
   const body = el('div', 'carousel-cards-body');
-  moveInstrumentation(cell, body);
-  // Universal Editor groups the elements of a rich text in one wrapper (editor-support-rte.js):
-  // read them from it. The card is rebuilt by role, so the text is edited in the card's
-  // properties panel rather than in place (the wrapper and its editor attributes are dropped)
-  const group = cell.children.length === 1
-    && cell.firstElementChild.matches('div[data-aue-type="richtext"]') ? cell.firstElementChild : null;
-  const children = [...(group || cell).children];
-  const heading = children.find((c) => c.matches(HEADINGS));
-  const titleIndex = heading ? children.indexOf(heading) : -1;
   const description = el('div', 'carousel-cards-description');
-  let tag = '';
   let link = null;
-  children.forEach((child, i) => {
-    if (child === heading) {
+  [...cell.children].forEach((child) => {
+    const a = child.querySelector('a[href]');
+    if (child.matches(HEADINGS)) {
       child.classList.add('carousel-cards-title');
       body.append(child);
-    } else if (i < titleIndex) {
-      tag = [tag, child.textContent.trim()].filter(Boolean).join(' ');
+    } else if (a && child.textContent.trim() === a.textContent.trim() && !link) {
+      link = child;
+      child.className = 'carousel-cards-link';
     } else {
-      const a = child.querySelector('a[href]');
-      if (a && child.textContent.trim() === a.textContent.trim() && !link) {
-        link = child;
-        child.className = 'carousel-cards-link';
-        // a plain link gets the source "Explore Offer →" look; authored buttons stay buttons
-        if (!a.classList.contains('button')) a.className = '';
-      } else {
-        description.append(child);
-      }
+      description.append(child);
     }
   });
   if (description.children.length) body.append(description);
   if (link) body.append(link);
-  return { tag, body };
+  return body;
 }
 
 /**
- * The Universal Editor placeholder for a card just added (no image or text yet). It keeps the
- * row's instrumentation so it can be selected.
- * @param {Element} row
+ * Builds one card from an offer's row: an image cell and a text cell.
+ * @param {Element} row See offerRow
+ * @param {boolean} eager
  * @returns {HTMLElement}
  */
-function placeholderCard(row) {
-  const card = el('div', 'carousel-cards-card carousel-cards-card-empty');
-  moveInstrumentation(row, card);
-  const media = el('div', 'carousel-cards-media');
-  const text = el('p', 'carousel-cards-placeholder');
-  text.textContent = 'New card: add an image and text';
-  media.append(text);
-  card.append(media);
+function buildCard(row, eager) {
+  const [mediaCell, textCell] = row.children;
+  const card = el('div', 'carousel-cards-card');
+  const img = mediaCell.querySelector('img');
+  if (img) {
+    const media = el('div', 'carousel-cards-media');
+    media.append(optimize(img, eager));
+    card.append(media);
+  }
+  card.append(buildBody(textCell));
   return card;
 }
 
 /**
- * Builds one card from an authored row: an image cell and a text cell, in either order. A row
- * without an image or text is skipped, except in Universal Editor (a placeholder card).
- * @param {Element} row
- * @param {boolean} eager
- * @returns {HTMLElement|null}
+ * The authored fields, one per row (Universal Editor: Offers endpoint, Offer link text, Button
+ * link and label): the endpoint is the row with a JSON address, the button the row with any
+ * other link, the link text the row with plain text. Order and empty fields don't matter. Each
+ * field is a row of one cell: rows of more cells or with an image (cards and buttons authored in
+ * the block before its offers came from the endpoint) are left out.
+ * @param {Element} block
+ * @returns {{ endpoint: string, linkText: string, button: HTMLElement|null }}
  */
-function buildCard(row, eager) {
-  const cells = [...row.children];
-  const mediaCell = cells.find((c) => isImageOnly(c));
-  const textCell = cells.find((c) => c !== mediaCell && c.textContent.trim());
-  if (!mediaCell && !textCell) {
-    // a card just added in the Universal Editor is empty: show a placeholder there so it can be
-    // selected and filled in (only editor rows carry data-aue-*, the live site skips it)
-    return row.hasAttribute('data-aue-resource') ? placeholderCard(row) : null;
-  }
-  const card = el('div', 'carousel-cards-card');
-  moveInstrumentation(row, card);
-  const { tag, body } = textCell ? buildBody(textCell) : { tag: '', body: null };
-  const img = mediaCell?.querySelector('img');
-  if (img) {
-    const media = el('div', 'carousel-cards-media');
-    moveInstrumentation(mediaCell, media);
-    media.append(optimize(img, eager));
-    if (tag) {
-      const pill = el('span', 'carousel-cards-tag');
-      pill.textContent = tag;
-      media.append(pill);
+function readFields(block) {
+  const fields = { endpoint: '', linkText: '', button: null };
+  [...block.children].forEach((row) => {
+    if (row.children.length !== 1 || row.querySelector('picture, img')) return;
+    const cell = row.firstElementChild;
+    const text = cell.textContent.trim();
+    const href = cell.querySelector('a[href]')?.getAttribute('href') || '';
+    if (!fields.endpoint && (JSON_ADDRESS.test(href) || JSON_ADDRESS.test(text))) {
+      fields.endpoint = JSON_ADDRESS.test(href) ? href : text;
+    } else if (href && !fields.button) {
+      fields.button = buildButtonFromRow(row, BUTTON_DEFAULT);
+    } else if (text && !fields.linkText) {
+      fields.linkText = text;
     }
-    card.append(media);
+  });
+  return fields;
+}
+
+/**
+ * An offer as a card's row (an image cell, then a text cell: the title as a heading, the
+ * description, the link to the offer page). Without a link text, the title links to the offer.
+ * @param {Object} offer See scripts/offers.js readOffers
+ * @param {string} linkText
+ * @returns {HTMLElement}
+ */
+function offerRow(offer, linkText) {
+  const row = el('div');
+  const media = el('div');
+  if (offer.image) {
+    // (decorative: the card's title says what it is, as on the offers page)
+    const img = el('img');
+    img.src = offer.image;
+    img.alt = '';
+    media.append(img);
   }
-  if (body) card.append(body);
-  return card;
+  const text = el('div');
+  const title = el('h3');
+  const link = el('a');
+  link.href = offer.path;
+  if (linkText) {
+    title.textContent = offer.title;
+    link.textContent = linkText;
+  } else {
+    link.textContent = offer.title;
+    title.append(link);
+  }
+  text.append(title);
+  if (offer.description) {
+    const description = el('p');
+    description.textContent = offer.description;
+    text.append(description);
+  }
+  if (linkText) {
+    const line = el('p');
+    line.append(link);
+    text.append(line);
+  }
+  row.append(media, text);
+  return row;
+}
+
+/**
+ * The endpoint's homepage offers (showOnHomepage true), newest first, as card rows.
+ * @param {string} url
+ * @param {string} linkText
+ * @returns {Promise<HTMLElement[]>}
+ */
+async function offerRows(url, linkText) {
+  const offers = newestFirst(readOffers(await fetchRows(url)))
+    .filter((offer) => offer.showOnHomepage);
+  return offers.map((offer) => offerRow(offer, linkText));
 }
 
 /**
@@ -333,16 +340,36 @@ function setupCarousel(block, stage, viewport, list) {
 }
 
 /**
- * Draws the carousel: its cards, the arrows when there's more than one, and the buttons below
- * them.
- * @param {HTMLElement} block
- * @param {HTMLElement[]} cards
- * @param {HTMLElement[]} buttons
+ * A card's placeholder while the offers load: the image's place and two lines, shimmering (the
+ * site's .skeleton); hidden from screen readers.
+ * @returns {HTMLElement}
  */
-function render(block, cards, buttons) {
+function placeholderCard() {
+  const card = el('div', 'carousel-cards-card is-placeholder');
+  const body = el('div', 'carousel-cards-body');
+  body.append(el('span', 'carousel-cards-bone skeleton'), el('span', 'carousel-cards-bone skeleton'));
+  card.append(el('div', 'carousel-cards-media skeleton'), body);
+  return card;
+}
+
+/**
+ * Draws the carousel: its cards (from the offers' rows), the arrows when there's more than one,
+ * and the button below them. With `placeholders`, those cards instead and no carousel yet (the
+ * offers are loading).
+ * @param {HTMLElement} block
+ * @param {Element[]} rows The offers' rows
+ * @param {HTMLElement|null} button
+ * @param {{ eager: boolean, placeholders?: HTMLElement[] }} options
+ */
+function render(block, rows, button, { eager, placeholders }) {
   // plain containers: each card is a carousel slide (role group), which a list item can't be
   const list = el('div', 'carousel-cards-list');
-  list.append(...cards);
+  if (placeholders) {
+    list.append(...placeholders);
+    list.setAttribute('aria-hidden', 'true');
+  } else {
+    rows.forEach((row) => list.append(buildCard(row, eager && list.children.length < 2)));
+  }
   // the stage keeps the source's 50px side gutters for the arrows
   const stage = el('div', 'carousel-cards-stage');
   const viewport = el('div', 'carousel-cards-viewport');
@@ -352,46 +379,61 @@ function render(block, cards, buttons) {
   block.setAttribute('role', 'region');
   block.setAttribute('aria-roledescription', 'carousel');
   const heading = block.closest('.section')?.querySelector('.default-content-wrapper :is(h1, h2, h3)');
-  block.setAttribute('aria-label', heading?.textContent.trim() || 'Cards');
-  cards.forEach((card, i, all) => {
-    card.setAttribute('role', 'group');
-    card.setAttribute('aria-roledescription', 'slide');
-    card.setAttribute('aria-label', `${i + 1} of ${all.length}`);
-  });
-  if (cards.length > 1) setupCarousel(block, stage, viewport, list);
+  block.setAttribute('aria-label', heading?.textContent.trim() || 'Offers');
+  if (!placeholders) {
+    [...list.children].forEach((card, i, all) => {
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-roledescription', 'slide');
+      card.setAttribute('aria-label', `${i + 1} of ${all.length}`);
+    });
+    if (list.children.length > 1) setupCarousel(block, stage, viewport, list);
+  }
 
-  // optional buttons, centred below the cards (source "Explore Latest Offers")
-  if (buttons.length) {
+  // the optional button, centred below the cards (source "Explore Latest Offers")
+  if (button) {
     const actions = el('div', 'carousel-cards-actions');
-    actions.append(...buttons);
+    actions.append(button);
     block.append(actions);
   }
 }
 
 /**
- * Decorates the carousel cards block: every card is authored in the block (a Card item: image
- * and text), then the optional buttons below them (Button items, or a nested Buttons table).
+ * Universal Editor only (the live site shows nothing): why no offers show, in the cards' place.
+ * @param {HTMLElement} block
+ * @param {string} text
+ */
+function showNotice(block, text) {
+  if (!block.hasAttribute('data-aue-resource')) return;
+  const notice = el('p', 'carousel-cards-notice');
+  notice.textContent = text;
+  block.querySelector('.carousel-cards-stage')?.after(notice);
+}
+
+/**
+ * Decorates the offers carousel: the homepage offers (showOnHomepage) of the authored endpoint,
+ * newest first, each card linking to its offer page with the authored link text, then the
+ * optional button below them. The offers load in the background (the page doesn't wait for
+ * them): placeholder cards hold the carousel's place meanwhile.
  * @param {Element} block The carousel-cards block element
  */
 export default function decorate(block) {
   const eager = !!block.closest('main > .section:first-child');
-  const buttons = [];
-  const cards = [];
-  [...block.children].forEach((row) => {
-    const nested = readNestedButtons(row, BUTTON_DEFAULT);
-    if (nested) {
-      buttons.push(...nested);
-    } else if (isButtonRow(row)) {
-      // a Button item (Universal Editor): a link and its style words
-      const button = buildButtonFromRow(row, BUTTON_DEFAULT);
-      if (button) {
-        moveInstrumentation(row, button);
-        buttons.push(button);
-      }
-    } else {
-      const card = buildCard(row, eager && cards.length < 2);
-      if (card) cards.push(card);
-    }
-  });
-  render(block, cards, buttons);
+  const { endpoint, linkText, button } = readFields(block);
+  // a path or full address on this site (see scripts/offers.js), else this language site's offers
+  const url = toSourceUrl(endpoint || defaultOffersSource());
+  const placeholders = Array.from({ length: PLACEHOLDERS }, placeholderCard);
+  render(block, [], button, { eager, placeholders });
+  block.setAttribute('aria-busy', 'true');
+  (url ? offerRows(url, linkText) : Promise.reject(new Error('not an address on this site')))
+    .then((rows) => {
+      render(block, rows, button, { eager });
+      if (!rows.length) showNotice(block, `No homepage offers in ${url}`);
+    })
+    .catch((error) => {
+      // eslint-disable-next-line no-console
+      console.error(`carousel-cards: couldn't load the offers of "${endpoint || url}" (${error.message})`);
+      render(block, [], button, { eager });
+      showNotice(block, `The offers couldn't be loaded from ${endpoint || url} (${error.message}).`);
+    })
+    .finally(() => block.removeAttribute('aria-busy'));
 }

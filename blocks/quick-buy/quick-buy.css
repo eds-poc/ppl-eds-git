@@ -79,23 +79,6 @@
   background-color: var(--color-background);
 }
 
-/* Universal Editor only: a pass the page can't show yet (no product code, or not in the passes
-   service) keeps a dashed card with a note, so it can be selected and fixed */
-.quick-buy-card.is-unavailable {
-  justify-content: center;
-  min-height: 240px;
-  border-style: dashed;
-  border-color: var(--color-border);
-}
-
-.quick-buy-note {
-  margin: 0;
-  padding: var(--spacing-7) var(--spacing-6);
-  color: var(--color-brand-primary);
-  font-size: var(--font-size-xs);
-  text-align: center;
-}
-
 .quick-buy-tag {
   position: absolute;
   top: var(--spacing-4);

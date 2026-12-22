@@ -480,6 +480,19 @@ main > .section:has(> .columns-wrapper > .columns.social.space-above) {
   transform: scale(1.1);
 }
 
+/* Universal Editor only: a newly added column without an image yet */
+.columns.media-image .columns-media-image-item-empty .columns-media-image-card {
+  flex-direction: column;
+  border: 2px dashed var(--color-border);
+}
+
+.columns.media-image .columns-media-image-placeholder {
+  margin: 0;
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 .columns.media-image .columns-media-image-card picture {
   display: contents;
 }

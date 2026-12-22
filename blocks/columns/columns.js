@@ -16,25 +16,93 @@ function el(tag, className) {
 }
 
 /**
+ * The Universal Editor component (e.g. the image or the button) an element of a cell belongs to:
+ * its closest instrumented ancestor inside the cell. Null outside the editor.
+ * @param {Element} node
+ * @param {Element} cell
+ * @returns {Element|null}
+ */
+function componentOf(node, cell) {
+  const owner = node.parentElement?.closest('[data-aue-resource]');
+  return owner && owner !== cell && cell.contains(owner) ? owner : null;
+}
+
+/**
+ * Removes the Universal Editor instrumentation from an element and its descendants (slider
+ * copies must not claim to be the authored components).
+ * @param {Element} root
+ */
+function stripInstrumentation(root) {
+  [root, ...root.querySelectorAll('*')].forEach((node) => {
+    [...node.attributes]
+      .filter(({ name }) => name.startsWith('data-aue-') || name.startsWith('data-richtext-'))
+      .forEach(({ name }) => node.removeAttribute(name));
+  });
+}
+
+/**
+ * The element holding a cell's Universal Editor column instrumentation: the cell itself, or,
+ * for a cell without block content (e.g. an empty column), the <p> that aem.js wraps its text in
+ * and moves the instrumentation to. Null outside the editor.
+ * @param {Element} cell
+ * @returns {Element|null}
+ */
+function columnOf(cell) {
+  if (cell.hasAttribute('data-aue-resource')) return cell;
+  const wrapper = cell.firstElementChild;
+  return wrapper?.matches('p[data-aue-resource]') && !wrapper.querySelector('picture') ? wrapper : null;
+}
+
+/**
  * Builds one image card from an authored cell: its picture, linked when the author linked the
- * image (or, as a fallback, put a link next to it). Cells without an image are skipped.
+ * image (or, as a fallback, put a link next to it). Cells without an image are skipped, except
+ * in Universal Editor, where they stay as empty cards so authors can select them and add an image.
+ * The card stands for its column, and the image and button components keep their
+ * instrumentation: the image on the img (the picture has no box), the button on the link.
  * @param {Element} cell
  * @returns {HTMLLIElement|null}
  */
 function buildImage(cell) {
   const picture = cell.querySelector('picture');
-  if (!picture) return null;
+  const column = columnOf(cell);
+  if (!picture) {
+    // a column just added in the Universal Editor has no image yet: show a placeholder there so
+    // it can be selected and filled in (only editor cells carry data-aue-*, the live site skips it)
+    if (!column) return null;
+    const item = el('li', 'columns-media-image-item columns-media-image-item-empty');
+    moveInstrumentation(column, item);
+    const card = el('div', 'columns-media-image-card');
+    // anything already added (e.g. the button) stays editable; an empty column gets a hint
+    const content = [...cell.childNodes].filter((n) => (n.nodeType === Node.ELEMENT_NODE
+      ? n.childElementCount || n.textContent.trim() : n.textContent.trim()));
+    if (content.length) {
+      card.append(...content);
+    } else {
+      const hint = el('p', 'columns-media-image-placeholder');
+      hint.textContent = 'New column: add an image';
+      card.append(hint);
+    }
+    item.append(card);
+    return item;
+  }
   const item = el('li', 'columns-media-image-item');
+  if (column) moveInstrumentation(column, item);
+  const img = picture.querySelector('img');
+  const imageComponent = componentOf(picture, cell);
+  if (imageComponent && img) moveInstrumentation(imageComponent, img);
   const link = picture.closest('a[href]') || cell.querySelector('a[href]');
   let card;
   if (link) {
+    const buttonComponent = componentOf(link, cell);
+    if (buttonComponent && buttonComponent !== link) moveInstrumentation(buttonComponent, link);
     // the image is the link; its accessible name is the image alt text, also shown as the tooltip
-    const name = picture.querySelector('img')?.alt;
+    const name = img?.alt;
     // (decorateButtons titles links with their text, which is blank for an image link)
     if (!link.title.trim() && name) link.title = name;
     link.className = 'columns-media-image-card columns-media-image-link';
     link.replaceChildren(picture);
     card = applyButtonAction(link);
+    if (card !== link) moveInstrumentation(link, card);
   } else {
     card = el('div', 'columns-media-image-card');
     card.append(picture);
@@ -113,6 +181,7 @@ function setupSlider(block, viewport, list, label) {
     enabled = true;
     const copy = () => images.map((image) => {
       const clone = image.cloneNode(true);
+      stripInstrumentation(clone);
       clone.classList.add('is-clone');
       clone.setAttribute('aria-hidden', 'true');
       return clone;
@@ -247,10 +316,7 @@ function decorateMediaImage(block) {
   [...block.children].forEach((row) => {
     [...row.children].forEach((cell) => {
       const image = buildImage(cell);
-      if (!image) return;
-      // the image card stands for its column (Universal Editor)
-      moveInstrumentation(cell, image);
-      list.append(image);
+      if (image) list.append(image);
     });
   });
   const viewport = el('div', 'columns-media-image-viewport');

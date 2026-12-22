@@ -1753,41 +1753,6 @@
     ]
   },
   {
-    "id": "carousel-cards",
-    "fields": [
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "endpoint",
-        "label": "Offers endpoint",
-        "description": "The offers JSON on this site, e.g. /en-uk-offers.json?limit=10000 (empty: this language site's offers)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "linkLabel",
-        "label": "Offer link text",
-        "description": "The link on each card to its offer page, e.g. Explore Offer (empty: the title is the link)",
-        "value": ""
-      },
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "button",
-        "label": "Button link"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "buttonText",
-        "label": "Button label",
-        "description": "e.g. Explore Latest Offers",
-        "value": ""
-      }
-    ]
-  },
-  {
     "id": "checkout-text",
     "fields": [
       {
@@ -3211,6 +3176,41 @@
         "valueType": "number",
         "name": "page-size",
         "label": "Page size (offers per page; empty: 10)"
+      }
+    ]
+  },
+  {
+    "id": "offers-carousel",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "endpoint",
+        "label": "Offers endpoint",
+        "description": "The offers JSON on this site, e.g. /en-uk-offers.json?limit=10000 (empty: this language site's offers)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkLabel",
+        "label": "Offer link text",
+        "description": "The link on each card to its offer page, e.g. Explore Offer (empty: the title is the link)",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "button",
+        "label": "Button link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "buttonText",
+        "label": "Button label",
+        "description": "e.g. Explore Latest Offers",
+        "value": ""
       }
     ]
   },

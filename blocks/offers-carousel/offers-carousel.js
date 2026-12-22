@@ -45,17 +45,17 @@ function optimize(img, eager) {
  * @returns {HTMLElement}
  */
 function buildBody(cell) {
-  const body = el('div', 'carousel-cards-body');
-  const description = el('div', 'carousel-cards-description');
+  const body = el('div', 'offers-carousel-body');
+  const description = el('div', 'offers-carousel-description');
   let link = null;
   [...cell.children].forEach((child) => {
     const a = child.querySelector('a[href]');
     if (child.matches(HEADINGS)) {
-      child.classList.add('carousel-cards-title');
+      child.classList.add('offers-carousel-title');
       body.append(child);
     } else if (a && child.textContent.trim() === a.textContent.trim() && !link) {
       link = child;
-      child.className = 'carousel-cards-link';
+      child.className = 'offers-carousel-link';
     } else {
       description.append(child);
     }
@@ -73,10 +73,10 @@ function buildBody(cell) {
  */
 function buildCard(row, eager) {
   const [mediaCell, textCell] = row.children;
-  const card = el('div', 'carousel-cards-card');
+  const card = el('div', 'offers-carousel-card');
   const img = mediaCell.querySelector('img');
   if (img) {
-    const media = el('div', 'carousel-cards-media');
+    const media = el('div', 'offers-carousel-media');
     media.append(optimize(img, eager));
     card.append(media);
   }
@@ -172,7 +172,7 @@ async function offerRows(url, linkText) {
  * @returns {HTMLButtonElement}
  */
 function arrow(dir) {
-  const btn = el('button', `carousel-cards-${dir}`);
+  const btn = el('button', `offers-carousel-${dir}`);
   btn.type = 'button';
   btn.setAttribute('aria-label', dir === 'prev' ? 'Previous cards' : 'Next cards');
   return btn;
@@ -195,7 +195,7 @@ function setupCarousel(block, stage, viewport, list) {
   const next = arrow('next');
   stage.append(prev, next);
 
-  const perView = () => parseInt(getComputedStyle(block).getPropertyValue('--cc-per-view'), 10) || 1;
+  const perView = () => parseInt(getComputedStyle(block).getPropertyValue('--oc-per-view'), 10) || 1;
   let enabled = false;
   let index = 0; // position of the first visible card in the extended list
   let items = cards;
@@ -281,7 +281,7 @@ function setupCarousel(block, stage, viewport, list) {
   prev.addEventListener('click', () => go(-1));
   next.addEventListener('click', () => go(1));
   block.addEventListener('keydown', (e) => {
-    if (!enabled || e.target.closest('.carousel-cards-viewport') === null) return;
+    if (!enabled || e.target.closest('.offers-carousel-viewport') === null) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
   });
@@ -345,10 +345,10 @@ function setupCarousel(block, stage, viewport, list) {
  * @returns {HTMLElement}
  */
 function placeholderCard() {
-  const card = el('div', 'carousel-cards-card is-placeholder');
-  const body = el('div', 'carousel-cards-body');
-  body.append(el('span', 'carousel-cards-bone skeleton'), el('span', 'carousel-cards-bone skeleton'));
-  card.append(el('div', 'carousel-cards-media skeleton'), body);
+  const card = el('div', 'offers-carousel-card is-placeholder');
+  const body = el('div', 'offers-carousel-body');
+  body.append(el('span', 'offers-carousel-bone skeleton'), el('span', 'offers-carousel-bone skeleton'));
+  card.append(el('div', 'offers-carousel-media skeleton'), body);
   return card;
 }
 
@@ -363,7 +363,7 @@ function placeholderCard() {
  */
 function render(block, rows, button, { eager, placeholders }) {
   // plain containers: each card is a carousel slide (role group), which a list item can't be
-  const list = el('div', 'carousel-cards-list');
+  const list = el('div', 'offers-carousel-list');
   if (placeholders) {
     list.append(...placeholders);
     list.setAttribute('aria-hidden', 'true');
@@ -371,8 +371,8 @@ function render(block, rows, button, { eager, placeholders }) {
     rows.forEach((row) => list.append(buildCard(row, eager && list.children.length < 2)));
   }
   // the stage keeps the source's 50px side gutters for the arrows
-  const stage = el('div', 'carousel-cards-stage');
-  const viewport = el('div', 'carousel-cards-viewport');
+  const stage = el('div', 'offers-carousel-stage');
+  const viewport = el('div', 'offers-carousel-viewport');
   viewport.append(list);
   stage.append(viewport);
   block.replaceChildren(stage);
@@ -391,7 +391,7 @@ function render(block, rows, button, { eager, placeholders }) {
 
   // the optional button, centred below the cards (source "Explore Latest Offers")
   if (button) {
-    const actions = el('div', 'carousel-cards-actions');
+    const actions = el('div', 'offers-carousel-actions');
     actions.append(button);
     block.append(actions);
   }
@@ -404,9 +404,9 @@ function render(block, rows, button, { eager, placeholders }) {
  */
 function showNotice(block, text) {
   if (!block.hasAttribute('data-aue-resource')) return;
-  const notice = el('p', 'carousel-cards-notice');
+  const notice = el('p', 'offers-carousel-notice');
   notice.textContent = text;
-  block.querySelector('.carousel-cards-stage')?.after(notice);
+  block.querySelector('.offers-carousel-stage')?.after(notice);
 }
 
 /**
@@ -414,7 +414,7 @@ function showNotice(block, text) {
  * newest first, each card linking to its offer page with the authored link text, then the
  * optional button below them. The offers load in the background (the page doesn't wait for
  * them): placeholder cards hold the carousel's place meanwhile.
- * @param {Element} block The carousel-cards block element
+ * @param {Element} block The offers-carousel block element
  */
 export default function decorate(block) {
   const eager = !!block.closest('main > .section:first-child');
@@ -431,7 +431,7 @@ export default function decorate(block) {
     })
     .catch((error) => {
       // eslint-disable-next-line no-console
-      console.error(`carousel-cards: couldn't load the offers of "${endpoint || url}" (${error.message})`);
+      console.error(`offers-carousel: couldn't load the offers of "${endpoint || url}" (${error.message})`);
       render(block, [], button, { eager });
       showNotice(block, `The offers couldn't be loaded from ${endpoint || url} (${error.message}).`);
     })

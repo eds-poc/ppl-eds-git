@@ -1,4 +1,4 @@
-# Carousel Cards
+# Offers Carousel
 
 A carousel of offer cards loaded from an offers JSON (an Edge Delivery query index), with an
 optional button below it (source: the home page's "Explore Latest Offers" section).

@@ -32,6 +32,16 @@ names, the sections are read in this order:
      The parent line can be plain text.
    - Lounge-type badges go after a link as icons: `[Beijing (PEK/PKX)](/en-uk/find/…) :railway-lounge-white:`
      (`:airport-dining-white:` for airport dining). They are labelled from the icon name for screen readers.
+   - **A generated Locations menu:** instead of typing the regions, countries and cities, put one
+     nested line under Locations that links to the language's find locations sheet:
+     `[Locations](/data/find-locations-en-uk)`. The header replaces that line's list (the line
+     and any authored regions next to it) with the regions, countries and cities in the sheet (written by the location sync from the location content
+     fragments, see `tools/find-sync/README.md`), in the sheet's `order`, then by name in the
+     page's language, with each city's badge from its `icon`. Add `#levels=4` to the link to show
+     airports under the cities (default `#levels=3`). Items switched off for that language are not
+     in the sheet, so they are not in the menu. If the sheet can't be read (e.g. in the Universal
+     Editor, or before the first sync), that line is dropped and any authored regions next to it
+     are shown instead (a fallback); with none, Locations is dropped too.
 3. **Actions:** one link per line.
    - **Bold** links are buttons: `**[Your Destination Before Departure](/en-uk/your-destination-before-departure)**`,
      `**[Book Now](#book-now)**`. With two or more, the first is the phone bar above the header.

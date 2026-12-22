@@ -7,7 +7,10 @@ import {
 import { CURRENCY_EVENT, getCurrency } from '../../scripts/currency.js';
 import { getLoggedInUser } from '../../scripts/logged-in-user.js';
 import { getDefaultSharedPagePath, getSharedPagePath, translate } from '../../scripts/i18n.js';
-import { setIconSources } from '../../scripts/icons.js';
+import { decorateIcons, setIconSources } from '../../scripts/icons.js';
+import {
+  findLocationTree, findSheetPath, findSheetSite, readFindLocations,
+} from '../../scripts/find-locations.js';
 import { cartCount, onCartChange } from '../../scripts/cart-state.js';
 
 // desktop layout from 1200px, as the source (webslidemenu breakpoint)
@@ -268,6 +271,78 @@ function drillPanel(li, closeAll) {
   const first = buildPage(children(li), null);
   panel.open = () => { panel.hidden = false; show(first); };
   return panel;
+}
+
+/**
+ * A Locations menu item from a find sheet node: a link for a page without children shown, else
+ * its name with its children (a city that has a page and shows its airports gets its own link
+ * first). A region or country with nothing under it is left out.
+ * @param {Object} node From findLocationTree
+ * @returns {HTMLLIElement|null}
+ */
+function locationItem(node) {
+  const li = el('li');
+  const kids = node.children.map(locationItem).filter(Boolean);
+  const hasPage = !['region', 'country'].includes(node.type);
+  const link = () => {
+    const a = el('a');
+    a.href = node.path;
+    a.textContent = node.name;
+    return a;
+  };
+  const badge = () => {
+    const icon = el('span', `icon icon-${node.icon}-white`);
+    return icon;
+  };
+  if (!kids.length) {
+    if (!hasPage) return null;
+    li.append(link());
+    if (node.icon) li.append(badge());
+    return li;
+  }
+  const label = el('p');
+  label.textContent = node.name;
+  const list = el('ul');
+  if (hasPage) {
+    const own = el('li');
+    own.append(link());
+    if (node.icon) own.append(badge());
+    list.append(own);
+  }
+  list.append(...kids);
+  li.append(label, list);
+  return li;
+}
+
+/**
+ * Fills the menu lists that link to a find sheet (the Locations item's sub-list, e.g.
+ * `[Locations](/data/find-locations-en-uk)`, optionally `#levels=5`) with the sheet's regions,
+ * countries and cities (and airports and lounges, by levels). Without rows (no sheet, or it can't
+ * be read) the sheet link is dropped and any list still authored next to it stays; with nothing
+ * left, the item is left out.
+ * @param {HTMLElement} section The nav page's menu section
+ */
+async function expandFindMenus(section) {
+  const markers = [...section.querySelectorAll('li a[href]')]
+    .filter((a) => findSheetSite(a.getAttribute('href')) && a.closest('li')?.parentElement?.closest('li'));
+  await Promise.all(markers.map(async (a) => {
+    const href = a.getAttribute('href');
+    const marker = a.closest('li');
+    const list = marker.parentElement;
+    const owner = list.closest('li');
+    const levels = Number(href.match(/#.*levels=(\d)/)?.[1]) || 3;
+    const rows = await readFindLocations(findSheetPath(findSheetSite(href)));
+    const items = findLocationTree(rows, levels).map(locationItem).filter(Boolean);
+    if (!items.length) {
+      marker.remove();
+      if (!list.querySelector('li')) owner.remove();
+      return;
+    }
+    const generated = el('ul');
+    generated.append(...items);
+    decorateIcons(generated);
+    list.replaceWith(generated);
+  }));
 }
 
 /**
@@ -629,6 +704,8 @@ export default async function decorate(block) {
   const nav = el('nav', 'header-nav');
   nav.id = nextId('nav');
   nav.setAttribute('aria-label', translate('mainNav'));
+  // the Locations menu from the find sheet, when the nav links to one
+  if (navSection) await expandFindMenus(navSection);
   const { menu, drills } = navSection ? buildMenu(navSection, header) : { menu: el('ul', 'header-menu'), drills: [] };
   nav.append(menu);
   const menuFooter = buildMenuFooter(footerSection);

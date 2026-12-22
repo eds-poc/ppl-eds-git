@@ -1,0 +1,59 @@
+{
+  "author": "https://author-p243461-e2407510.adobeaemcloud.com",
+  "root": "/content/dam/ppl-eds/find",
+  "master": "en",
+  "findFolder": "find",
+  "sheetPrefix": "/data/find-locations-",
+  "modelsFolder": "/conf/ppl-eds-git",
+  "sites": {
+    "ppl-eds-git": {
+      "org": "eds-poc",
+      "site": "ppl-eds-git",
+      "ref": "main",
+      "authorFolder": "/content/ppl-eds-git"
+    },
+    "ppl-eds": {
+      "org": "aem-plazapremiumloungemanagementli",
+      "site": "ppl-eds",
+      "ref": "main",
+      "authorFolder": "/content/ppl-eds"
+    }
+  },
+  "languages": [
+    {
+      "site": "en-uk",
+      "dam": "en",
+      "missing": "fallback",
+      "cityTitle": "Lounges in {name}",
+      "airportTitle": "{name}"
+    },
+    {
+      "site": "zh-cn",
+      "dam": "zh-cn",
+      "missing": "fallback",
+      "cityTitle": "{name}机场贵宾室",
+      "airportTitle": "{name}"
+    },
+    {
+      "site": "zh-hk",
+      "dam": "zh-hk",
+      "missing": "fallback",
+      "cityTitle": "{name}機場貴賓室",
+      "airportTitle": "{name}"
+    },
+    {
+      "site": "ja-jp",
+      "dam": "ja-jp",
+      "missing": "fallback",
+      "cityTitle": "{name}のラウンジ",
+      "airportTitle": "{name}"
+    },
+    {
+      "site": "pt-br",
+      "dam": "pt-br",
+      "missing": "fallback",
+      "cityTitle": "Salas VIP em {name}",
+      "airportTitle": "{name}"
+    }
+  ]
+}

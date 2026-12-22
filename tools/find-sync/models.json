@@ -1,0 +1,282 @@
+{
+  "configurationFolder": "/conf/ppl-eds-git",
+  "status": "enabled",
+  "models": [
+    {
+      "name": "Find Region",
+      "technicalName": "find-region",
+      "description": "A region of the Locations menu (e.g. Asia Pacific). In the page address, no page of its own. Its folder name is its URL part.",
+      "fields": [
+        {
+          "type": "text",
+          "name": "displayName",
+          "label": "Display name",
+          "required": true,
+          "translatable": true,
+          "description": "The name in the menu and on the page, in this fragment's language, e.g. Asia Pacific."
+        },
+        {
+          "type": "text",
+          "name": "regionCode",
+          "label": "Region code",
+          "required": true,
+          "translatable": false,
+          "description": "e.g. AP. Read from the English master; the value in a language copy is ignored."
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by display name. Read from the English master."
+        },
+        {
+          "type": "boolean",
+          "name": "active",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it. In the English master: in every language. In a language copy: in that language only."
+        }
+      ]
+    },
+    {
+      "name": "Find Country",
+      "technicalName": "find-country",
+      "description": "A country under a region. In the page address, no page of its own. Its folder name is its URL part.",
+      "fields": [
+        {
+          "type": "text",
+          "name": "displayName",
+          "label": "Display name",
+          "required": true,
+          "translatable": true,
+          "description": "The name in the menu and on the page, in this fragment's language, e.g. Chinese Mainland."
+        },
+        {
+          "type": "text",
+          "name": "countryCode",
+          "label": "Country code",
+          "required": true,
+          "translatable": false,
+          "description": "e.g. CH. Read from the English master; the value in a language copy is ignored."
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by display name. Read from the English master."
+        },
+        {
+          "type": "boolean",
+          "name": "active",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it. In the English master: in every language. In a language copy: in that language only."
+        }
+      ]
+    },
+    {
+      "name": "Find City",
+      "technicalName": "find-city",
+      "description": "A city under a country: a page listing its lounges. Its folder name is its URL part.",
+      "fields": [
+        {
+          "type": "text",
+          "name": "displayName",
+          "label": "Display name",
+          "required": true,
+          "translatable": true,
+          "description": "The name in the menu and on the page, in this fragment's language, e.g. Beijing (PEK/PKX)."
+        },
+        {
+          "type": "text",
+          "name": "cityCode",
+          "label": "City code",
+          "required": true,
+          "translatable": false,
+          "description": "The properties service city code, e.g. CNPEK. Read from the English master; the value in a language copy is ignored."
+        },
+        {
+          "type": "enumeration",
+          "name": "icon",
+          "label": "Icon",
+          "hint": "select",
+          "defaultValue": "none",
+          "values": [
+            {
+              "key": "None",
+              "value": "none"
+            },
+            {
+              "key": "Railway lounge",
+              "value": "railway-lounge"
+            },
+            {
+              "key": "Airport dining",
+              "value": "airport-dining"
+            }
+          ],
+          "description": "The badge after the city in the Locations menu. Read from the English master."
+        },
+        {
+          "type": "text",
+          "name": "seoTitle",
+          "label": "SEO title",
+          "translatable": true,
+          "description": "Optional page title; without one: \"Lounges in <display name>\" in each language."
+        },
+        {
+          "type": "long-text",
+          "name": "seoDescription",
+          "label": "SEO description",
+          "mimeType": "text/plain",
+          "translatable": true,
+          "description": "Optional page description for search results."
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by display name. Read from the English master."
+        },
+        {
+          "type": "boolean",
+          "name": "active",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it. In the English master: in every language. In a language copy: in that language only."
+        }
+      ]
+    },
+    {
+      "name": "Find Airport",
+      "technicalName": "find-airport",
+      "description": "An airport or rail station under a city: a page listing its lounges.",
+      "fields": [
+        {
+          "type": "text",
+          "name": "displayName",
+          "label": "Display name",
+          "required": true,
+          "translatable": true,
+          "description": "The name in the menu and on the page, in this fragment's language, e.g. Beijing Daxing International Airport (PKX)."
+        },
+        {
+          "type": "text",
+          "name": "iataCode",
+          "label": "IATA code",
+          "required": true,
+          "translatable": false,
+          "description": "The airport or station code, e.g. PKX. Read from the English master; the value in a language copy is ignored."
+        },
+        {
+          "type": "text",
+          "name": "pageName",
+          "label": "Page name",
+          "required": true,
+          "translatable": false,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport",
+          "description": "The last part of the page address, e.g. beijing-daxing-international-airport. Read from the English master."
+        },
+        {
+          "type": "text",
+          "name": "seoTitle",
+          "label": "SEO title",
+          "translatable": true,
+          "description": "The page title (browser tab, search results)."
+        },
+        {
+          "type": "long-text",
+          "name": "seoDescription",
+          "label": "SEO description",
+          "mimeType": "text/plain",
+          "translatable": true,
+          "description": "The page description for search results."
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by display name. Read from the English master."
+        },
+        {
+          "type": "boolean",
+          "name": "active",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it. In the English master: in every language. In a language copy: in that language only."
+        }
+      ]
+    },
+    {
+      "name": "Find Lounge",
+      "technicalName": "find-lounge",
+      "description": "A lounge (property) under an airport: its page, with the booking panel.",
+      "fields": [
+        {
+          "type": "text",
+          "name": "propertyCode",
+          "label": "Property code",
+          "required": true,
+          "translatable": false,
+          "description": "The properties service code, e.g. PRPRTY816. Read from the English master; the value in a language copy is ignored."
+        },
+        {
+          "type": "text",
+          "name": "pageName",
+          "label": "Page name",
+          "required": true,
+          "translatable": false,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport",
+          "description": "The last part of the page address, e.g. china-eastern-v2-vip-lounge. Read from the English master."
+        },
+        {
+          "type": "text",
+          "name": "displayName",
+          "label": "Display name",
+          "required": false,
+          "translatable": true,
+          "description": "Optional: the name in the Locations menu when it shows lounges (the page shows the name from the properties service)."
+        },
+        {
+          "type": "text",
+          "name": "seoTitle",
+          "label": "SEO title",
+          "translatable": true,
+          "description": "The page title (browser tab, search results)."
+        },
+        {
+          "type": "long-text",
+          "name": "seoDescription",
+          "label": "SEO description",
+          "mimeType": "text/plain",
+          "translatable": true,
+          "description": "The page description for search results."
+        },
+        {
+          "type": "text",
+          "name": "seoKeywords",
+          "label": "SEO keywords",
+          "translatable": true,
+          "description": "Optional keywords, separated by commas."
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by display name. Read from the English master."
+        },
+        {
+          "type": "boolean",
+          "name": "active",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it. In the English master: in every language. In a language copy: in that language only."
+        }
+      ]
+    }
+  ]
+}

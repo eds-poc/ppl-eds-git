@@ -1,0 +1,7 @@
+{
+  "env": { "node": true, "browser": false },
+  "rules": {
+    "import/extensions": ["error", { "js": "always", "mjs": "always" }],
+    "import/prefer-default-export": "off"
+  }
+}

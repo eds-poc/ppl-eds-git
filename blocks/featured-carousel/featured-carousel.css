@@ -88,6 +88,19 @@
   border-radius: var(--radius-lg);
 }
 
+/* Universal Editor only: a newly added slide without text or an image yet */
+.featured-carousel .featured-carousel-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  margin: 0;
+  padding: var(--spacing-6);
+  border: 2px dashed currentcolor;
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
 /* text: typography by role, independent of the authored heading level */
 .featured-carousel .featured-carousel-content {
   font-size: var(--font-size-lg);
@@ -109,7 +122,8 @@
   margin: 0;
 }
 
-.featured-carousel .featured-carousel-content > p + p {
+/* a paragraph right after a paragraph (marked by the block script) */
+.featured-carousel .featured-carousel-content .featured-carousel-spaced {
   margin-top: 1.4em;
 }
 

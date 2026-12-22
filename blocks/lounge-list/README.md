@@ -14,6 +14,7 @@ A grid of lounge photos with a city label. On desktop (768px and up) every 5 lou
 - **Tall cards:** the 3rd, 8th, 13th lounge and so on become the tall card automatically. To change which lounge is tall, change the row order.
 - **Any number of lounges** works. A group that isn't full fills the left columns.
 - **Order of cells** doesn't matter, and if the label is empty the photo's alt text is used.
+- **Adding a lounge in Universal Editor:** a new lounge starts empty and shows as a dashed "New lounge: add a photo and label" card, so you can select it and fill in the Photo and Label. A lounge left without a photo and label is not shown on the live site.
 - **Heading:** put a heading (e.g. "Explore Our Newest Plaza Premium Lounges") above the table in the same section. It isn't part of the block.
 
 ## Optional buttons (a Buttons table inside the Lounge List)

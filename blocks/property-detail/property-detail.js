@@ -7,7 +7,6 @@ import {
 } from '../../scripts/gtag-datalayer.js';
 import apiUrl from '../../scripts/endpoints.js';
 import { translate } from '../../scripts/i18n.js';
-import { loungeCodeForPath } from '../../scripts/lounge-index.js';
 import openGallery from '../../scripts/gallery.js';
 import { openModal } from '../../scripts/modal-dialog.js';
 import {
@@ -72,8 +71,25 @@ function readParams() {
 }
 
 /**
+ * The block's authored `property-code` (e.g. PRPRTY816): a `property-code | PRPRTY816` row (the
+ * name ignores capitals, spaces and dashes: `Property Code`, `propertycode`), else the Universal
+ * Editor's one-cell row (the field's value) when it's one word. Rows left from before
+ * (`Note title | …`, `signup-button | …`: two cells, other names) are ignored. Read before the
+ * block is emptied; checked by the caller.
+ * @param {HTMLElement} block
+ * @returns {string} the value as authored, without its outer spaces ('' when none)
+ */
+function readCode(block) {
+  const rows = [...block.children].map((row) => [...row.children]);
+  const pair = rows.find((cells) => cells.length >= 2 && toKey(cells[0].textContent).replace(/-/g, '') === 'propertycode');
+  if (pair) return pair[1].textContent.trim();
+  const single = rows.find((cells) => cells.length === 1)?.[0].textContent.trim() || '';
+  return /^\S+$/.test(single) ? single : '';
+}
+
+/**
  * Puts the lounge's code first in the page address (`?propertycode=…`), as the source's links
- * have it, when the page found its lounge another way (the lounge index); no reload.
+ * have it, when the page has its lounge from the block (its authored `property-code`); no reload.
  * @param {string} code
  */
 function writeCode(code) {
@@ -1655,26 +1671,33 @@ async function renderPasses(block, lounge) {
 }
 
 /**
- * Decorates the property detail block: one lounge, loaded from the detail service by the page
- * address's `propertycode` (with `currency`, `adult`, `children`, `date` and `time`), as the
- * source detail pages. The block has no settings (any rows are ignored): everything comes from
- * the service, and the texts from the site's translations. The template page
- * (/{site}/find/lounge) serves any lounge; a lounge's own page (e.g.
- * …/hong-kong-international-airport/departures-near-gate-one) opened without a code takes its
- * lounge from the lounge index (scripts/lounge-index.js).
+ * Decorates the property detail block: one lounge, loaded from the detail service by the block's
+ * authored `property-code` (a lounge's own page, e.g.
+ * …/hong-kong-international-airport/departures-near-gate-one), else by the page address's
+ * `propertycode` (the template page, /{site}/find/lounge, which serves any lounge), with the
+ * address's `currency`, `adult`, `children`, `date` and `time`, as the source detail pages. An
+ * authored code wins over the address's. Its only setting is the code (other rows are ignored):
+ * everything else comes from the service, and the texts from the site's translations.
  * @param {HTMLElement} block The property detail block element
  */
 export default async function decorate(block) {
   const params = readParams();
+  const authored = readCode(block);
   block.replaceChildren();
-  // a lounge's own page opened without its code in the address (e.g. a shared or search link):
-  // the code the lounge index gives this page, written into the address as the source's links
-  if (!params.code && !isTemplatePage()) {
-    params.code = await loungeCodeForPath();
-    if (params.code) writeCode(params.code);
+  // the authored code wins (written first into the address, as the source's links have it); an
+  // invalid one isn't replaced by the address's: nothing is asked for
+  if (authored) {
+    params.code = authored.replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z0-9]+$/.test(params.code)) {
+      showMessage(block, translate('propertyNotFound'), null, `The block's property-code "${authored}" isn't a property code (letters and digits only, e.g. PRPRTY816).`);
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get('propertycode') !== params.code) {
+      writeCode(params.code);
+    }
   }
   if (!/^[A-Z0-9]+$/.test(params.code)) {
-    showMessage(block, translate('propertyNotFound'), null, 'Open this page with a lounge in the address, e.g. ?propertycode=PRPRTY814&currency=HKD, or list this page in the lounge index.');
+    showMessage(block, translate('propertyNotFound'), null, 'Add a property-code to the block (e.g. property-code | PRPRTY816), or open this page with a lounge in the address, e.g. ?propertycode=PRPRTY814&currency=HKD.');
     return;
   }
   // the detail service needs the code and the language (the currency doesn't change its answer)

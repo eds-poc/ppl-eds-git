@@ -14,22 +14,27 @@ A city's lounges, loaded live from the Plaza Premium properties service, as the 
 | city-code | HKHKG |
 | iata-code | HKG |
 
-- **city-code** (required): the code the properties service uses for the city, e.g. `HKHKG`
+Give **a city code, an IATA code or both** (at least one).
+
+- **city-code**: the code the properties service uses for the city, e.g. `HKHKG`
   (Hong Kong) or `SGSIN` (Singapore). Capitals don't matter.
-- **iata-code** (optional): makes the block an **airport listing** (one airport's page, e.g.
+- **iata-code**: makes the block an **airport listing** (one airport's page, e.g.
   `/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport`). The code of
-  one airport or station in that city, e.g. `HKG` (Hong Kong International Airport) or `HKKW`
-  (the West Kowloon rail station). Capitals don't matter. Keep the city's `city-code`: the
-  service needs it.
-  - Only that airport's lounges are shown, then the city's passes, as the source's airport pages
-    (e.g. Hong Kong International Airport: its lounges, then Plaza Premium Lounge Pass). The
-    Airport / Rail Station filter isn't shown (there's one); Service Type and Features stay.
-  - The block asks the service for the whole city and keeps that airport's lounges itself: the
-    service's answer for one airport (`iataCode`) leaves the city's passes out.
+  one airport or station, e.g. `HKG` (Hong Kong International Airport) or `HKKW` (the West
+  Kowloon rail station). Capitals don't matter.
+  - **With the city's `city-code` too:** that airport's lounges, then the city's passes, as the
+    source's airport pages (e.g. Hong Kong International Airport: its lounges, then Plaza Premium
+    Lounge Pass). The block asks the service for the whole city and keeps that airport's lounges
+    itself: the service's answer for one airport (`iataCode`) leaves the city's passes out.
+  - **On its own (no `city-code`):** the service's answer for that airport (`iataCode`): its
+    lounges, without the city's passes.
+  - Either way the Airport / Rail Station filter isn't shown (there's one); Service Type and
+    Features stay.
   - An airport in the page address (`?airport=…`) doesn't change it.
-  - A code with no lounge in the city shows "No lounges found." (the preview site says which
-    code). A value that isn't a code (letters and digits only) is ignored, so the whole city
-    shows (the preview site's browser console says so).
+  - A code with no lounge (in the city) shows "No lounges found." (the preview site says which
+    code). A value that isn't a code (letters and digits only) is ignored (the preview site's
+    browser console says so): with a `city-code` the whole city shows; without one, "No lounges
+    found." and nothing is asked for.
   - **Leave the row out** for a city page: the whole city, as before.
 - **No View button row:** every card has its **View** button (the site's label, as the source:
   View, 查看, 表示, Ver), linking to the lounge's page from the lounge index (see Lounge page
@@ -51,7 +56,7 @@ A city's lounges, loaded live from the Plaza Premium properties service, as the 
 | What | From |
 | --- | --- |
 | The service address | Code, not content: `scripts/endpoints.js` keeps the API domain (the same for preview and live) and the `properties` endpoint path |
-| What's asked for | The block's `cityCode`; on a city page, the airport chosen in the page address (`?airport=KUL`) as `iataCode`, on the first list on a page and when one airport is chosen (the service then answers that airport's lounges only, without the passes); the `languageCode` (below). An airport page (`iata-code`) asks for the whole city and keeps that airport's lounges and the city's passes itself |
+| What's asked for | The block's `cityCode`; on a city page, the airport chosen in the page address (`?airport=KUL`) as `iataCode`, on the first list on a page and when one airport is chosen (the service then answers that airport's lounges only, without the passes); the `languageCode` (below). An airport page with both codes asks for the whole city (`cityCode` only) and keeps that airport's lounges and the city's passes itself; an airport page with `iata-code` alone asks for `iataCode` only. With neither code nothing is asked (the service would answer every property) |
 | The language of the data | The page's language folder: `/en-uk/` → `en`; `/zh-cn/`, `/zh-hk/`, `/pt-br/`, `/ja-jp/` → the same code. Pages outside a language folder: `en`. Page metadata `language-code` overrides it |
 | Interface text ("Filters", "+5 more", messages) | The site's translations, by page language |
 | The cards (their parts and look) | Code: `scripts/property-card.js` and `styles/property-card.css` |
@@ -124,8 +129,8 @@ pages: **Home < Lounges in Hong Kong SAR, China**. Nothing to author.
 | Situation | Visitors see | On the preview site, authors also see |
 | --- | --- | --- |
 | Loading | The site's page loader (the same as on every page load), until the lounges are shown | |
-| No city code in the block | "No lounges found." | A hint to add the city code |
-| Unknown city, or nothing to show | "No lounges found." | The city code that returned nothing |
+| Neither a city nor an IATA code in the block (nothing is asked for) | "No lounges found." | A hint to add a city or IATA code |
+| Unknown city or airport, or nothing to show | "No lounges found." | The code that returned nothing |
 | No property matches the filters | "No lounges match these filters." and Clear | |
 | The service is unavailable or slow (8 seconds) | "We couldn't load the lounges." and Try again | |
 

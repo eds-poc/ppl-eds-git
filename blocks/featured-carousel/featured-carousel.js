@@ -86,6 +86,11 @@ function buildContent(cell, eager) {
         link.classList.add('button');
       }
     }
+    // a paragraph right after a paragraph gets a blank line above it (a class rather than a
+    // `p + p` selector, so the spacing holds in editors that wrap each paragraph)
+    if (child.matches('p') && content.lastElementChild?.matches('p')) {
+      child.classList.add('featured-carousel-spaced');
+    }
     content.append(child);
   });
   return content;
@@ -102,7 +107,19 @@ function buildSlide(row, eager) {
   const mediaCell = cells.find((c) => isImageOnly(c));
   const textCell = cells.find((c) => c !== mediaCell && c.textContent.trim())
     || cells.find((c) => c !== mediaCell && c.querySelector('picture, img'));
-  if (!mediaCell && !textCell) return null;
+  if (!mediaCell && !textCell) {
+    // a slide just added in the Universal Editor is empty: show a placeholder there so it can be
+    // selected and filled in (only editor rows carry data-aue-*, the live site skips it)
+    if (!row.hasAttribute('data-aue-resource')) return null;
+    const placeholder = el('div', 'featured-carousel-slide no-image is-empty');
+    moveInstrumentation(row, placeholder);
+    const content = el('div', 'featured-carousel-content');
+    const hint = el('p', 'featured-carousel-placeholder');
+    hint.textContent = 'New slide: add text and an image';
+    content.append(hint);
+    placeholder.append(content);
+    return placeholder;
+  }
   const slide = el('div', 'featured-carousel-slide');
   moveInstrumentation(row, slide);
   if (textCell) slide.append(buildContent(textCell, eager));
@@ -132,8 +149,37 @@ function button(className, label) {
 }
 
 /**
+ * Universal Editor: the editor rebuilds the whole block after every change, so per block it is
+ * remembered which slides there were and which one was shown.
+ * @type {Map<string, {ids: (string|undefined)[], shown: string|undefined}>}
+ */
+const editorState = new Map();
+
+/**
+ * Universal Editor: the slide to start on after the editor rebuilt the block: a slide that was
+ * just added, else the slide shown before, else (page just opened) the last empty slide, else
+ * the first slide.
+ * @param {string} key The block's editor resource
+ * @param {HTMLElement[]} slides
+ * @param {(string|undefined)[]} ids The slides' editor resources
+ * @returns {number}
+ */
+function editorStart(key, slides, ids) {
+  const before = editorState.get(key);
+  if (before) {
+    const added = ids.findLastIndex((id) => id && !before.ids.includes(id));
+    if (added > -1) return added;
+    const shown = ids.indexOf(before.shown);
+    return shown > -1 ? shown : 0;
+  }
+  const empty = slides.findLastIndex((s) => s.classList.contains('is-empty'));
+  return empty > -1 ? empty : 0;
+}
+
+/**
  * Turns the slides into a carousel: sliding track, previous/next, one dot per slide, swipe and
- * autoplay. Autoplay is off for reduced motion and pauses on hover, focus and when off-screen.
+ * autoplay. Autoplay is off for reduced motion and in the Universal Editor, and pauses on hover,
+ * focus and when off-screen.
  * @param {HTMLElement} block
  * @param {HTMLElement[]} slides
  */
@@ -170,17 +216,23 @@ function buildCarousel(block, slides) {
   let hovering = false;
   let focused = false;
   let visible = true;
+  // Universal Editor (only there the block carries data-aue-resource): no autoplay, so the
+  // slide being edited stays in view
+  const editorKey = block.dataset.aueResource;
+  const ids = slides.map((s) => s.dataset.aueResource);
 
   const show = (i) => {
     index = (i + slides.length) % slides.length;
     track.style.transform = `translateX(-${index * 100}%)`;
     slides.forEach((s, n) => { s.inert = n !== index; });
     dots.forEach((d, n) => d.setAttribute('aria-current', n === index ? 'true' : 'false'));
+    if (editorKey) editorState.set(editorKey, { ids, shown: ids[index] });
   };
   const stop = () => { clearInterval(timer); timer = null; };
   const sync = () => {
     stop();
-    const running = !reducedMotion && !hovering && !focused && visible && !document.hidden;
+    const running = !editorKey && !reducedMotion && !hovering && !focused && visible
+      && !document.hidden;
     if (running) timer = setInterval(() => show(index + 1), AUTOPLAY_MS);
     track.setAttribute('aria-live', running ? 'off' : 'polite');
   };
@@ -199,6 +251,14 @@ function buildCarousel(block, slides) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
   });
+  // Universal Editor: selecting a slide (on the page or in the content tree) shows it
+  block.addEventListener('aue:ui-select', (e) => {
+    if (!e.detail?.selected) return;
+    const { resource } = e.detail;
+    const n = slides.findIndex((s) => (resource && s.dataset.aueResource === resource)
+      || s.contains(e.target));
+    if (n > -1) go(n);
+  });
   document.addEventListener('visibilitychange', sync);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(block);
 
@@ -212,7 +272,7 @@ function buildCarousel(block, slides) {
     if (Math.abs(dx) > SWIPE_PX) go(index + (dx < 0 ? 1 : -1));
   });
 
-  show(0);
+  show(editorKey ? editorStart(editorKey, slides, ids) : 0);
   sync();
 }
 

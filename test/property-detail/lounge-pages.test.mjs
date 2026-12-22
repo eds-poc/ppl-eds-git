@@ -1,7 +1,7 @@
 // Lounges' own pages (e.g. /en-uk/finds/…/hong-kong-international-airport/departures-near-gate-one)
 // and the lounge index (one sheet, /lounge-index.json: propertycode, pagename): the Property Detail
-// block's address (propertycode, currency, adult, children, date, time), the code from the index
-// when the address has none, the page head, and the Property List cards' View links to these pages
+// block's authored property-code (it wins over the address's; the block doesn't read the index), its
+// address (propertycode, currency, adult, children, date, time), the page head, and the Property List cards' View links to these pages
 // (no authored view-button row: the site's label, the index's page, else the template). The pages and the index are
 // the workspace's (content/…), served at their real addresses; the services are the stage's own.
 // Usage: node lounge-pages.test.mjs [width]
@@ -23,24 +23,32 @@ const check = (name, ok, info = '') => { if (!ok) failed += 1; console.log(`${ok
 const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date(Date.now() + 7 * 864e5));
 
 /** A page, with the lounge index and the workspace's lounge pages served at their addresses. */
-async function open(width, path, { index = true } = {}) {
+async function open(width, path, { index = true, code = '' } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, userAgent: UA });
   page.setDefaultTimeout(30000);
   page.errors = [];
   page.services = [];
+  page.details = [];
+  page.indexAsked = false;
   page.on('pageerror', (e) => page.errors.push(e.message));
   page.on('request', (r) => {
     if (/GetServices/.test(r.url()) && r.method() === 'POST') page.services.push(JSON.parse(r.postData() || '{}'));
+    if (/GetPropertyDetail/.test(r.url())) page.details.push(new URL(r.url()).searchParams.get('propertyCode'));
+    if (new URL(r.url()).pathname === '/lounge-index.json') page.indexAsked = true;
   });
   await page.route(THIRD, (r) => r.abort());
   await page.route((url) => url.pathname === '/lounge-index.json', (r) => (index
     ? r.fulfill({ status: 200, contentType: 'application/json', body: INDEX })
     : r.fulfill({ status: 404, body: '' })));
-  // the workspace's lounge pages at their real addresses (the local preview serves them at /content/)
+  // the workspace's lounge pages at their real addresses (the local preview serves them at /content/),
+  // with `code` added as the block's property-code row (none: the page as in the workspace)
   await page.route((url) => url.pathname.startsWith(`${AIRPORT}/`), async (r) => {
     const url = new URL(r.request().url());
     const resp = await r.fetch({ url: `${HOST}/content${url.pathname}` });
-    return r.fulfill({ response: resp, body: await resp.text(), headers: { ...resp.headers(), 'content-type': 'text/html' } });
+    let body = await resp.text();
+    // (the first property-code row is the block's: one added first wins over any authored)
+    if (code) body = body.replace('<div class="property-detail">', `<div class="property-detail"><div><div>property-code</div><div>${code}</div></div>`);
+    return r.fulfill({ response: resp, body, headers: { ...resp.headers(), 'content-type': 'text/html' } });
   });
   await page.goto(`${HOST}${path}`, { waitUntil: 'load', timeout: 60000 });
   // (a lounge's name or message, or the listing's cards or message, has text)
@@ -105,20 +113,31 @@ for (const width of widths) {
   check(`${width} adult=20&children=9: held to the limits (at most 9, children ≤ 2 × adults), the address follows`, a + c <= 9 && a >= 1 && c <= 2 * a && param(s.search, 'adult') === s.adults && param(s.search, 'children') === s.children, JSON.stringify([s.adults, s.children, s.search]));
   await page.close();
 
-  // 3. no code in the address: the index's, written first into the address
-  page = await open(width, `${GATE1}?currency=HKD`);
+  // 3. no code in the address: the block's authored property-code, written first into the address
+  page = await open(width, `${GATE1}?currency=HKD`, { code: 'PRPRTY816' });
   s = await detail(page);
-  check(`${width} no propertycode: the index's PRPRTY816, put first in the address; the lounge shown`, s.search.startsWith('?propertycode=PRPRTY816&currency=HKD') && /Near Gate 1/.test(s.name), JSON.stringify([s.search, s.name]));
+  check(`${width} authored PRPRTY816, no propertycode: asked for PRPRTY816, put first in the address; the lounge shown`, page.details.at(-1) === 'PRPRTY816' && s.search.startsWith('?propertycode=PRPRTY816&currency=HKD') && /Near Gate 1/.test(s.name), JSON.stringify([page.details, s.search, s.name]));
   await page.close();
-  page = await open(width, `${AIRPORT}/plaza-premium-first`);
+  page = await open(width, `${AIRPORT}/plaza-premium-first`, { code: 'prprty815' });
   s = await detail(page);
-  check(`${width} plaza-premium-first, no query: PRPRTY815 (Plaza Premium First, Gate 1 East Hall)`, param(s.search, 'propertycode') === 'PRPRTY815' && /Plaza Premium First/.test(s.name) && s.title === 'Plaza Premium First (Near Gate 1, East Hall)', JSON.stringify([s.search, s.name, s.title]));
+  check(`${width} plaza-premium-first, authored prprty815, no query: PRPRTY815 (Plaza Premium First, Gate 1 East Hall)`, param(s.search, 'propertycode') === 'PRPRTY815' && /Plaza Premium First/.test(s.name) && s.title === 'Plaza Premium First (Near Gate 1, East Hall)', JSON.stringify([s.search, s.name, s.title]));
+  await page.close();
+  // the authored code wins over the address's
+  page = await open(width, `${GATE1}?propertycode=PRPRTY814&currency=HKD`, { code: 'PRPRTY816' });
+  s = await detail(page);
+  check(`${width} authored PRPRTY816 with ?propertycode=PRPRTY814: PRPRTY816 asked and shown, the address follows`, JSON.stringify(page.details) === '["PRPRTY816"]' && /Near Gate 1/.test(s.name) && param(s.search, 'propertycode') === 'PRPRTY816' && param(s.search, 'currency') === 'HKD', JSON.stringify([page.details, s.search, s.name]));
+  await page.close();
+  // an authored value that isn't a code: nothing asked (not the address's code either)
+  page = await open(width, `${GATE1}?propertycode=PRPRTY814`, { code: 'PR-816' });
+  s = await detail(page);
+  check(`${width} authored "PR-816" (not a code): the not-available message, nothing asked`, /isn.t available/i.test(s.message) && !s.name && !page.details.length, JSON.stringify([s.message, page.details]));
   await page.close();
 
-  // 4. without the index (missing sheet) and no code: "This lounge isn't available."
-  page = await open(width, GATE1, { index: false });
+  // 4. no authored code and no code in the address: "This lounge isn't available.", nothing asked,
+  // and the index isn't read (even when there is one)
+  page = await open(width, GATE1);
   s = await detail(page);
-  check(`${width} no code and no index: the not-available message`, /isn.t available/i.test(s.message) && !s.name, JSON.stringify(s));
+  check(`${width} no code (block or address): the not-available message, no detail request, no lounge index read`, /isn.t available/i.test(s.message) && !s.name && !page.details.length && !page.indexAsked, JSON.stringify([s.message, page.details, page.indexAsked]));
   await page.close();
 
   // 5. the template page: as before (title from the lounge, canonical with the code)

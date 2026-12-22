@@ -9,8 +9,8 @@ folder serves every lounge: `/en-uk/find/lounge`, `/zh-cn/find/lounge`, `/zh-hk/
 
 A lounge can also have **a page of its own**, under its airport, as the source's lounge pages
 (e.g. `/en-uk/finds/china-regions/hong-kong/hong-kong/hong-kong-international-airport/departures-near-gate-one`):
-the same block, with the same address
-(`?propertycode=PRPRTY816&currency=MYR&adult=1&children=1&date=2026-12-17&time=1800`). See
+the same block, with the lounge's code authored in it (`property-code`), and the same address
+choices (`?currency=MYR&adult=1&children=1&date=2026-12-17&time=1800`). See
 [A lounge's own page](#a-lounges-own-page).
 
 - **Desktop:**
@@ -63,41 +63,49 @@ pages (e.g. Plaza Premium Lounge Pass, Hong Kong):
 | The booking form and the phone's Book your visit bar | `isTecoEnabled` `true` and `status` `Active`. Otherwise neither, and no services or price requests: on desktop the panels start level with the photos (e.g. Allways Airport Meet & Greet, Orlando) |
 | Note / Important Information, the last panel | The `note` has text and `propertyTypeCode` is `EXTNL` or `ARPRTDNG` (a lounge's note isn't shown). Its title is the site's text in the page's language (Note / Important Information, 注意 / 重要資訊, …: `propertyPanelNote` in `scripts/i18n.js`) |
 
-## Table: no settings
+## Table: one setting, the property code
 
-| Property Detail |
-| --- |
+| Property Detail | |
+| --- | --- |
+| property-code | PRPRTY816 |
 
-- **An empty block:** everything comes from the service, and the texts (panel titles, buttons,
-  messages) from the site's translations (`scripts/i18n.js`). Rows left on a page from before
-  (e.g. `Note title`, `signup-button`) are ignored.
+- **property-code:** the lounge (or pass property) the page shows, e.g. `PRPRTY816`, on a
+  lounge's own page. In Universal Editor: the block's **Property code** field. Capitals don't
+  matter; the name ignores capitals, spaces and dashes (`Property Code` works too).
+  - **It wins over the address:** a `?propertycode=` in the page address (e.g. a Property List
+    card's link) doesn't change the lounge; the page writes the authored code into the address.
+  - **Leave it empty on the template page** (`/{lang}/find/lounge`): there the address picks the
+    lounge.
+  - A value that isn't a code (letters and digits only, e.g. `PR-816`): "This lounge isn't
+    available.", and nothing is asked for (the address's code isn't used instead).
+- Everything else comes from the service, and the texts (panel titles, buttons, messages) from
+  the site's translations (`scripts/i18n.js`). Rows left on a page from before (e.g.
+  `Note title`, `signup-button`) are ignored.
 - Make the template page **noindex** (page metadata Robots). The block sets the page title,
   description, share image and canonical address from the lounge.
 
 ## A lounge's own page
 
-- **The page:** the same Property Detail block (empty), under its airport page, e.g.
+- **The page:** the same Property Detail block, with the lounge's `property-code`, under its
+  airport page, e.g.
   `…/hong-kong-international-airport/departures-near-gate-one`. Add the page metadata **Title**
   and **Description** (e.g. the source page's): the block keeps them (on the template page it
   sets them from the lounge). Its canonical address is the page itself, without the address's
   choices, as the source.
-- **Its lounge:** the address's `propertycode`, as on the template page (the listing cards add
-  it). Opened without one (e.g. from a search engine), the page takes the code the **lounge
-  index** gives its path, and writes it first into the address.
-- **The lounge index:** one sheet for the site, `/lounge-index` (read as `/lounge-index.json`),
-  one row a lounge: `propertycode` (e.g. `PRPRTY816`) and `pagename`, its page's path without a
-  language folder (e.g.
-  `/finds/china-regions/hong-kong/hong-kong/hong-kong-international-airport/departures-near-gate-one`;
-  each language adds its own folder: `/en-uk/finds/…`, `/pt-br/finds/…`; a sheet from before with
-  `url` instead of `pagename` still works). The [Property List](../property-list/README.md#lounge-page-links) cards use it to
-  link each lounge to its own page. A lounge not in the sheet links to the template page. A page
-  not in it, opened without a code: "This lounge isn't available.".
+- **Its lounge:** the block's `property-code` (see [the table](#table-one-setting-the-property-code)),
+  written first into the address. It works however the page is opened (a listing card, a shared
+  link, a search engine). A page whose block has no `property-code` takes the address's
+  `propertycode`, as the template page; with neither: "This lounge isn't available.".
+- **The lounge index** (`/lounge-index`, one row a lounge: `propertycode` and `pagename`) is the
+  [Property List](../property-list/README.md#lounge-page-links)'s: its cards link each lounge to
+  its own page from it. This block doesn't read it: list a new lounge page in the sheet for the
+  cards to link to it, **and** author its `property-code` in the block.
 
 ## The page address
 
 | Parameter | Meaning | When missing or wrong |
 | --- | --- | --- |
-| `propertycode` | The lounge, e.g. `PRPRTY814` | "This lounge isn't available." |
+| `propertycode` | The lounge, e.g. `PRPRTY814`, when the block has no `property-code` (the template page); an authored code wins | "This lounge isn't available." |
 | `currency` | Sent to the services, e.g. `HKD` (the "from" prices come in the lounge's own currency) | The lounge's own currency |
 | `adult` | The adults, e.g. `1` (held to the guest limits below) | 1 |
 | `children` | The children, e.g. `1` (held to the guest limits below) | 0 |
@@ -186,7 +194,8 @@ becomes the counts the form keeps). Lounge cards in the [Property List](../prope
 | Situation | Visitors see | On the preview site, authors also see |
 | --- | --- | --- |
 | Loading | The site's page loader until the lounge is shown (the service can take several seconds), and again while Get Price asks for the price (over the booking dialog on phones) | |
-| No `propertycode` in the address | "This lounge isn't available." | A hint with an example address |
+| No `property-code` in the block and no `propertycode` in the address (nothing is asked for) | "This lounge isn't available." | A hint to add the `property-code`, or an example address |
+| The block's `property-code` isn't a code (nothing is asked for) | "This lounge isn't available." | The value authored |
 | Unknown or inactive lounge | "This lounge isn't available." | The code that wasn't found |
 | The service is unavailable or slow (15 seconds) | "We couldn't load this lounge." and Try again | |
 | The services can't be loaded (an error, or 30 seconds) | "We couldn't load the services." and Try again, in the booking panel | |

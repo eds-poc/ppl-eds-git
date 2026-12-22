@@ -191,7 +191,17 @@ function buildBody(cell) {
 function buildTile(row) {
   const [headCell, bodyCell, colourCell] = [...row.children];
   const hasContent = (c) => !!c && (!!c.textContent.trim() || !!c.querySelector('picture'));
-  if (!hasContent(headCell) && !hasContent(bodyCell)) return null;
+  if (!hasContent(headCell) && !hasContent(bodyCell)) {
+    // a tile just added in the Universal Editor is empty: show a placeholder there so it can be
+    // selected and filled in (only editor rows carry data-aue-*, the live site skips it)
+    if (!row.hasAttribute('data-aue-resource')) return null;
+    const placeholder = el('li', 'tiles-tile tiles-tile-empty');
+    moveInstrumentation(row, placeholder);
+    const hint = el('p', 'tiles-placeholder');
+    hint.textContent = 'New tile: add a title and body';
+    placeholder.append(hint);
+    return placeholder;
+  }
   const tile = el('li', 'tiles-tile');
   const colour = colourCell?.textContent.trim().toLowerCase();
   if (colour && COLOURS.includes(colour)) tile.classList.add(`tiles-${colour}`);

@@ -70,3 +70,9 @@ so it's always current.
 | A product code isn't in the service, or has no price | The other passes | Which code was left out |
 | No pass could be shown | Nothing | Why |
 | The service doesn't answer | "We couldn't load the passes." with Try again | |
+
+## In Universal Editor
+
+- **Adding a pass with +:** the new pass starts empty and shows as a dashed card saying "New pass: add a product code (e.g. PRD3705), then its tag and Best for list." Select it and fill in the Product code and Tag and Best for fields.
+- **Every pass keeps a card in the editor**, so you can always select it: a pass whose code isn't in the passes service, or isn't a valid code, shows as a dashed card with a note saying why, instead of being left out. The same messages as on the preview site show below the passes.
+- On the live site nothing changes: passes that can't be shown are left out, as in the table above.

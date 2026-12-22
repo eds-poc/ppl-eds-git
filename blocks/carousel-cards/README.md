@@ -37,6 +37,8 @@ Select the Carousel Cards block and use **+** to add:
   - **Image** and **Alt:** the card image and its description.
   - **Text:** in this order, all optional except the title: a tag line (e.g. `New`), the title as
     a heading, the description, and a paragraph with just a link (e.g. "Explore Offer").
+  - Edit the image and text in the card's properties panel: select the card on the page (or in
+    the content tree). The text can't be edited in place, as the card is rebuilt from it.
   - A new card starts empty and shows as a dashed "New card: add an image and text" card, so you
     can select it and fill it in. A card left without an image or text is not shown on the live
     site.

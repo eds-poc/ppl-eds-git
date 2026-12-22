@@ -77,7 +77,12 @@ function optimize(img, eager) {
 function buildBody(cell) {
   const body = el('div', 'carousel-cards-body');
   moveInstrumentation(cell, body);
-  const children = [...cell.children];
+  // Universal Editor groups the elements of a rich text in one wrapper (editor-support-rte.js):
+  // read them from it. The card is rebuilt by role, so the text is edited in the card's
+  // properties panel rather than in place (the wrapper and its editor attributes are dropped)
+  const group = cell.children.length === 1
+    && cell.firstElementChild.matches('div[data-aue-type="richtext"]') ? cell.firstElementChild : null;
+  const children = [...(group || cell).children];
   const heading = children.find((c) => c.matches(HEADINGS));
   const titleIndex = heading ? children.indexOf(heading) : -1;
   const description = el('div', 'carousel-cards-description');

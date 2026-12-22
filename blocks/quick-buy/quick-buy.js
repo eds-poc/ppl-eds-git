@@ -18,9 +18,10 @@ const HEADINGS = 'h1, h2, h3, h4, h5, h6';
  * the tag (the first line) and the Best for lines (a list).
  * @param {Element} block
  * @returns {{header: Node[], headerCell: Element|null, codes: Object<string, string>,
- *   products: {code: string, tag: string, lines: string[], source: Element}[],
- *   skipped: string[]}} `headerCell` and `source` (the pass's row) carry Universal Editor's
- *   instrumentation
+ *   products: {code: string, tag: string, lines: string[], source: Element,
+ *   placeholder?: string}[], skipped: string[]}} `headerCell` and `source` (the pass's row)
+ *   carry Universal Editor's instrumentation; `placeholder` marks an editor pass without a valid
+ *   product code (`new`, or the code as typed)
  */
 function readRows(block) {
   const header = [];
@@ -60,6 +61,13 @@ function readRows(block) {
       if (!lines.length) lines.push(...texts.slice(1));
       products.push({
         code, tag: texts[0] || '', lines, source: row,
+      });
+    } else if (row.hasAttribute('data-aue-resource')) {
+      // Universal Editor: a pass without a (valid) product code yet, e.g. one just added with +,
+      // stays as a placeholder card so it can be selected and filled in (only the editor's rows
+      // carry data-aue-*, the live site never sees one)
+      products.push({
+        code: '', tag: '', lines: [], source: row, placeholder: code || 'new',
       });
     } else if (!products.length && row.querySelector(HEADINGS)) {
       headerCell ||= first;
@@ -147,7 +155,34 @@ function buildCard(product) {
     actions.append(learn, buildAddButton(pass, 'quick-buy-add', ADD_TO_CART));
     card.removeAttribute('aria-busy');
   };
-  return { card, fill, isFilled: () => !!shown };
+  /**
+   * Universal Editor: turns the card into a placeholder with a note for the author, e.g. a pass
+   * without a product code yet or one the passes service doesn't have, so it stays selectable.
+   * @param {string} text
+   */
+  const markUnavailable = (text) => {
+    card.removeAttribute('aria-busy');
+    card.classList.add('is-unavailable');
+    // (the image and details only come from the service)
+    media.remove();
+    body.remove();
+    card.querySelector('.quick-buy-note')?.remove();
+    card.append(el('p', 'quick-buy-note', text));
+  };
+  return {
+    card, fill, markUnavailable, isFilled: () => !!shown,
+  };
+}
+
+/**
+ * Universal Editor: the note on a pass card the page can't show.
+ * @param {string} placeholder `new` (no product code yet), else the code as typed
+ * @returns {string}
+ */
+function placeholderNote(placeholder) {
+  return placeholder === 'new'
+    ? 'New pass: add a product code (e.g. PRD3705), then its tag and Best for list.'
+    : `"${placeholder}" isn't a product code: use letters and digits only (e.g. PRD3705).`;
 }
 
 /**
@@ -157,12 +192,13 @@ function buildCard(product) {
  * @param {string} text
  * @param {Function} [retry]
  * @param {string[]} [hints]
+ * @param {boolean} [forAuthors] Whether the hints are shown (the preview site, the editor)
  */
-function showMessage(at, text, retry, hints = []) {
+function showMessage(at, text, retry, hints = [], forAuthors = isPreview()) {
   const box = el('div', 'quick-buy-message');
   box.setAttribute('role', 'alert');
   if (text) box.append(el('p', '', text));
-  if (isPreview()) hints.forEach((hint) => box.append(el('p', 'quick-buy-hint', hint)));
+  if (forAuthors) hints.forEach((hint) => box.append(el('p', 'quick-buy-hint', hint)));
   if (retry) {
     const again = el('button', 'button secondary', translate('propertyRetry'));
     again.type = 'button';
@@ -196,12 +232,27 @@ export default function decorate(block) {
   }
   const results = el('div', 'quick-buy-results');
   block.append(results);
+  // Universal Editor (only there the block carries data-aue-resource): every pass keeps a card,
+  // also one that can't be shown yet, so authors can select it, and the hints are shown
+  const inEditor = block.hasAttribute('data-aue-resource');
+  const forAuthors = isPreview() || inEditor;
   if (context.problems.length || !products.length) {
-    // nothing to show visitors; authors see why on the preview site
+    // nothing to show visitors; authors see why on the preview site and in the editor
     if (!products.length) hints.push('Add a row per pass: the product code, then its tag and Best for list.');
     hints.push(...context.problems);
-    if (isPreview()) showMessage(results, '', null, hints);
+    if (forAuthors) showMessage(results, '', null, hints, true);
     else block.hidden = true;
+    if (inEditor && products.length) {
+      const grid = el('ul', 'quick-buy-grid');
+      products.forEach((product) => {
+        const { card, markUnavailable } = buildCard(product);
+        moveInstrumentation(product.source, card);
+        markUnavailable(product.placeholder ? placeholderNote(product.placeholder)
+          : 'Add the block\'s property and airport codes to load this pass.');
+        grid.append(card);
+      });
+      results.prepend(grid);
+    }
     return;
   }
 
@@ -212,9 +263,11 @@ export default function decorate(block) {
     const grid = el('ul', 'quick-buy-grid');
     const cards = products.map((product) => ({ product, ...buildCard(product) }));
     // (Universal Editor: each pass's item stays selectable on its card, again after Try again)
-    cards.forEach(({ product, card }) => {
+    cards.forEach(({ product, card, markUnavailable }) => {
       moveInstrumentation(product.source, card);
       product.source = card;
+      // (Universal Editor: a pass without a product code yet isn't asked for)
+      if (product.placeholder) markUnavailable(placeholderNote(product.placeholder));
     });
     grid.append(...cards.map(({ card }) => card));
     results.replaceChildren(grid);
@@ -234,25 +287,31 @@ export default function decorate(block) {
     const gone = new Set();
     /**
      * Leaves out the passes the service doesn't have (or has no price for), with a hint. A pass
-     * shown from the session whose own call failed stays.
+     * shown from the session whose own call failed stays. In the Universal Editor such a pass
+     * keeps its card, with a note, so it can be selected and its code fixed.
      */
     const finish = (list) => {
       const missing = [];
-      cards.forEach(({ product, card, isFilled }) => {
+      cards.forEach(({
+        product, card, isFilled, markUnavailable,
+      }) => {
+        if (product.placeholder) return;
         const item = list.get(product.code);
         if (item && readPass(item)) return;
         if (item || gone.has(product.code) || !isFilled()) {
-          card.remove();
-          missing.push(product.code);
+          const text = `${product.code} isn't in the passes service, or has no price.`;
+          if (inEditor) markUnavailable(text);
+          else card.remove();
+          missing.push(text);
         }
       });
-      const notes = [...hints, ...missing.map((code) => `${code} isn't in the passes service, or has no price.`)];
+      const notes = [...hints, ...missing];
       if (!grid.children.length) {
-        if (isPreview()) showMessage(results, '', null, notes);
+        if (forAuthors) showMessage(results, '', null, notes, true);
         else block.hidden = true;
-      } else if (notes.length && isPreview()) {
+      } else if (notes.length && forAuthors) {
         const note = el('div');
-        showMessage(note, '', null, notes);
+        showMessage(note, '', null, notes, true);
         results.append(note.firstChild);
       }
     };
@@ -261,7 +320,8 @@ export default function decorate(block) {
     fetchPassList(context, currency, TIMEOUT_MS)
       .then((list) => {
         show(list);
-        const others = cards.filter(({ product }) => !list.has(product.code));
+        const others = cards.filter(({ product }) => !product.placeholder
+          && !list.has(product.code));
         const askOne = ({ product, fill }) => fetchPass(product.code, context, currency, TIMEOUT_MS)
           .then((item) => {
             const pass = item ? readPass(item) : null;
@@ -293,7 +353,17 @@ export default function decorate(block) {
         // eslint-disable-next-line no-console
         console.error('quick-buy: could not load the passes', error);
         // the session's passes stay when they're all there; otherwise, Try again
-        if (!cards.every(({ isFilled }) => isFilled())) showMessage(results, translate('quickBuyError'), load, hints);
+        const open = cards.filter(({ product, isFilled }) => !product.placeholder && !isFilled());
+        if (!open.length) return;
+        if (inEditor) {
+          // (Universal Editor: the cards stay selectable, with the message below them)
+          open.forEach(({ markUnavailable }) => markUnavailable(translate('quickBuyError')));
+          const note = el('div');
+          showMessage(note, translate('quickBuyError'), load, hints, true);
+          results.append(note.firstChild);
+        } else {
+          showMessage(results, translate('quickBuyError'), load, hints);
+        }
       });
   };
   load();

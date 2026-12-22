@@ -285,10 +285,16 @@ export default function decorate(block) {
   const enough = () => !config.minPeople || Number(adults.querySelector('select').value || 0)
     + Number(children.querySelector('select').value || 0) >= config.minPeople;
   if (config.minPeople) {
-    [adults, children].forEach((wrap) => wrap.addEventListener('change', () => {
+    // after the form's own check of the field, which would clear the message (an empty No. of
+    // Adults keeps its own message)
+    const checkPeople = () => setTimeout(() => {
       if (!adults.querySelector('select').value) return;
       setFieldError(adults, enough() ? '' : peopleMessage);
-    }));
+    });
+    [adults, children].forEach((wrap) => wrap.addEventListener('change', checkPeople));
+    // on submit too: the form's check of every field clears it, and with the captcha not ticked
+    // yet the send stops before forms:submit (below)
+    form.addEventListener('submit', checkPeople);
   }
 
   // the booking request: the end date not before the start date (its calendar starts there, and

@@ -107,6 +107,16 @@ When in doubt, add the label. In particular, a plain line of **CSS needs the `St
 - **Addresses** can be typed, pasted or added as a link.
 - **Check the quotes:** if the editor turns straight quotes (`"`) into curly ones (`“ ”`), the code breaks. Paste code rather than typing it.
 
+## Universal Editor
+
+Each **Embed Code Item** has a **Type** (HTML, Script, Style or Iframe) and a **Code or address** rich text field.
+
+- **Paste the code as plain text** (Ctrl+Shift+V, or Cmd+Shift+V on a Mac). The field then shows the code itself, tags included, one paragraph per line. The editor stores it as text, so AEM keeps every tag, style and script, and the block reads that text as code.
+- **Don't format it:** a normal paste from a code editor or a web page can bring colours and styles in with it. Undo and paste as plain text instead.
+- **Indentation** may show as non-breaking spaces; the block reads them as normal spaces.
+- **Code entered before in a code block** (`<pre>` with the code escaped) keeps working as it is.
+- **A file address** (`.js`, `.css`, or a page for an iframe) can be typed or pasted; a link works too.
+
 ## Where to put the block
 
 - **Anywhere on the page.** A block with only scripts and styles takes up no space; put it at the end of the page so it doesn't affect the layout.

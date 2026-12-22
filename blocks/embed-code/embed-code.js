@@ -9,7 +9,9 @@ const STYLE_FILE = /\.css(\?|#|$)/i;
 
 /**
  * The text of a cell, keeping the author's line breaks (paragraphs and <br>), so that
- * multi-line code keeps working.
+ * multi-line code keeps working. Code pasted as text into a rich text field arrives escaped, one
+ * paragraph per line: its text is the code. The editor writes repeated spaces (indentation) as
+ * non-breaking spaces, which break CSS and HTML attributes: they're read as spaces.
  * @param {Element} cell
  * @returns {string}
  */
@@ -22,7 +24,7 @@ function cellText(cell) {
     const copy = line.cloneNode(true);
     copy.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
     return copy.textContent;
-  }).join('\n').trim();
+  }).join('\n').replace(/\u00a0/g, ' ').trim();
 }
 
 /**

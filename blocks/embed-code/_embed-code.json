@@ -43,7 +43,7 @@
           "value": "html",
           "options": [
             {
-              "name": "HTML (code escaped inside <pre>, see Code)",
+              "name": "HTML (paste the code, see Code)",
               "value": "html"
             },
             {
@@ -61,11 +61,11 @@
           ]
         },
         {
-          "component": "textarea",
+          "component": "richtext",
           "valueType": "string",
           "name": "code",
           "label": "Code or address",
-          "description": "HTML, CSS or JavaScript: put the code inside <pre>…</pre> and escape it, writing every & as &amp; and every < as &lt; (e.g. <pre>&lt;style&gt;.offer { color: red; }&lt;/style&gt;&lt;div class=\"offer\"&gt;Hi&lt;/div&gt;</pre>). Line breaks are kept. Without the <pre>, or unescaped, AEM removes the tags, styles and scripts. Keep the <pre> when editing. A file address (.js, .css or a page for an iframe) needs no <pre>.",
+          "description": "Paste the HTML, CSS or JavaScript as plain text (Ctrl+Shift+V, or Cmd+Shift+V on a Mac), so it shows as code, not formatted. Line breaks are kept. A file address (.js, .css, or a page for an iframe) can be typed or pasted. Code added before as <pre>&lt;…</pre> keeps working.",
           "value": ""
         },
         {

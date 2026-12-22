@@ -52,10 +52,21 @@ function stripInstrumentation(root) {
 function buildImage(cell) {
   const picture = cell.querySelector('picture');
   if (!picture) {
+    // a column just added in the Universal Editor has no image yet: show a placeholder there so
+    // it can be selected and filled in (only editor cells carry data-aue-*, the live site skips it)
     if (!cell.hasAttribute('data-aue-resource')) return null;
-    const item = el('li', 'columns-media-image-item is-empty');
+    const item = el('li', 'columns-media-image-item columns-media-image-item-empty');
     const card = el('div', 'columns-media-image-card');
-    card.append(...cell.childNodes);
+    // anything already added (e.g. the button) stays editable; an empty column gets a hint
+    const content = [...cell.childNodes].filter((n) => n.nodeType === Node.ELEMENT_NODE
+      || n.textContent.trim());
+    if (content.length) {
+      card.append(...content);
+    } else {
+      const hint = el('p', 'columns-media-image-placeholder');
+      hint.textContent = 'New column: add an image';
+      card.append(hint);
+    }
     item.append(card);
     return item;
   }

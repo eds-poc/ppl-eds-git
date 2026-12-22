@@ -113,6 +113,11 @@ other set of small images. Each card is white with rounded corners, the image fi
 - **Rows don't matter:** use as many rows and cells as you like; empty cells and cells without an
   image are skipped. The layout comes from the screen size: 1 image per row on small phones, 2 from
   576px, 3 from 768px, up to 850px wide. A short last row is centred.
+- **Adding a logo in Universal Editor:** select the Columns block and raise **Columns** or **Rows**
+  in the properties panel. Each new column starts empty and shows as a dashed "New column: add an
+  image" card, so you can select it and use **+** to add an Image (and a Button for the link).
+  Clicking a logo selects its Image; the Column and Button are in the content tree. A column left
+  without an image is not shown on the live site.
 - **Heading and section look:** put the heading (e.g. "Our Brands") above the block as normal text,
   and use Section Metadata `background` = `grey` and `title-position` = `center`, as on the source.
 

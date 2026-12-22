@@ -437,21 +437,6 @@
           }
         },
         {
-          "title": "Setting",
-          "id": "carousel-cards-setting",
-          "plugins": {
-            "xwalk": {
-              "page": {
-                "resourceType": "core/franklin/components/block/v1/block/item",
-                "template": {
-                  "name": "Setting",
-                  "model": "carousel-cards-setting"
-                }
-              }
-            }
-          }
-        },
-        {
           "title": "Button",
           "id": "carousel-cards-button",
           "plugins": {

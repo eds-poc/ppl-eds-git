@@ -28,30 +28,26 @@ Add a row with a small **Buttons** table inside, written like a Buttons block, t
 - Without options, buttons are the outline style, as on the homepage. Use `Buttons (primary)` or a style cell per button (`tint`, `large`, …) to change it; see the Buttons block guide.
 - What a button does comes from its link: pages navigate, `#book-now` opens the Book Now modal, other websites open in a new tab.
 
-## Cards from the offers index (optional)
+## Authoring in Universal Editor
 
-Instead of typing the cards, the carousel can show the homepage offers from a query index of the
-offer pages (as on the homepage). Add these rows, before or after any Buttons row:
+Everything the carousel shows is authored in the block itself: the cards come from nowhere else.
+Select the Carousel Cards block and use **+** to add:
 
-| Carousel Cards |  |
-| --- | --- |
-| Source | [/en-uk-offers.json](/en-uk-offers.json) |
-| Link text | Explore Offer |
+- **Card:** one per card.
+  - **Image** and **Alt:** the card image and its description.
+  - **Text:** in this order, all optional except the title: a tag line (e.g. `New`), the title as
+    a heading, the description, and a paragraph with just a link (e.g. "Explore Offer").
+  - A new card starts empty and shows as a dashed "New card: add an image and text" card, so you
+    can select it and fill it in. A card left without an image or text is not shown on the live
+    site.
+- **Button:** a button centred below the cards (e.g. "Explore Latest Offers"): its **Link**,
+  **Label** and **Style** (empty: outline).
 
-- **Source:** the index, as a link or plain text (a path on this site, e.g. `/en-uk-offers.json`;
-  another site's address isn't read). With it, the block's typed cards aren't shown.
-- **Link text** (optional): each card's link, e.g. "Explore Offer →". Without it, the card's title
-  is the link.
-- **Which offers:** only those marked for the homepage: an offer page with `showOnHomepage` =
-  `true` in its Metadata block. Every marked offer shows, newest first: by the `date` column when
-  the index has one (the offer page's Date), else by `lastModified`. The index must have a
-  `showOnHomepage` column, read from the page's `showonhomepage` meta tag (the site's index
-  configuration, as its `tag` column); a page's mark reaches the index when the page is published.
-- **Each card** is an offer from the index: its `image`, its `title` (a trailing " | Plaza Premium
-  Lounge" is dropped), its `description` and a link to its `path`. Offers without a path or a title
-  are left out, and the page itself isn't shown.
-- **While the index loads**, two placeholder cards (the image's place and two shimmering lines)
-  hold the carousel's place; the rest of the page doesn't wait for it.
-- **If the index can't be read, or has no homepage offers**, the typed cards show instead (none: an
-  empty carousel), and when it can't be read the browser console says why.
-- Row names ignore capitals and spaces (`Link text`, `link-text`).
+Cards show in the order of the items; drag them in the content tree to reorder.
+
+### Former settings
+
+The block used to load its cards from an offers index, with **Setting** items (`Source`,
+`Link text`). That option is gone: such items are not shown on the live site, and in Universal
+Editor they show as a dashed "This setting is no longer used: delete it" card. Delete them and add
+the cards as Card items instead.

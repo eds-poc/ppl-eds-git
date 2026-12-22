@@ -221,16 +221,21 @@
   }
 }
 
-/* while a Source's offers load: placeholder cards (the image's place and two lines, shimmering:
-   .skeleton), the title's line as tall as a card title, the text's shorter */
-.carousel-cards .carousel-cards-bone {
-  display: block;
-  height: var(--heading-card-size);
-  margin-bottom: var(--spacing-4);
-  border-radius: var(--radius-xs);
+/* Universal Editor only: a newly added card without an image or text yet (or a former setting
+   to delete), in the image's place */
+.carousel-cards .carousel-cards-card-empty .carousel-cards-media {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--color-border);
+  box-shadow: none;
 }
 
-.carousel-cards .carousel-cards-bone + .carousel-cards-bone {
-  width: 60%;
-  height: var(--body-font-size);
+.carousel-cards .carousel-cards-placeholder {
+  margin: 0;
+  padding: var(--spacing-6);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  text-align: center;
 }

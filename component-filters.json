@@ -104,7 +104,6 @@
     "id": "carousel-cards",
     "components": [
       "carousel-cards-card",
-      "carousel-cards-setting",
       "carousel-cards-button"
     ]
   },

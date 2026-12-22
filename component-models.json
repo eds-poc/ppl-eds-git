@@ -1779,37 +1779,8 @@
         "component": "richtext",
         "name": "text",
         "value": "",
-        "label": "Text (optional tag line, heading, description, link)",
+        "label": "Text (optional tag, title as a heading, description, link)",
         "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "carousel-cards-setting",
-    "fields": [
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "key",
-        "label": "Setting",
-        "value": "source",
-        "options": [
-          {
-            "name": "Source (offers query index)",
-            "value": "source"
-          },
-          {
-            "name": "Link text",
-            "value": "link-text"
-          }
-        ]
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "value",
-        "label": "Value (e.g. /en-uk-offers.json or Explore Offer)",
-        "value": ""
       }
     ]
   },

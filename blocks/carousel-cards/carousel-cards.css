@@ -221,8 +221,7 @@
   }
 }
 
-/* Universal Editor only: a newly added card without an image or text yet (or a former setting
-   to delete), in the image's place */
+/* Universal Editor only: a newly added card without an image or text yet, in the image's place */
 .carousel-cards .carousel-cards-card-empty .carousel-cards-media {
   box-sizing: border-box;
   display: flex;

@@ -1,15 +1,11 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { buildButtonFromRow, readNestedButtons, styleWords } from '../../scripts/buttons.js';
-import { toKey } from '../../scripts/utility.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 // the source "Explore Latest Offers" button below the offer carousel
 const BUTTON_DEFAULT = ['outline'];
 const DRAG_THRESHOLD = 30;
-// the former settings rows (name | value), which loaded the cards from an offers index: every
-// card is now authored in the block, so these rows are left out (names ignore capitals and spaces)
-const OLD_SETTINGS = ['source', 'link-text'];
 
 /**
  * Creates an element with an optional class name.
@@ -112,19 +108,17 @@ function buildBody(cell) {
 }
 
 /**
- * A Universal Editor placeholder card for an item that shows nothing on the live site: a card
- * just added (no image or text yet), or a former setting row to delete. It keeps the row's
- * instrumentation so it can be selected.
+ * The Universal Editor placeholder for a card just added (no image or text yet). It keeps the
+ * row's instrumentation so it can be selected.
  * @param {Element} row
- * @param {string} hint
  * @returns {HTMLElement}
  */
-function placeholderCard(row, hint) {
+function placeholderCard(row) {
   const card = el('div', 'carousel-cards-card carousel-cards-card-empty');
   moveInstrumentation(row, card);
   const media = el('div', 'carousel-cards-media');
   const text = el('p', 'carousel-cards-placeholder');
-  text.textContent = hint;
+  text.textContent = 'New card: add an image and text';
   media.append(text);
   card.append(media);
   return card;
@@ -144,8 +138,7 @@ function buildCard(row, eager) {
   if (!mediaCell && !textCell) {
     // a card just added in the Universal Editor is empty: show a placeholder there so it can be
     // selected and filled in (only editor rows carry data-aue-*, the live site skips it)
-    return row.hasAttribute('data-aue-resource')
-      ? placeholderCard(row, 'New card: add an image and text') : null;
+    return row.hasAttribute('data-aue-resource') ? placeholderCard(row) : null;
   }
   const card = el('div', 'carousel-cards-card');
   moveInstrumentation(row, card);
@@ -164,18 +157,6 @@ function buildCard(row, eager) {
   }
   if (body) card.append(body);
   return card;
-}
-
-/**
- * A former setting row (Source or Link text: a row of two cells whose first cell is the setting's
- * name), left out of the cards.
- * @param {Element} row
- * @returns {boolean}
- */
-function isOldSetting(row) {
-  const [name] = row.children;
-  return row.children.length === 2 && !isImageOnly(name)
-    && OLD_SETTINGS.includes(toKey(name.textContent));
 }
 
 /**
@@ -400,11 +381,6 @@ export default function decorate(block) {
     const nested = readNestedButtons(row, BUTTON_DEFAULT);
     if (nested) {
       buttons.push(...nested);
-    } else if (isOldSetting(row)) {
-      // (Universal Editor: shown so it can be found and deleted; the live site leaves it out)
-      if (row.hasAttribute('data-aue-resource')) {
-        cards.push(placeholderCard(row, 'This setting is no longer used: delete it'));
-      }
     } else if (isButtonRow(row)) {
       // a Button item (Universal Editor): a link and its style words
       const button = buildButtonFromRow(row, BUTTON_DEFAULT);

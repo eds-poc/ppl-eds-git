@@ -46,10 +46,3 @@ Select the Carousel Cards block and use **+** to add:
   **Label** and **Style** (empty: outline).
 
 Cards show in the order of the items; drag them in the content tree to reorder.
-
-### Former settings
-
-The block used to load its cards from an offers index, with **Setting** items (`Source`,
-`Link text`). That option is gone: such items are not shown on the live site, and in Universal
-Editor they show as a dashed "This setting is no longer used: delete it" card. Delete them and add
-the cards as Card items instead.

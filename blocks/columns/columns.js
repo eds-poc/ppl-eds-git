@@ -41,25 +41,40 @@ function stripInstrumentation(root) {
 }
 
 /**
+ * The element holding a cell's Universal Editor column instrumentation: the cell itself, or,
+ * for a cell without block content (e.g. an empty column), the <p> that aem.js wraps its text in
+ * and moves the instrumentation to. Null outside the editor.
+ * @param {Element} cell
+ * @returns {Element|null}
+ */
+function columnOf(cell) {
+  if (cell.hasAttribute('data-aue-resource')) return cell;
+  const wrapper = cell.firstElementChild;
+  return wrapper?.matches('p[data-aue-resource]') && !wrapper.querySelector('picture') ? wrapper : null;
+}
+
+/**
  * Builds one image card from an authored cell: its picture, linked when the author linked the
  * image (or, as a fallback, put a link next to it). Cells without an image are skipped, except
  * in Universal Editor, where they stay as empty cards so authors can select them and add an image.
- * The image and button components keep their instrumentation: the image on the img (the picture
- * has no box), the button on the link.
+ * The card stands for its column, and the image and button components keep their
+ * instrumentation: the image on the img (the picture has no box), the button on the link.
  * @param {Element} cell
  * @returns {HTMLLIElement|null}
  */
 function buildImage(cell) {
   const picture = cell.querySelector('picture');
+  const column = columnOf(cell);
   if (!picture) {
     // a column just added in the Universal Editor has no image yet: show a placeholder there so
     // it can be selected and filled in (only editor cells carry data-aue-*, the live site skips it)
-    if (!cell.hasAttribute('data-aue-resource')) return null;
+    if (!column) return null;
     const item = el('li', 'columns-media-image-item columns-media-image-item-empty');
+    moveInstrumentation(column, item);
     const card = el('div', 'columns-media-image-card');
     // anything already added (e.g. the button) stays editable; an empty column gets a hint
-    const content = [...cell.childNodes].filter((n) => n.nodeType === Node.ELEMENT_NODE
-      || n.textContent.trim());
+    const content = [...cell.childNodes].filter((n) => (n.nodeType === Node.ELEMENT_NODE
+      ? n.childElementCount || n.textContent.trim() : n.textContent.trim()));
     if (content.length) {
       card.append(...content);
     } else {
@@ -71,6 +86,7 @@ function buildImage(cell) {
     return item;
   }
   const item = el('li', 'columns-media-image-item');
+  if (column) moveInstrumentation(column, item);
   const img = picture.querySelector('img');
   const imageComponent = componentOf(picture, cell);
   if (imageComponent && img) moveInstrumentation(imageComponent, img);
@@ -300,10 +316,7 @@ function decorateMediaImage(block) {
   [...block.children].forEach((row) => {
     [...row.children].forEach((cell) => {
       const image = buildImage(cell);
-      if (!image) return;
-      // the image card stands for its column (Universal Editor)
-      moveInstrumentation(cell, image);
-      list.append(image);
+      if (image) list.append(image);
     });
   });
   const viewport = el('div', 'columns-media-image-viewport');

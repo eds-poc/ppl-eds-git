@@ -24,6 +24,9 @@ loop round; there are no arrows or dots, and nothing moves on its own.
     file (e.g. the WeChat QR code) opens the image in a lightbox. Links with text stay text links.
 - **Each following row: one image.** It's shown square (cropped to fill), 320px wide (280px on
   mobile). To make it a link, select the image and add the link; no separate cell is needed.
+- **Adding a slide in Universal Editor:** a new slide starts empty and shows as a dashed "New
+  slide: add an image" square, so you can select it and fill in the Image (and Link). A slide left
+  without an image is not shown on the live site.
 - Keyboard: the image row can be focused and moved with the arrow keys; a focused image link slides
   into view.
 

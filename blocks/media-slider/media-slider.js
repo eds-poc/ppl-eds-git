@@ -96,13 +96,34 @@ function buildText(row) {
 }
 
 /**
- * Builds a slide from a row with an image, linked when the author linked the image.
+ * Builds the Universal Editor placeholder slide for a slide without an image yet.
+ * @param {Element} row
+ * @returns {HTMLLIElement}
+ */
+function buildPlaceholder(row) {
+  const item = el('li', 'media-slider-item media-slider-item-empty');
+  moveInstrumentation(row, item);
+  const media = el('div', 'media-slider-media');
+  const hint = el('p', 'media-slider-placeholder');
+  hint.textContent = 'New slide: add an image';
+  media.append(hint);
+  item.append(media);
+  return item;
+}
+
+/**
+ * Builds a slide from a row with an image, linked when the author linked the image. A slide
+ * without an image is skipped, except in Universal Editor (see buildPlaceholder).
  * @param {Element} row
  * @returns {HTMLLIElement|null}
  */
 function buildSlide(row) {
   const picture = row.querySelector('picture');
-  if (!picture) return null;
+  if (!picture) {
+    // a slide just added in the Universal Editor has no image yet: show a placeholder there so
+    // it can be selected and filled in (only editor rows carry data-aue-*, the live site skips it)
+    return row.hasAttribute('data-aue-resource') ? buildPlaceholder(row) : null;
+  }
   const item = el('li', 'media-slider-item');
   moveInstrumentation(row, item);
   // the image's link, or (Universal Editor) a link of its own beside the image

@@ -98,6 +98,23 @@
   border-radius: var(--radius-md);
 }
 
+/* Universal Editor only: a newly added slide without an image yet */
+.media-slider .media-slider-item-empty .media-slider-media {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--color-border);
+}
+
+.media-slider .media-slider-placeholder {
+  margin: 0;
+  padding: var(--spacing-6);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 .media-slider .media-slider-media picture,
 .media-slider .media-slider-media img {
   display: block;

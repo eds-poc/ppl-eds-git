@@ -61,4 +61,10 @@
   .contact-form .form-fields .form-column > .form-submit {
     grid-column: 4 / -1;
   }
+
+  /* the button fills its half (the source's col-6 w-100): no large-button minimum, which is wider
+     than the half up to about 1100px and pushed the page sideways */
+  .contact-form .form-fields .form-column > .form-submit .button {
+    min-width: 0;
+  }
 }

@@ -51,10 +51,10 @@ column has room for both (wide screens), else above the button. It loads only wh
 near the screen (once per page). A send waits for the tick; the token goes with the data as
 `captchaToken`, and a refused send resets the captcha (a token works once, for 120 seconds).
 
-**The site key** (public) comes from the site's `config` sheet in Document Authoring (served at
-`/config.json`, next to `property-list-url`): a row with Key `hcaptcha-site-key` and the key as
-its Value, previewed and published like the sheet's other rows (for now hCaptcha's test key,
-`10000000-ffff-ffff-ffff-000000000001`: it always passes and shows a "for testing only" note). The
+**The site key** (public) comes from the site's `config` sheet, a Spreadsheet page in the site's
+`data` folder next to `area-of-service` (`/content/ppl-eds-git/data/config` on the AEM author,
+served at `/data/config.json`): columns Key | Value, a row with Key `hcaptcha-site-key` and the
+key as its Value, published like the other sheets. The
 code has no key of its own: without the row the captcha can't load, the form says so and sends
 nothing. The **secret** is never in the site: only in the Contact API's environment variables.
 

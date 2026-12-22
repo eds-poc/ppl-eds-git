@@ -2,8 +2,9 @@
  * Captcha (hCaptcha) for the form blocks: buildForm adds one before the button with
  * `captcha: true` in the block's definition (see scripts/forms.js), and its token goes with the
  * data as `h-captcha-response`. The site key is public: it comes from the site's config sheet
- * (/config.json, the row `hcaptcha-site-key`); without one the captcha can't load and the form
- * isn't sent. The secret stays in the API that checks the token with hCaptcha (siteverify).
+ * in the data folder, next to area-of-service (/data/config.json, the row `hcaptcha-site-key`);
+ * without one the captcha can't load and the form isn't sent. The secret stays in the API that
+ * checks the token with hCaptcha (siteverify).
  */
 import { loadScript } from './aem.js';
 import { getLanguage, translate } from './i18n.js';
@@ -17,6 +18,9 @@ const LANGUAGES = {
   'zh-CN': 'zh-CN', 'zh-HK': 'zh-TW', 'zh-TW': 'zh-TW', 'pt-BR': 'pt-BR',
 };
 
+// the config sheet: /content/<site>/data/config on the AEM author
+const CONFIG_SHEET = '/data/config.json';
+
 let ready;
 
 /**
@@ -24,7 +28,7 @@ let ready;
  * @returns {Promise<string>}
  */
 function readSiteKey() {
-  return fetch('/config.json')
+  return fetch(CONFIG_SHEET)
     .then((res) => (res.ok ? res.json() : null))
     .catch(() => null)
     .then((config) => {

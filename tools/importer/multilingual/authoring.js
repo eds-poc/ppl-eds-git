@@ -18,9 +18,11 @@ export function createTable(rows, document) {
   const width = Math.max(...rows.map((r) => r.length));
   rows.forEach((row, i) => {
     const tr = document.createElement('tr');
-    row.forEach((value) => {
+    row.forEach((value, c) => {
       const td = document.createElement(i === 0 ? 'th' : 'td');
       if (i === 0 && width > 1) td.colSpan = width;
+      // (a shorter row is one of the block's own fields: a single cell across the table)
+      else if (c === row.length - 1 && row.length < width) td.colSpan = width - c;
       [].concat(value).forEach((v) => td.append(typeof v === 'string' ? document.createTextNode(v) : v));
       tr.append(td);
     });
@@ -42,19 +44,30 @@ export function blockTable(document, name, variants, rows) {
   return createTable([[header], ...rows], document);
 }
 
-const label = (key) => key.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+/**
+ * A hint for the AEM conversion: the content after it goes to this field of the block's model. For
+ * a cell several fields share, where the first ones may be empty (e.g. a heading without a small
+ * line above it).
+ * @param {Document} document
+ * @param {string} name The field's name (component-models.json)
+ * @returns {Comment}
+ */
+export function fieldHint(document, name) {
+  return document.createComment(` field:${name} `);
+}
 
 /**
  * A section's Section Metadata table: its style (the English section's classes) and its settings
- * (its data attributes, e.g. section-id → "Section Id"); null when it has none.
+ * (its data attributes, e.g. section-id), under the names of the section model's fields, as the AEM
+ * conversion needs them; null when it has none.
  * @param {Document} document
  * @param {{ classes: string[], data: Object<string, string> }} section
  * @returns {HTMLTableElement|null}
  */
 export function sectionMetadata(document, section) {
   const rows = [];
-  if (section.classes.length) rows.push(['Style', section.classes.join(', ')]);
-  Object.entries(section.data).forEach(([key, value]) => rows.push([label(key), value]));
+  if (section.classes.length) rows.push(['style', section.classes.join(', ')]);
+  Object.entries(section.data).forEach(([key, value]) => rows.push([key, value]));
   return rows.length ? createTable([['Section Metadata'], ...rows], document) : null;
 }
 

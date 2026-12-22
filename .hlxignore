@@ -6,4 +6,5 @@ package.json
 package-lock.json
 test/*
 _*
+tools/importer/
 catalog/

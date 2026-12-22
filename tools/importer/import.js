@@ -15,14 +15,15 @@
 import {
   LANGUAGES, EDS_PREVIEW_ORIGIN,
 } from './multilingual/config.js';
-import references from './multilingual/references.js';
+import savedReferences from './multilingual/references.js';
 import { resolvePage } from './multilingual/resolver.js';
 import { fetchLiveDocument, liveContent, text } from './multilingual/live.js';
 import MAPPERS from './multilingual/mappers.js';
 import {
   blockTable, metadataTable, sectionMetadata,
 } from './multilingual/authoring.js';
-import { leftovers, validate } from './multilingual/validate.js';
+import { leftovers, mediaLeftovers, validate } from './multilingual/validate.js';
+import { openSnapshot } from './multilingual/snapshots.js';
 
 // the live site's default share image: the English EDS pages set no image for it
 const DEFAULT_SHARE_IMAGE = /\/meta_image_default\.[a-z]+$/i;
@@ -58,11 +59,16 @@ function sectionSource(section, liveUrl, options) {
 
 export default {
   /**
-   * @param {{ document: Document, url: string, params: { originalURL?: string } }} source
+   * @param {{ document: Document, url: string,
+   *   params: { originalURL?: string, references?: Object } }} source `references`: the English
+   *   pages' structures, read just now (import-pages.mjs), instead of references.js
    * @returns {Promise<Array<{ element: HTMLElement, path: string, report: Object }>>}
    */
   transform: async ({ document, url, params = {} }) => {
-    const liveUrl = (params.originalURL || url).replace(/[?&]host=[^&]*/, '');
+    const references = params.references || savedReferences;
+    const input = params.originalURL || url;
+    const snapshot = await openSnapshot(document, input);
+    const liveUrl = snapshot?.liveUrl || input.replace(/[?&]host=[^&]*/, '');
     const page = resolvePage(liveUrl, document);
     const reference = references.pages[page.referencePath];
     if (!page.issues.length && !reference) {
@@ -87,6 +93,8 @@ export default {
     const main = document.createElement('main');
     const written = [];
     let options = null;
+    let dropdownMismatch = '';
+    const review = [];
 
     // eslint-disable-next-line no-restricted-syntax
     for (const [s, section] of reference.sections.entries()) {
@@ -95,7 +103,7 @@ export default {
       if (sourceUrl && !sources.has(sourceUrl)) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          const doc = await fetchLiveDocument(sourceUrl);
+          const doc = await (snapshot ? snapshot.load(sourceUrl) : fetchLiveDocument(sourceUrl));
           sources.set(sourceUrl, { root: liveContent(doc), taken: new Set() });
         } catch (error) {
           remarks.push(`Section ${s + 1}: the live page ${sourceUrl} couldn't be read (${error.message})`);
@@ -106,8 +114,14 @@ export default {
       // eslint-disable-next-line no-loop-func
       section.items.forEach((ref) => {
         if (ref.type !== 'block') {
-          remarks.push(`Section ${s + 1}: English default content <${ref.tag}> ("${ref.text.slice(0, 40)}") has no mapper: not written`);
-          written.push({ ref: { class: `(${ref.tag})`, variants: [] }, block: null, rows: null });
+          const result = source ? MAPPERS.default({
+            document, ref, live: source.root, taken: source.taken, context,
+          }) : { missing: 'its live page has no content' };
+          if (result.missing) remarks.push(`Section ${s + 1}: English text <${ref.tag}> ("${ref.text.slice(0, 40)}"): not written, ${result.missing}`);
+          else main.append(...result.nodes);
+          written.push({
+            ref: { class: 'default', variants: [ref.tag] }, block: result.missing ? null : {}, rows: result.nodes,
+          });
           return;
         }
         const block = languageBlock(page.language, ref);
@@ -128,7 +142,14 @@ export default {
           return;
         }
         (result.remarks || []).forEach((r) => remarks.push(`Section ${s + 1}: ${r}`));
-        if (result.options) options = result.options;
+        (result.review || []).forEach((r) => review.push(`Section ${s + 1}: ${r}`));
+        if (result.options) {
+          options = result.options;
+          if (snapshot && options.namespace
+            && new URL(liveUrl).searchParams.has(options.namespace)) {
+            throw new Error(`Start snapshot import from the default page without ?${options.namespace}; categories are loaded automatically`);
+          }
+        }
         const known = references.blocks[block.class];
         main.append(blockTable(document, known?.name || ref.name, block.variants, result.rows));
         written.push({ ref, block, rows: result.rows });
@@ -142,7 +163,10 @@ export default {
       const missing = english.filter((id) => !options.ids.includes(id));
       const extra = options.ids.filter((id) => !english.includes(id));
       if (missing.length) remarks.push(`Dropdown: the live page has no option for section(s) ${missing.join(', ')}: they're written empty`);
-      if (extra.length) remarks.push(`Dropdown: live option(s) ${extra.join(', ')} have no English section: not written`);
+      if (extra.length) {
+        dropdownMismatch = `Dropdown: live option(s) ${extra.join(', ')} have no English section: not written`;
+        remarks.push(dropdownMismatch);
+      }
     }
 
     let image = '';
@@ -153,6 +177,17 @@ export default {
     main.append(metadataTable(document, [['Title', meta.Title], ['Description', meta.Description], ['Image', image]]));
 
     const used = [...sources.values()].filter(Boolean);
+    // Category snapshots repeat the main page's title, filter and help cards.
+    const sharedText = [...used[0].taken].map((node) => text(node));
+    const unplaced = (snapshot ? used : [used[0]]).flatMap((source, i) => (
+      leftovers(source.root, source.taken)
+        .filter((value) => i === 0 || !sharedText.some((shared) => shared.includes(value)))
+        // (a category's page repeats the main page's images too)
+        .concat(i === 0 ? mediaLeftovers(source.root, source.taken) : [])
+    ));
+    main.querySelectorAll('img').forEach(({ alt }) => {
+      if (/^[a-z]+\d*-[a-z0-9]{8}$/i.test(alt)) remarks.push(`Image description "${alt}" looks like a file name: write a real one in AEM`);
+    });
     const problems = validate({
       blocks: written,
       known: references.blocks,
@@ -160,9 +195,11 @@ export default {
         .flatMap((sec) => sec.items.flatMap((i) => (i.rows || []).flat().map((c) => c.text))),
       liveText: `${used.map((u) => text(u.root)).join(' ')} ${metaText}`,
       outputText: text(main),
-      unplaced: leftovers(base, used[0].taken),
+      unplaced,
       metadata: meta,
     });
+    problems.content.push(...review);
+    if (snapshot && dropdownMismatch) problems.structure.push(dropdownMismatch);
     const structureOk = !problems.structure.length;
     const contentOk = !problems.content.length;
     const all = [...problems.structure, ...problems.content, ...problems.authoring];
@@ -177,7 +214,7 @@ export default {
         'Import Status': all.length ? 'Needs Review' : 'Imported',
         'Structural Validation': structureOk ? 'Pass' : 'Fail',
         'Content Validation': contentOk ? 'Pass' : 'Fail',
-        Remarks: [...all, ...remarks].join(' • '),
+        Remarks: [...all, ...remarks, ...(snapshot?.remarks || [])].join(' • '),
       },
     }];
   },

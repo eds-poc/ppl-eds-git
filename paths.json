@@ -6,6 +6,7 @@
   ],
   "includes": [
     "/content/ppl-eds-git/",
-    "/content/dam/ppl-eds/"
+    "/content/dam/ppl-eds/",
+    "/content/dam/ppl-eds-git/"
   ]
 }

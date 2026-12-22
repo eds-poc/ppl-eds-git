@@ -5,21 +5,29 @@
  * filled with the live page's content only. It never copies English text: what the live page
  * doesn't have stays empty or is reported.
  *
+ * It may return `remarks` (listed) and `review` (listed, and the page needs review: something the
+ * English block shows is missing on the live page).
+ *
  * Add a block: a function here, keyed by its class name (as in references.js). The live selectors
  * are the live site's (the same in every language).
  */
-import { cleanFragment, text } from './live.js';
+import { fieldHint } from './authoring.js';
+import { backgroundImage, cleanFragment, text } from './live.js';
+
+// live elements that are a block's: text and rows inside them belong to it
+const LIVE_BLOCKS = '.title-wrapper, .filter, .accordion, .card-wrapper, .partners-wrapper, .featured-card, .newsListing';
 
 /**
  * The next live element matching the selector that no block took yet (marked as taken).
  * @param {Element} root
  * @param {string} selector
  * @param {Set<Element>} taken The live elements earlier blocks took (and so their contents)
+ * @param {function(Element): boolean} [matches] A further condition
  * @returns {Element|null}
  */
-function take(root, selector, taken) {
+function take(root, selector, taken, matches = () => true) {
   const found = [...root.querySelectorAll(selector)]
-    .find((n) => !taken.has(n) && ![...taken].some((t) => t.contains(n)));
+    .find((n) => !taken.has(n) && ![...taken].some((t) => t.contains(n)) && matches(n));
   if (found) taken.add(found);
   return found || null;
 }
@@ -33,7 +41,7 @@ function cell(document, nodes, context) {
   const div = document.createElement('div');
   nodes.forEach((n) => div.append(n.cloneNode(true)));
   cleanFragment(div, context);
-  div.querySelectorAll('div, span').forEach((n) => n.replaceWith(...n.childNodes));
+  div.querySelectorAll('div, span, section').forEach((n) => n.replaceWith(...n.childNodes));
   div.querySelectorAll('p').forEach((p) => { if (!p.textContent.trim() && !p.querySelector('img')) p.remove(); });
   // (a link on its own becomes a paragraph of its own, as the English cells have it)
   [...div.childNodes].forEach((n) => {
@@ -46,33 +54,86 @@ function cell(document, nodes, context) {
   return [...div.childNodes].filter((n) => n.nodeType === 1 || n.textContent.trim());
 }
 
+const hasHeading = (refCell) => /<h[1-6]\b/i.test(refCell?.html || '');
+
 /** The heading level the English block uses in a cell (h1–h6), else h2. */
 function headingTag(refCell) {
-  return refCell?.html.match(/^<(h[1-6])\b/i)?.[1].toLowerCase() || 'h2';
+  return refCell?.html.match(/<(h[1-6])\b/i)?.[1].toLowerCase() || 'h2';
+}
+
+/**
+ * A live heading: its small line above (the eyebrow) and its text, on as many lines as the live
+ * one has (paragraphs or line breaks inside it).
+ * @returns {{ eyebrow: string, heading: HTMLElement }}
+ */
+function readHeading(document, live, tag) {
+  const copy = live.cloneNode(true);
+  const small = copy.querySelector('small');
+  const eyebrow = text(small);
+  small?.remove();
+  copy.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+  const paragraphs = [...copy.querySelectorAll('p')];
+  const lines = (paragraphs.length ? paragraphs : [copy])
+    .flatMap((n) => n.textContent.split(paragraphs.length || live.querySelector('br') ? '\n' : /$^/))
+    .map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const heading = document.createElement(tag);
+  lines.forEach((line, i) => heading.append(...(i ? [document.createElement('br')] : []), line));
+  return { eyebrow, heading };
 }
 
 const MAPPERS = {
   /*
+   * Text outside blocks (the English page's default content): a heading is the live section's title
+   * (`.title-wrapper`), at the English level; a paragraph is the next live text that is in no
+   * block, after what earlier blocks took. Returns `nodes`, not rows.
+   */
+  default({
+    document, ref, live, taken, context,
+  }) {
+    if (/^h[1-6]$/.test(ref.tag)) {
+      const title = take(live, '.title-wrapper', taken)?.querySelector('h1, h2, h3, h4, h5, h6');
+      if (!text(title)) return { missing: 'no live title (.title-wrapper heading)' };
+      const { eyebrow, heading } = readHeading(document, title, ref.tag);
+      return { nodes: [...(eyebrow ? [Object.assign(document.createElement('p'), { textContent: eyebrow })] : []), heading] };
+    }
+    if (ref.tag !== 'p') return { missing: `the importer has no mapper for <${ref.tag}>` };
+    const found = take(live, 'p, strong, b', taken, (n) => text(n) && !n.closest(LIVE_BLOCKS)
+      && [...taken].every((t) => t.compareDocumentPosition(n) % 8 >= 4)); // (4: n follows t)
+    if (!found) return { missing: 'no live text here' };
+    const p = document.createElement('p');
+    p.append(...cell(document, [...found.childNodes], context));
+    p.querySelectorAll('p').forEach((inner) => inner.replaceWith(...inner.childNodes));
+    if (found.closest('strong, b')) {
+      const strong = document.createElement('strong');
+      strong.append(...p.childNodes);
+      p.append(strong);
+    }
+    return { nodes: [p] };
+  },
+
+  /*
    * Title: the live page title (`.title-wrapper` heading), at the English block's heading level;
-   * its intro and link rows from the live wrapper's text and link, when it has them.
+   * its intro and link rows from the live wrapper's text and link, when it has them. Where the
+   * English block has its small line in the first row and the heading in the second, so has this.
    */
   title({
-    document, ref, live, taken,
+    document, ref, live, taken, context,
   }) {
     const wrapper = take(live, '.title-wrapper', taken);
-    const heading = wrapper?.querySelector('h1, h2, h3, h4, h5, h6');
-    if (!heading || !text(heading)) return { missing: 'no live page title (.title-wrapper heading)' };
-    const h = document.createElement(headingTag(ref.rows[0]?.[0]));
-    h.textContent = text(heading);
-    const intro = [...wrapper.querySelectorAll('p')].filter((p) => text(p));
-    const link = wrapper.querySelector('a[href]');
+    const title = wrapper?.querySelector('h1, h2, h3, h4, h5, h6');
+    if (!title || !text(title)) return { missing: 'no live page title (.title-wrapper heading)' };
+    const second = !hasHeading(ref.rows[0]?.[0]) && hasHeading(ref.rows[1]?.[0]);
+    const tag = headingTag(ref.rows[second ? 1 : 0]?.[0]);
+    const { eyebrow, heading } = readHeading(document, title, tag);
+    const intro = cell(document, [...wrapper.querySelectorAll('p')]
+      .filter((p) => text(p) && !title.contains(p)), context);
+    const link = [...wrapper.querySelectorAll('a[href]')].find((a) => !a.closest('p'));
+    const line = eyebrow ? [Object.assign(document.createElement('p'), { textContent: eyebrow })] : [];
+    const rows = second ? [[eyebrow], [[heading, ...intro]]] : [[[...line, fieldHint(document, 'heading_title'), heading]], [intro]];
+    rows.push([link ? cell(document, [link], context) : '']);
     return {
-      rows: ref.rows.map((_, i) => {
-        if (i === 0) return [h];
-        if (i === 1) return [intro.length ? intro.map((p) => p.cloneNode(true)) : ''];
-        if (i === 2) return [link ? link.cloneNode(true) : ''];
-        return [''];
-      }),
+      rows: ref.rows.map((_, i) => rows[i] || ['']),
+      review: second && !eyebrow ? ['Title: the live title has no small line above it: left empty'] : [],
     };
   },
 
@@ -139,19 +200,112 @@ const MAPPERS = {
   },
 
   /*
-   * Columns: one row of cells, from the live card row (`.card-wrapper`): each card's text, its
-   * link in a paragraph of its own (as the English cells).
+   * Columns: one row of cells, from the live markup for the English variant:
+   * - text-image: the next live row (`.row`) of columns that isn't inside another block
+   * - media-image: the logos (`.partners-wrapper`), an image a cell (their `#` links go nowhere)
+   * - a single column of text in English: the next live text (`.fs-5`) that is in no block or row
+   * - others: the card row (`.card-wrapper`), each card's text, its link in a paragraph of its own
    */
   columns({
     document, ref, live, taken, context,
   }) {
-    const wrapper = take(live, '.card-wrapper', taken);
-    const cards = wrapper ? [...wrapper.querySelectorAll('.card')] : [];
-    if (!cards.length) return { missing: 'no live cards (.card-wrapper .card)' };
-    const cells = cards.map((card) => cell(document, [...card.childNodes], context));
+    const has = (variant) => ref.variants.includes(variant);
+    let parts;
+    let what = 'cards';
+    const review = [];
+    if (has('text-image')) {
+      what = 'columns';
+      const row = take(live, '.row', taken, (n) => n.children.length > 1
+        && (text(n) || n.querySelector('img')) && !n.closest(LIVE_BLOCKS) && !n.querySelector('.row'));
+      if (!row) return { missing: 'no live text and image row (.row with columns)' };
+      parts = [...row.children].map((column) => [...column.childNodes]);
+      if (!row.querySelector('img')) review.push('Columns: the live page has no image beside this text: left empty');
+    } else if (has('media-image')) {
+      what = 'images';
+      const wrapper = take(live, '.partners-wrapper', taken);
+      parts = [...(wrapper?.querySelectorAll('img') || [])].map((img) => {
+        const link = img.closest('a[href]');
+        return [link && link.getAttribute('href') !== '#' ? link : img];
+      });
+      if (!parts.length) return { missing: 'no live images (.partners-wrapper img)' };
+    } else if (ref.rows.length === 1 && ref.rows[0].length === 1) {
+      const part = take(live, '.fs-5', taken, (n) => text(n) && !n.closest(`.row, ${LIVE_BLOCKS}`));
+      if (!part) return { missing: 'no live text (.fs-5)' };
+      parts = [[...part.childNodes]];
+    } else {
+      const wrapper = take(live, '.card-wrapper', taken);
+      parts = [...(wrapper?.querySelectorAll('.card') || [])].map((card) => [...card.childNodes]);
+      if (!parts.length) return { missing: 'no live cards (.card-wrapper .card)' };
+    }
+    const cells = parts.map((nodes) => cell(document, nodes, context));
     const width = Math.max(...ref.rows.map((r) => r.length));
-    const remarks = cells.length !== width ? [`Columns: ${cells.length} live cards, ${width} columns in English`] : [];
-    return { rows: [cells], remarks };
+    const remarks = cells.length !== width ? [`Columns: ${cells.length} live ${what}, ${width} columns in English`] : [];
+    return { rows: [cells], remarks, review };
+  },
+
+  /*
+   * Cards: the live listing (`.newsListing`), a row a card: its picture (a background image there),
+   * described by the card's title as on the English cards, and its text.
+   */
+  cards({
+    document, ref, live, taken, context,
+  }) {
+    const list = take(live, '.newsListing', taken);
+    const cards = [...(list?.querySelectorAll('.offerCarousel-item') || [])];
+    if (!cards.length) return { missing: 'no live cards (.newsListing .offerCarousel-item)' };
+    const review = [];
+    const rows = cards.map((card, i) => {
+      const heading = card.querySelector('h1, h2, h3, h4, h5, h6');
+      const name = text(heading) || `card ${i + 1}`;
+      const picture = card.querySelector('.offerImg');
+      const background = picture && backgroundImage(picture);
+      if (!background) review.push(`Cards: no picture for "${name}" on the live page (or in its downloaded copy): left empty`);
+      const copy = card.cloneNode(true);
+      copy.querySelector('.offerImg')?.replaceWith(...copy.querySelector('.offerImg').childNodes);
+      const title = copy.querySelector('h1, h2, h3, h4, h5, h6');
+      const tag = headingTag(ref.rows[0]?.[1]);
+      if (title) title.replaceWith(readHeading(document, heading, tag).heading);
+      return [
+        background ? Object.assign(document.createElement('img'), { src: new URL(background, context.liveUrl).href, alt: text(heading) }) : '',
+        cell(document, [...copy.childNodes], context),
+      ];
+    });
+    const remarks = rows.length !== ref.rows.length ? [`Cards: ${rows.length} live cards, ${ref.rows.length} in English`] : [];
+    return { rows, remarks, review };
+  },
+
+  /*
+   * Featured Carousel: the live feature card (`.featured-card`): its background image in the first
+   * row, when the English block has one, then a slide: its text (small line, heading, text) and its
+   * image.
+   */
+  'featured-carousel': ({
+    document, ref, live, taken, context,
+  }) => {
+    const card = take(live, '.featured-card', taken);
+    const title = card?.querySelector('h1, h2, h3, h4, h5, h6');
+    if (!text(title)) return { missing: 'no live feature card (.featured-card with a heading)' };
+    const remarks = [];
+    const review = [];
+    const slides = ref.rows.filter((row) => row.length > 1);
+    if (slides.length !== 1) remarks.push(`Featured Carousel: 1 live slide, ${slides.length} in English`);
+    const content = title.parentElement.cloneNode(true);
+    const { heading } = readHeading(document, title, headingTag(slides[0]?.[0]));
+    content.querySelector('h1, h2, h3, h4, h5, h6').replaceWith(heading);
+    content.querySelectorAll('small').forEach((small) => {
+      small.replaceWith(Object.assign(document.createElement('p'), { textContent: text(small) }));
+    });
+    const image = card.querySelector('img');
+    const rows = [[
+      [fieldHint(document, 'content_text'), ...cell(document, [...content.childNodes], context)],
+      image && !title.parentElement.contains(image) ? cell(document, [image], context) : '',
+    ]];
+    if (slides.length < ref.rows.length) {
+      const background = backgroundImage(card);
+      if (!background) review.push('Featured Carousel: no background image on the live page (or in its downloaded copy): left empty');
+      rows.unshift([background ? Object.assign(document.createElement('img'), { src: new URL(background, context.liveUrl).href, alt: '' }) : '']);
+    }
+    return { rows, remarks, review };
   },
 };
 

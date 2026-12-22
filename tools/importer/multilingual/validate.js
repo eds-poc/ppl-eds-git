@@ -5,7 +5,7 @@
  *   page's content all placed (what no block took is listed).
  * - Authoring: each block's rows in the shape its model and its JavaScript read.
  */
-import { text } from './live.js';
+import { backgroundImage, text } from './live.js';
 
 const words = (s) => s.replace(/\s+/g, ' ').trim();
 
@@ -25,6 +25,28 @@ export function leftovers(root, taken) {
     if (t && !inTaken(node)) out.push(t);
   }
   return out;
+}
+
+/**
+ * The live page's images (background ones too) and links to
+ * elsewhere without text (e.g. a video's play button) no block
+ * took: the text leftovers don't show them.
+ * @param {Element} root The live content
+ * @param {Set<Element>} taken
+ * @returns {string[]}
+ */
+export function mediaLeftovers(root, taken) {
+  const free = (n) => ![...taken].some((el) => el.contains(n));
+  const backgrounds = [...root.querySelectorAll('[style], [data-background]')]
+    .filter((n) => free(n) && backgroundImage(n))
+    .map((n) => `background image ${backgroundImage(n).split('/').pop()}`);
+  return [...root.querySelectorAll('img, video, a[href]')]
+    .filter(free)
+    .filter((n) => n.tagName !== 'A' || (!words(n.textContent) && !n.querySelector('img')
+      && /^(https?:|\/)/.test(n.getAttribute('href'))))
+    .map((n) => (n.tagName === 'A' ? `link ${n.getAttribute('href')}`
+      : `${n.tagName.toLowerCase()} "${n.getAttribute('alt') || n.getAttribute('src')?.split('/').pop() || ''}"`))
+    .concat(backgrounds);
 }
 
 /**
@@ -51,6 +73,8 @@ export function validate({
       structure.push(`${where}: not written`);
       return;
     }
+    // (text outside blocks)
+    if (ref.class === 'default') return;
     const site = known[block.class];
     if (!site) structure.push(`${where}: "${block.class}" isn't one of the site's blocks`);
     block.variants.filter((v) => !site?.variants.includes(v))
@@ -60,9 +84,9 @@ export function validate({
       const keys = (r) => r.map((row) => words(typeof row[0] === 'string' ? row[0] : text(row[0])).toLowerCase()).join(',');
       if (keys(rows) !== keys(ref.rows.map((r) => [r[0].text]))) authoring.push(`${where}: rows ${keys(rows)}, the model's ${keys(ref.rows.map((r) => [r[0].text]))}`);
     }
-    const width = Math.max(...ref.rows.map((r) => r.length));
+    const widths = [...new Set(ref.rows.map((r) => r.length))];
     rows.forEach((row, r) => {
-      if (!ref.keyValue && row.length !== width && ref.class !== 'columns') authoring.push(`${where} row ${r + 1}: ${row.length} cells, ${width} expected`);
+      if (!ref.keyValue && !widths.includes(row.length) && ref.class !== 'columns') authoring.push(`${where} row ${r + 1}: ${row.length} cells, ${widths.join(' or ')} expected`);
     });
   });
   // English text in the page that the live page doesn't have (a fallback leaking in)

@@ -14,3 +14,4 @@ helix-importer-ui
 
 migration-work/footer-validation/
 tools/importer/bd-snapshots/
+tools/importer/output/

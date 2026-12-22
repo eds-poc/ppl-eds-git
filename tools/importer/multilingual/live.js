@@ -4,7 +4,7 @@
  * proxy, as the importer reads the page itself (the live site blocks other requests).
  */
 import {
-  LANGUAGES, LIVE_CHROME, LIVE_ORIGIN, MODAL_LINKS,
+  LANGUAGES, LIVE_CHROME, MODAL_LINKS, SITE_ORIGINS,
 } from './config.js';
 
 /**
@@ -38,6 +38,29 @@ export async function fetchLiveDocument(liveUrl) {
   return pages.get(liveUrl);
 }
 
+const EMAIL_LINK = '/cdn-cgi/l/email-protection';
+
+/** An email address as Cloudflare writes it in the page: hex bytes, each XORed with the first. */
+function decodeEmail(hex) {
+  const [key, ...bytes] = (hex.match(/../g) || []).map((byte) => parseInt(byte, 16));
+  // eslint-disable-next-line no-bitwise
+  return new TextDecoder().decode(Uint8Array.from(bytes, (byte) => byte ^ key));
+}
+
+/**
+ * Puts back the email addresses Cloudflare hides in the page's markup ("[email protected]"), as its
+ * own script does for visitors (the importer doesn't run the page's scripts): the address as text,
+ * and its links as mailto:.
+ */
+function restoreEmails(root) {
+  root.querySelectorAll(`a[href*="${EMAIL_LINK}#"]`).forEach((a) => {
+    a.setAttribute('href', `mailto:${decodeEmail(a.getAttribute('href').split('#')[1])}`);
+  });
+  root.querySelectorAll('[data-cfemail]').forEach((n) => {
+    n.replaceWith(decodeEmail(n.getAttribute('data-cfemail')));
+  });
+}
+
 /**
  * The live page's content area, without the site's header, footer and widgets.
  * @param {Document} document
@@ -46,6 +69,7 @@ export async function fetchLiveDocument(liveUrl) {
 export function liveContent(document) {
   const root = document.querySelector('.contentWrapper') || document.body;
   root.querySelectorAll(LIVE_CHROME.join(',')).forEach((n) => n.remove());
+  restoreEmails(root);
   return root;
 }
 
@@ -67,7 +91,7 @@ export function cleanFragment(fragment, { folder, liveUrl, remarks }) {
     if ((!href || href === '#') && modal && MODAL_LINKS[modal]) href = MODAL_LINKS[modal];
     else if (href && !href.startsWith('#') && !/^(mailto|tel):/i.test(href)) {
       const url = new URL(href, liveUrl);
-      if (url.origin === new URL(LIVE_ORIGIN).origin) {
+      if (SITE_ORIGINS.includes(url.origin)) {
         let path = url.pathname.replace(/\/+$/, '') || '/';
         const first = path.split('/')[1] || '';
         if (!folders.includes(first)) path = `/${folder}${path === '/' ? '' : path}`;
@@ -91,6 +115,17 @@ export function cleanFragment(fragment, { folder, liveUrl, remarks }) {
     [...n.attributes].forEach(({ name }) => n.removeAttribute(name));
   });
   return fragment;
+}
+
+/**
+ * An element's own background image: its inline style's, or the downloaded copy's (snapshots.js
+ * keeps it in data-background).
+ * @param {Element} element
+ * @returns {string} '' for none
+ */
+export function backgroundImage(element) {
+  return element.getAttribute('data-background')
+    || (element.getAttribute('style') || '').match(/url\(\s*["']?([^"')]+)/i)?.[1].trim() || '';
 }
 
 /**

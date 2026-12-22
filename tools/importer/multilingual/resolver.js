@@ -22,6 +22,18 @@ export function toEdsPath(path) {
 }
 
 /**
+ * The English EDS page a page takes its structure from ('' for an address of no site language).
+ * @param {string} liveUrl
+ * @returns {string} e.g. /en-uk/about-us
+ */
+export function englishPath(liveUrl) {
+  const [first = '', ...parts] = new URL(liveUrl).pathname.split('/').filter(Boolean);
+  if (!Object.values(LANGUAGES).some(({ folder }) => folder === first.toLowerCase())) return '';
+  const rest = `/${parts.join('/')}`;
+  return toEdsPath(`/${LANGUAGES[REFERENCE_LANGUAGE].folder}${PAGE_MAP[rest.replace(/\/+$/, '')] || rest}`);
+}
+
+/**
  * The live page's language and paths.
  * @param {string} liveUrl The live page's address (the importer's original URL)
  * @param {Document} document The live page as the importer loaded it
@@ -49,7 +61,7 @@ export function resolvePage(liveUrl, document) {
     remarks.push(`URL change: /${first}${rest} → ${result.edsPath} (EDS page names are lower case, with - for other characters)`);
   }
   const mapped = PAGE_MAP[rest.replace(/\/+$/, '')];
-  result.referencePath = toEdsPath(`/${LANGUAGES[REFERENCE_LANGUAGE].folder}${mapped || rest}`);
+  result.referencePath = englishPath(liveUrl);
   if (mapped) remarks.push(`English reference from the page map: ${result.referencePath}`);
 
   // the live page must be that page, in that language: the live site answers a missing page with

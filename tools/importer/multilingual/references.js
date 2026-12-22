@@ -449,7 +449,7 @@ export default {
   },
   "pages": {
     "/en-uk/frequently-asked-questions": {
-      "read": "2026-12-22T04:54:27.970Z",
+      "read": "2026-12-22T11:37:01.893Z",
       "sections": [
         {
           "classes": [],
@@ -1185,6 +1185,359 @@ export default {
                   {
                     "html": "<p>Ready to book you next destination before departure?</p>\n        <p><a href=\"#book-now\">Book with us today</a></p>",
                     "text": "Ready to book you next destination before departure? Book with us today"
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "/en-uk/about-us": {
+      "read": "2026-12-22T11:37:01.943Z",
+      "sections": [
+        {
+          "classes": [],
+          "data": {
+            "background": "grey"
+          },
+          "items": [
+            {
+              "type": "block",
+              "class": "title",
+              "variants": [
+                "center"
+              ],
+              "name": "Title",
+              "definition": "title-block",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "<h1 id=\"about-plaza-premium-group\">About Plaza Premium Group</h1>",
+                    "text": "About Plaza Premium Group"
+                  }
+                ],
+                [
+                  {
+                    "html": "Plaza Premium Lounge is the world’s first and largest award-winning independent airport lounge network.",
+                    "text": "Plaza Premium Lounge is the world’s first and largest award-winning independent airport lounge network."
+                  }
+                ],
+                [
+                  {
+                    "html": "",
+                    "text": ""
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "classes": [],
+          "data": {},
+          "items": [
+            {
+              "type": "block",
+              "class": "columns",
+              "variants": [
+                "text-image",
+                "vertical-center",
+                "stack-on-tablet",
+                "text-large"
+              ],
+              "name": "Columns",
+              "definition": "columns",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "<h2 id=\"the-company\">The Company</h2>\n        <p>Plaza Premium Lounge is the world’s first and largest award-winning independent airport lounge network. Known for its exceptional hospitality, culinary diversity, exquisite design and thoughtful amenities, it offers all travellers a lounge experience in a class of its own regardless of airlines or class of travel.</p>\n        <p>The design philosophy behind Plaza Premium Lounges focuses on creating a sense of surprise and delight, often using natural materials and vibrant decor to differentiate the lounges from the typical airport environment. This approach ensures that each lounge provides a unique experience tailored to its location while maintaining a consistent level of luxury and comfort.</p>\n        <p>Through its \"Your Destination Before Departure\" campaign, Plaza Premium Lounge brings local culture to life by drawing inspiration from the vibrant traditions of the regions it serves. From signature dishes crafted by local chefs and curated wines and beverages to authentic art and crafts from surrounding communities, every lounge experience is designed to reflect the essence of its location.</p>\n        <p>At the heart of Plaza Premium Lounge’s mission is a commitment to enhancing every stage of the travel journey—whether it’s pre-airport preparation, transit, arrival, or returning home. Travellers can expect warm hospitality from lounge ambassadors, thoughtfully curated experiences, and a celebration of cultural richness that transforms airport lounges into cultural crossroads.</p>\n        <p>\n          <picture>\n            <source type=\"image/webp\" srcset=\"./media_1ac2784e492a6f0254bfdadbb56e84198eacf9476.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n            <source type=\"image/webp\" srcset=\"./media_1ac2784e492a6f0254bfdadbb56e84198eacf9476.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n            <source type=\"image/png\" srcset=\"./media_1ac2784e492a6f0254bfdadbb56e84198eacf9476.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n            <img loading=\"lazy\" alt=\"A Plaza Premium Lounge meeting table with green chairs\" src=\"./media_1ac2784e492a6f0254bfdadbb56e84198eacf9476.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"627\" height=\"393\">\n          </picture>\n        </p>",
+                    "text": "The Company Plaza Premium Lounge is the world’s first and largest award-winning independent airport lounge network. Known for its exceptional hospitality, culinary diversity, exquisite design and thoughtful amenities, it offers all travellers a lounge experience in a class of its own regardless of airlines or class of travel. The design philosophy behind Plaza Premium Lounges focuses on creating a sense of surprise and delight, often using natural materials and vibrant decor to differentiate the lounges from the typical airport environment. This approach ensures that each lounge provides a unique experience tailored to its location while maintaining a consistent level of luxury and comfort. Through its \"Your Destination Before Departure\" campaign, Plaza Premium Lounge brings local culture to life by drawing inspiration from the vibrant traditions of the regions it serves. From signature dishes crafted by local chefs and curated wines and beverages to authentic art and crafts from surrounding communities, every lounge experience is designed to reflect the essence of its location. At the heart of Plaza Premium Lounge’s mission is a commitment to enhancing every stage of the travel journey—whether it’s pre-airport preparation, transit, arrival, or returning home. Travellers can expect warm hospitality from lounge ambassadors, thoughtfully curated experiences, and a celebration of cultural richness that transforms airport lounges into cultural crossroads."
+                  },
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_1c56ddc36a969ead2de350d7007fce0ec45802cbf.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_1c56ddc36a969ead2de350d7007fce0ec45802cbf.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_1c56ddc36a969ead2de350d7007fce0ec45802cbf.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"A lounge ambassador shaking hands with a guest\" src=\"./media_1c56ddc36a969ead2de350d7007fce0ec45802cbf.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"412\" height=\"495\">\n        </picture>",
+                    "text": ""
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "classes": [],
+          "data": {
+            "background": "grey",
+            "title-position": "center"
+          },
+          "items": [
+            {
+              "type": "default",
+              "tag": "h2",
+              "text": "Our Services"
+            },
+            {
+              "type": "block",
+              "class": "columns",
+              "variants": [
+                "media-image"
+              ],
+              "name": "Columns",
+              "definition": "columns",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_101141fde00809309b45a9e911b00bac1429137a3.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_101141fde00809309b45a9e911b00bac1429137a3.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_101141fde00809309b45a9e911b00bac1429137a3.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"PPL Lounge\" src=\"./media_101141fde00809309b45a9e911b00bac1429137a3.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"154\" height=\"96\">\n        </picture>",
+                    "text": ""
+                  },
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_1e43ff134fdfa10d1006a4c6d7f8acb2677912e97.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_1e43ff134fdfa10d1006a4c6d7f8acb2677912e97.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_1e43ff134fdfa10d1006a4c6d7f8acb2677912e97.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"Plaza Premium First\" src=\"./media_1e43ff134fdfa10d1006a4c6d7f8acb2677912e97.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"176\" height=\"50\">\n        </picture>",
+                    "text": ""
+                  },
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_1183caec005293c923bdaef3c5f68b3ac78025948.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_1183caec005293c923bdaef3c5f68b3ac78025948.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_1183caec005293c923bdaef3c5f68b3ac78025948.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"Aerotel\" src=\"./media_1183caec005293c923bdaef3c5f68b3ac78025948.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"136\" height=\"135\">\n        </picture>",
+                    "text": ""
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "classes": [],
+          "data": {},
+          "items": [
+            {
+              "type": "block",
+              "class": "title",
+              "variants": [
+                "compact",
+                "large-multiline-heading"
+              ],
+              "name": "Title",
+              "definition": "title-block",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "CORE VALUES",
+                    "text": "CORE VALUES"
+                  }
+                ],
+                [
+                  {
+                    "html": "<h2 id=\"innovationteam-workexcellent-services\">Innovation<br>Team Work<br>Excellent Services</h2>",
+                    "text": "Innovation Team Work Excellent Services"
+                  }
+                ],
+                [
+                  {
+                    "html": "",
+                    "text": ""
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "block",
+              "class": "featured-carousel",
+              "variants": [
+                "image-narrow",
+                "rounded",
+                "text-first",
+                "text-large"
+              ],
+              "name": "Featured Carousel",
+              "definition": "featured-carousel",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_1139c8b9bd8d726cab7281d3790edf13607e4fbd8.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_1139c8b9bd8d726cab7281d3790edf13607e4fbd8.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_1139c8b9bd8d726cab7281d3790edf13607e4fbd8.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"\" src=\"./media_1139c8b9bd8d726cab7281d3790edf13607e4fbd8.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"1372\" height=\"777\">\n        </picture>",
+                    "text": ""
+                  }
+                ],
+                [
+                  {
+                    "html": "<p>OUR FOUNDER</p>\n        <h2 id=\"mr-song-hoi-see\">Mr. Song Hoi See</h2>\n        <p>Song Hoi See, has spent over 28 years revolutionising the global airport industry. A determined advocate of democratised travel, Mr Song has continually reshaped the possibilities of airport hospitality, building a network of five integrated brands which make comfortable and convenient airport experiences available to all. With his sights now set on consolidating the 360 degree airport offering, Mr Song remains true to his vision of elevating international travel and strives to continue setting a world-class standard for value-added airport services.</p>",
+                    "text": "OUR FOUNDER Mr. Song Hoi See Song Hoi See, has spent over 28 years revolutionising the global airport industry. A determined advocate of democratised travel, Mr Song has continually reshaped the possibilities of airport hospitality, building a network of five integrated brands which make comfortable and convenient airport experiences available to all. With his sights now set on consolidating the 360 degree airport offering, Mr Song remains true to his vision of elevating international travel and strives to continue setting a world-class standard for value-added airport services."
+                  },
+                  {
+                    "html": "<picture>\n          <source type=\"image/webp\" srcset=\"./media_122565b08e89623102a08d412f9321e1549378ce4.png?width=2000&#x26;format=webply&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <source type=\"image/webp\" srcset=\"./media_122565b08e89623102a08d412f9321e1549378ce4.png?width=750&#x26;format=webply&#x26;optimize=medium\">\n          <source type=\"image/png\" srcset=\"./media_122565b08e89623102a08d412f9321e1549378ce4.png?width=2000&#x26;format=png&#x26;optimize=medium\" media=\"(min-width: 600px)\">\n          <img loading=\"lazy\" alt=\"Mr. Song Hoi See\" src=\"./media_122565b08e89623102a08d412f9321e1549378ce4.png?width=750&#x26;format=png&#x26;optimize=medium\" width=\"524\" height=\"566\">\n        </picture>",
+                    "text": ""
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "classes": [],
+          "data": {},
+          "items": [
+            {
+              "type": "block",
+              "class": "title",
+              "variants": [],
+              "name": "Title",
+              "definition": "title-block",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "<h2 id=\"awards-and-milestones\">Awards and Milestones</h2>",
+                    "text": "Awards and Milestones"
+                  }
+                ],
+                [
+                  {
+                    "html": "",
+                    "text": ""
+                  }
+                ],
+                [
+                  {
+                    "html": "",
+                    "text": ""
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "default",
+              "tag": "p",
+              "text": "Explore"
+            },
+            {
+              "type": "block",
+              "class": "accordion",
+              "variants": [
+                "columns-3"
+              ],
+              "name": "Accordion",
+              "definition": "accordion",
+              "keyValue": false,
+              "rows": [
+                [
+                  {
+                    "html": "2014",
+                    "text": "2014"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>International Award – DHL/SCMP Hong Kong Business Awards 2014, Hong Kong</li>\n          <li>Most Improved Outlet - ASQ Survey, Indira Gandhi International Airport, India</li>\n          <li>You See You Act Passenger Safety Campaign - Airport Authority Hong Kong, Hong Kong</li>\n          <li>United Airlines Second Quarter 2014 Award - United Airlines, Hong Kong</li>\n          <li>Lounge of the Year Award – Plaza Premium Lounge (West Hall), Priority Pass, Hong Kong</li>\n          <li>Lounge of the Year Award – Plaza Premium Lounge (East Hall), Priority Pass, Hong Kong</li>\n          <li>Lounge of the Year North America Award - Priority Pass, Edmonton International Airport, Canada</li>\n          <li>Best of the Best Culinary Awards 2014, Golden Award (Seafood – Shrimp Category) - Hong Kong Tourism Board, Hong Kong</li>\n          <li>Best of the Best Culinary Awards 2014, Silver Award (Vegetables – Melon Category) - Hong Kong Tourism Board, Hong Kong</li>\n          <li>Corporate Excellence Award 2014 - Hong Kong International Airport Customer Service Excellence Programme 2014, Airport Authority Hong Kong, Hong Kong</li>\n          <li>Cross Company Excellence Award 2014 - Hong Kong International Airport Customer Service Excellence Programme 2014, Airport Authority Hong Kong, Hong Kong</li>\n          <li>Most Valuable Services Awards 2014 - Most Exclusive Premium Lounge Award, Hong Kong</li>\n          <li>Best Safety Supervisor Award 2014 - Airport Staff Safety Recognition Campaign, Hong Kong International Airport, Hong Kong</li>\n          <li>Outstanding Outlet Award 2014 - Singapore Changi Airport, Singapore</li>\n          <li>Outstanding Staff Award 2014 - Singapore Changi Airport, Singapore</li>\n          <li>New Ambassador 2014 - TOUCH Campaign, Kuala Lumpur International Airport, Malaysia</li>\n          <li>Top Rated On Viator 2014 - Indira Gandhi International Airport, India</li>\n        </ul>\n        <p><strong>Openings</strong></p>\n        <ul>\n          <li>Plaza Premium Lounge, London Heathrow Airport, UK – Arrivals, Terminal 2 (The Queen’s Terminal)</li>\n          <li>Al Reem Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, UAE – International Departures, Terminal 2</li>\n          <li>Day Hotel by Plaza Premium Lounge, Kempegowda International Airport, India - Domestic Departures</li>\n          <li>Plaza Premium Lounge, Macau International Airport – Departures</li>\n          <li>Plaza Premium Lounge, London Heathrow Airport, UK – Departures, Terminal 2 (The Queen’s Terminal)</li>\n          <li>Plaza Premium Lounge, Kuala Lumpur International Airport, Malaysia – gateway@klia2</li>\n          <li>Plaza Premium Lounge, Indira Gandhi International Airport (New Delhi) - Extension of Domestic Departures, Terminal 3</li>\n          <li>TheBAR, Kuala Lumpur International Airport, Malaysia – Departures, klia2</li>\n          <li>Plaza Premium Lounge, Kuala Lumpur International Airport, Malaysia – Departures, klia2</li>\n          <li>The Green Market, Kuala Lumpur International Airport, Malaysia – Arrivals, klia2</li>\n          <li>Wellness Spa and Salon, Kuala Lumpur International Airport, Malaysia – Departures, klia2</li>\n          <li>Wellness Spa, Kuala Lumpur International Airport, Malaysia – Departures, Satellite Terminal</li>\n          <li>Al Ghazal Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, Abu Dhabi - International Departures, Terminal 2</li>\n          <li>Al Dhabi Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, Abu Dhabi - International Departures, Terminal 1</li>\n          <li>Airport Hotel by Plaza Premium Lounge, Abu Dhabi International Airport, Terminal 1</li>\n          <li>Plaza Premium Lounge, Vancouver International Airport - Renovation of International Departures</li>\n          <li>Plaza Premium Lounge, Kempegowda International Airport, Bengaluru - Domestic Departures</li>\n          <li>Plaza Premium Lounge, Kempegowda International Airport, Bengaluru - International Departures</li>\n          <li>FoodPlaza, Hong Kong International Airport</li>\n        </ul>",
+                    "text": "Awards International Award – DHL/SCMP Hong Kong Business Awards 2014, Hong Kong Most Improved Outlet - ASQ Survey, Indira Gandhi International Airport, India You See You Act Passenger Safety Campaign - Airport Authority Hong Kong, Hong Kong United Airlines Second Quarter 2014 Award - United Airlines, Hong Kong Lounge of the Year Award – Plaza Premium Lounge (West Hall), Priority Pass, Hong Kong Lounge of the Year Award – Plaza Premium Lounge (East Hall), Priority Pass, Hong Kong Lounge of the Year North America Award - Priority Pass, Edmonton International Airport, Canada Best of the Best Culinary Awards 2014, Golden Award (Seafood – Shrimp Category) - Hong Kong Tourism Board, Hong Kong Best of the Best Culinary Awards 2014, Silver Award (Vegetables – Melon Category) - Hong Kong Tourism Board, Hong Kong Corporate Excellence Award 2014 - Hong Kong International Airport Customer Service Excellence Programme 2014, Airport Authority Hong Kong, Hong Kong Cross Company Excellence Award 2014 - Hong Kong International Airport Customer Service Excellence Programme 2014, Airport Authority Hong Kong, Hong Kong Most Valuable Services Awards 2014 - Most Exclusive Premium Lounge Award, Hong Kong Best Safety Supervisor Award 2014 - Airport Staff Safety Recognition Campaign, Hong Kong International Airport, Hong Kong Outstanding Outlet Award 2014 - Singapore Changi Airport, Singapore Outstanding Staff Award 2014 - Singapore Changi Airport, Singapore New Ambassador 2014 - TOUCH Campaign, Kuala Lumpur International Airport, Malaysia Top Rated On Viator 2014 - Indira Gandhi International Airport, India Openings Plaza Premium Lounge, London Heathrow Airport, UK – Arrivals, Terminal 2 (The Queen’s Terminal) Al Reem Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, UAE – International Departures, Terminal 2 Day Hotel by Plaza Premium Lounge, Kempegowda International Airport, India - Domestic Departures Plaza Premium Lounge, Macau International Airport – Departures Plaza Premium Lounge, London Heathrow Airport, UK – Departures, Terminal 2 (The Queen’s Terminal) Plaza Premium Lounge, Kuala Lumpur International Airport, Malaysia – gateway@klia2 Plaza Premium Lounge, Indira Gandhi International Airport (New Delhi) - Extension of Domestic Departures, Terminal 3 TheBAR, Kuala Lumpur International Airport, Malaysia – Departures, klia2 Plaza Premium Lounge, Kuala Lumpur International Airport, Malaysia – Departures, klia2 The Green Market, Kuala Lumpur International Airport, Malaysia – Arrivals, klia2 Wellness Spa and Salon, Kuala Lumpur International Airport, Malaysia – Departures, klia2 Wellness Spa, Kuala Lumpur International Airport, Malaysia – Departures, Satellite Terminal Al Ghazal Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, Abu Dhabi - International Departures, Terminal 2 Al Dhabi Lounge by Plaza Premium Lounge, Abu Dhabi International Airport, Abu Dhabi - International Departures, Terminal 1 Airport Hotel by Plaza Premium Lounge, Abu Dhabi International Airport, Terminal 1 Plaza Premium Lounge, Vancouver International Airport - Renovation of International Departures Plaza Premium Lounge, Kempegowda International Airport, Bengaluru - Domestic Departures Plaza Premium Lounge, Kempegowda International Airport, Bengaluru - International Departures FoodPlaza, Hong Kong International Airport"
+                  }
+                ],
+                [
+                  {
+                    "html": "2015",
+                    "text": "2015"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>\n            <p>The Most Helpful Company (Transport/ Travel/ Hotel Category) – Give Me 5 in the Airport 2015, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Grand Winner of the Male Entrepreneur of the Year Award – Star Outstanding Business Awards (SOBA) 2015, Malaysia</p>\n          </li>\n          <li>\n            <p>World's Best Independent Airport Lounges – Skytrax World Airline Awards</p>\n            <ul>\n              <li>- Plaza Premium Lounge - Hong Kong International Airport, Hong Kong</li>\n              <li>- Plaza Premium Lounge – Terminal 2, London Heathrow Airport, United Kingdom</li>\n              <li>- Plaza Premium Lounge - Vancouver International Airport, Canada</li>\n            </ul>\n          </li>\n          <li>\n            <p>Extra Mile Outstanding Staff Award 2015 (Q2) - Extra Mile Programme, Singapore Changi Airport, Singapore</p>\n          </li>\n          <li>\n            <p>Extra Mile Outstanding Staff Award 2015 (Q1) - Extra Mile Programme, Singapore Changi Airport, Singapore</p>\n          </li>\n          <li>\n            <p>Individual Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Corporate Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Cross-company Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Top Rated on Viator 2015 – Indira Gandhi International Airport, New Delhi, India</p>\n          </li>\n          <li>\n            <p>Hospitality Outlet of the Year 2015 – 4th Annual GMR-IGI Airport Award, Indira Gandhi International Airport, New Delhi, India</p>\n          </li>\n          <li>\n            <p>Out Performing Terminal Services - BIAL Pinnacle Awards 2015, Kempegowda International Airport, Bengaluru, India</p>\n          </li>\n          <li>\n            <p>Accident Prevention Measures Award 2015 - HKIA Airport Safety Recognition Awards, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Best Safety Supervisor Award 2015 - HKIA Airport Safety Recognition Awards, Hong Kong</p>\n          </li>\n          <li>\n            <p>The Best Performer Award 2015 - HKIA Customer Services Campaign for Food Court Operators, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n          <li>\n            <p>Good Performer Award 2015 - HKIA Customer Services Campaign for Food Court Operators, Airport Authority Hong Kong, Hong Kong</p>\n          </li>\n        </ul>\n        <p><strong>Openings</strong></p>\n        <ul>\n          <li>Management of SilverKris Lounges, Singapore Airlines, Hong Kong International Airport – International Departures</li>\n          <li>Plaza Premium Lounge, Winnipeg James Armstrong Richardson International Airport - International Departures</li>\n          <li>Plaza Premium Lounge, Salalah International Airport - International Departures</li>\n          <li>SkyTeam Exclusive Lounge, Hong Kong International Airport – Departure, Terminal 1</li>\n          <li>Plaza Premium Lounge, Shanghai Pudong International Airport, China – Departures, Terminal 2</li>\n          <li>Plaza Premium Lounge Management Limited officially rebranded as Plaza Premium Group</li>\n          <li>Plaza Premium Lounge, Singapore Changi Airport, Singapore – Departures, Terminal 1</li>\n          <li>Plaza Premium Lounge, London Heathrow Airport, UK – Departures, Terminal 4</li>\n          <li>Plaza Premium Lounge, Vancouver International Airport, Canada – Upgrade of Domestic Departures</li>\n          <li>Management of SilverKris Lounges, Singapore Airlines, Hong Kong International Airport</li>\n          <li>American Express Lounge in partnership with Plaza Premium, Sydney Kingsford Smith International Airport, Australia - International Departures, Terminal 1</li>\n          <li>Plaza Premium Lounge, Sydney Kingsford Smith International Airport, Australia - International Departures, Terminal 1</li>\n          <li>Management of Cathay Pacific Lounge, Cathay Pacific Airways, Manila Ninoy Aquino International Airport – International Departures</li>\n          <li>Management of Cathay Pacific Lounge, Cathay Pacific Airways, Suvarnabhumi Airport – International Departures</li>\n        </ul>",
+                    "text": "Awards The Most Helpful Company (Transport/ Travel/ Hotel Category) – Give Me 5 in the Airport 2015, Airport Authority Hong Kong, Hong Kong Grand Winner of the Male Entrepreneur of the Year Award – Star Outstanding Business Awards (SOBA) 2015, Malaysia World's Best Independent Airport Lounges – Skytrax World Airline Awards - Plaza Premium Lounge - Hong Kong International Airport, Hong Kong - Plaza Premium Lounge – Terminal 2, London Heathrow Airport, United Kingdom - Plaza Premium Lounge - Vancouver International Airport, Canada Extra Mile Outstanding Staff Award 2015 (Q2) - Extra Mile Programme, Singapore Changi Airport, Singapore Extra Mile Outstanding Staff Award 2015 (Q1) - Extra Mile Programme, Singapore Changi Airport, Singapore Individual Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong Corporate Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong Cross-company Excellence Award - HKIA Customer Service Excellence Programme 2015, Airport Authority Hong Kong, Hong Kong Top Rated on Viator 2015 – Indira Gandhi International Airport, New Delhi, India Hospitality Outlet of the Year 2015 – 4th Annual GMR-IGI Airport Award, Indira Gandhi International Airport, New Delhi, India Out Performing Terminal Services - BIAL Pinnacle Awards 2015, Kempegowda International Airport, Bengaluru, India Accident Prevention Measures Award 2015 - HKIA Airport Safety Recognition Awards, Airport Authority Hong Kong, Hong Kong Best Safety Supervisor Award 2015 - HKIA Airport Safety Recognition Awards, Hong Kong The Best Performer Award 2015 - HKIA Customer Services Campaign for Food Court Operators, Airport Authority Hong Kong, Hong Kong Good Performer Award 2015 - HKIA Customer Services Campaign for Food Court Operators, Airport Authority Hong Kong, Hong Kong Openings Management of SilverKris Lounges, Singapore Airlines, Hong Kong International Airport – International Departures Plaza Premium Lounge, Winnipeg James Armstrong Richardson International Airport - International Departures Plaza Premium Lounge, Salalah International Airport - International Departures SkyTeam Exclusive Lounge, Hong Kong International Airport – Departure, Terminal 1 Plaza Premium Lounge, Shanghai Pudong International Airport, China – Departures, Terminal 2 Plaza Premium Lounge Management Limited officially rebranded as Plaza Premium Group Plaza Premium Lounge, Singapore Changi Airport, Singapore – Departures, Terminal 1 Plaza Premium Lounge, London Heathrow Airport, UK – Departures, Terminal 4 Plaza Premium Lounge, Vancouver International Airport, Canada – Upgrade of Domestic Departures Management of SilverKris Lounges, Singapore Airlines, Hong Kong International Airport American Express Lounge in partnership with Plaza Premium, Sydney Kingsford Smith International Airport, Australia - International Departures, Terminal 1 Plaza Premium Lounge, Sydney Kingsford Smith International Airport, Australia - International Departures, Terminal 1 Management of Cathay Pacific Lounge, Cathay Pacific Airways, Manila Ninoy Aquino International Airport – International Departures Management of Cathay Pacific Lounge, Cathay Pacific Airways, Suvarnabhumi Airport – International Departures"
+                  }
+                ],
+                [
+                  {
+                    "html": "2026",
+                    "text": "2026"
+                  },
+                  {
+                    "html": "<p>FAB + Hospitality Awards by Moodie Davitt 2026</p>\n        <ul>\n          <li>Airport Lounge Opening of the Year (Europe) – Plaza Premium First Rome</li>\n        </ul>\n        <p>2026 Newsweek Readers’ Choice™ Awards</p>\n        <ul>\n          <li>Best Luxury Airport Lounge – Plaza Premium First – Dallas (DFW), Terminal D</li>\n          <li>Best Airport Lounge – Plaza Premium Lounge – Dallas (DFW), Terminal D</li>\n          <li>PAX 2026 Readership Awards – Best Airport Lounge in Europe – Plaza Premium Lounge Rome</li>\n        </ul>",
+                    "text": "FAB + Hospitality Awards by Moodie Davitt 2026 Airport Lounge Opening of the Year (Europe) – Plaza Premium First Rome 2026 Newsweek Readers’ Choice™ Awards Best Luxury Airport Lounge – Plaza Premium First – Dallas (DFW), Terminal D Best Airport Lounge – Plaza Premium Lounge – Dallas (DFW), Terminal D PAX 2026 Readership Awards – Best Airport Lounge in Europe – Plaza Premium Lounge Rome"
+                  }
+                ],
+                [
+                  {
+                    "html": "2017",
+                    "text": "2017"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2017 World Airline Awards, Paris Air Show, France</li>\n          <li>Business Person of the Year - Sin Chew Business Excellence Awards 2017, Malaysia</li>\n          <li>Outperforming Partner Terminal Services - Bangalore International Airport Limited, India</li>\n        </ul>\n        <p><strong>Openings</strong></p>\n        <ul>\n          <li>Plaza Premium Lounge, London Heathrow Airport, Terminal 5</li>\n          <li>BLOSSOM – SATS &#x26; PLAZA PREMIUM LOUNGE, Singapore Changi Airport – Departure Transit Hall, Terminal 4</li>\n          <li>Lounge Management of Cathay Pacific First &#x26; Business Class Lounge, Singapore Changi Airport - Departure Transit Hall, Terminal 4</li>\n          <li>Wellbeing, Toronto Pearson International Airport– Departures, Terminal 3 US Transborder</li>\n          <li>Flight Club, Winnipeg International Airport – Arrivals</li>\n          <li>Flight Club Grab ‘n’ Go, Hong Kong International Airport – International Arrivals, Terminal 1</li>\n          <li>Plaza Premium First, Kuala Lumpur International Airport - Satellite Building</li>\n          <li>Flight Club, London Heathrow Airport – Arrivals, Terminal 4</li>\n          <li>Plaza Premium Lounge, London Heathrow Airport – Arrivals, Terminal 4</li>\n          <li>Terrace Chinese Kitchen, Sydney International Airport</li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2017 World Airline Awards, Paris Air Show, France Business Person of the Year - Sin Chew Business Excellence Awards 2017, Malaysia Outperforming Partner Terminal Services - Bangalore International Airport Limited, India Openings Plaza Premium Lounge, London Heathrow Airport, Terminal 5 BLOSSOM – SATS & PLAZA PREMIUM LOUNGE, Singapore Changi Airport – Departure Transit Hall, Terminal 4 Lounge Management of Cathay Pacific First & Business Class Lounge, Singapore Changi Airport - Departure Transit Hall, Terminal 4 Wellbeing, Toronto Pearson International Airport– Departures, Terminal 3 US Transborder Flight Club, Winnipeg International Airport – Arrivals Flight Club Grab ‘n’ Go, Hong Kong International Airport – International Arrivals, Terminal 1 Plaza Premium First, Kuala Lumpur International Airport - Satellite Building Flight Club, London Heathrow Airport – Arrivals, Terminal 4 Plaza Premium Lounge, London Heathrow Airport – Arrivals, Terminal 4 Terrace Chinese Kitchen, Sydney International Airport"
+                  }
+                ],
+                [
+                  {
+                    "html": "2018",
+                    "text": "2018"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World's Best Independent Airport Lounge - Skytrax 2018 World Airline Awards, Farnborough Air Show, UK</li>\n          <li>Best Airport Lounge Asia - Global Star Awards 2018, India</li>\n          <li>The Best Outlet Services Award - GMR Hyderabad International Airport Limited, India</li>\n          <li>Most Helpful Company &#x26; Most Helpful Staff - At Your Service, Airport Authority Hong Kong, Hong Kong</li>\n        </ul>\n        <p><strong>Openings</strong></p>\n        <ul>\n          <li>Plaza Premium Lounge, Denver International Airport (Coming Soon)</li>\n          <li>Plaza Premium Lounge, Ahmedabad Sardar Vallabhbhai Patel International Airport - International &#x26; Domestic</li>\n          <li>Plaza Premium Lounge, Mactan-Cebu International Airport – Domestic Departures</li>\n          <li>Aerotel, London Heathrow Airport (Coming Soon)</li>\n          <li>Plaza Premium First, Hong Kong International Airport – International Departures, Terminal 1</li>\n          <li>Aerotel, Abu Dhabi International Airport - Terminal 3</li>\n          <li>Allways Portage Service, John F. Kennedy International Airport</li>\n          <li>Sapphire Plaza Premium Lounge, Jakarta Soekarno-Hatta International Airport</li>\n          <li>Plaza Premium Lounge, Rome Fiumicino-Leonardo da Vinci International Airport – Terminal 3</li>\n          <li>Aerotel, Kuala Lumpur International Airport – gateway@klia2, Terminal klia2</li>\n          <li>Transit Resting Lounge (Refreshhh by Aerotel), Hong Kong International Airport – International Departures, Terminal 1, Gate 35</li>\n          <li>Aerotel, Muscat International Airport</li>\n          <li>Plaza Premium Lounge, Melbourne Airport</li>\n          <li>Plaza Premium Lounge, Dammam King Fahd International Airport</li>\n        </ul>",
+                    "text": "Awards World's Best Independent Airport Lounge - Skytrax 2018 World Airline Awards, Farnborough Air Show, UK Best Airport Lounge Asia - Global Star Awards 2018, India The Best Outlet Services Award - GMR Hyderabad International Airport Limited, India Most Helpful Company & Most Helpful Staff - At Your Service, Airport Authority Hong Kong, Hong Kong Openings Plaza Premium Lounge, Denver International Airport (Coming Soon) Plaza Premium Lounge, Ahmedabad Sardar Vallabhbhai Patel International Airport - International & Domestic Plaza Premium Lounge, Mactan-Cebu International Airport – Domestic Departures Aerotel, London Heathrow Airport (Coming Soon) Plaza Premium First, Hong Kong International Airport – International Departures, Terminal 1 Aerotel, Abu Dhabi International Airport - Terminal 3 Allways Portage Service, John F. Kennedy International Airport Sapphire Plaza Premium Lounge, Jakarta Soekarno-Hatta International Airport Plaza Premium Lounge, Rome Fiumicino-Leonardo da Vinci International Airport – Terminal 3 Aerotel, Kuala Lumpur International Airport – gateway@klia2, Terminal klia2 Transit Resting Lounge (Refreshhh by Aerotel), Hong Kong International Airport – International Departures, Terminal 1, Gate 35 Aerotel, Muscat International Airport Plaza Premium Lounge, Melbourne Airport Plaza Premium Lounge, Dammam King Fahd International Airport"
+                  }
+                ],
+                [
+                  {
+                    "html": "2019",
+                    "text": "2019"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>\n            <p>World’s best Independent Airport Lounge, Skytrax World Airline Awards 2019, Plaza Premium Lounge London (T2)</p>\n          </li>\n          <li>\n            <p>Best Independent Airport Lounge - Business Traveller Asia-Pacific Award 2019, Plaza Premium First Hong Kong</p>\n          </li>\n          <li>\n            <p>Best Airport Lounge Operator – TTG Travel Awards 2019 – Plaza Premium Group</p>\n          </li>\n          <li>\n            <p>Asia's Leading Domestic Airport Lounge 2019 by World Travel Awards, Plaza Premium Lounge (Domestic Departures, Terminal 3) at Indira Gandhi International Airport, India</p>\n          </li>\n          <li>\n            <p>Favorite Airport Lounge Food - PeakLife Gourmet Awards, Plaza Premium Lounge India</p>\n          </li>\n          <li>\n            <p>Best Improvement Award in Retail, Wellness - HKIA Customer Service Recognition (HK)</p>\n          </li>\n          <li>\n            <p>Malaysia Airport CARE Summit - The Top Front Liner Award 2019 – Plaza Premium Group Malaysia</p>\n            <ul>\n              <li>- Plaza Premium Lounge – KLIA</li>\n              <li>- Plaza Premium FIRST – KLIA</li>\n              <li>- Plaza Premium Lounge – BKI</li>\n              <li>- Flight Club Grab ‘n’ Go – KLIA</li>\n              <li>- The Green Market – klia2</li>\n            </ul>\n          </li>\n          <li>\n            <p>Green Champion Award for Plaza Premium Group, Green Monday</p>\n          </li>\n          <li>\n            <p>Excellence in Transit Hotel Award by Oman Airports - Aerotel Muscat</p>\n          </li>\n          <li>\n            <p>Indira Gandhi International Airport as Asia’s Leading Domestic Airport Lounge 2019 by World Travel Awards</p>\n          </li>\n          <li>\n            <p>Kuala Lumpur International Airport, KULinary 2019 Awards - Flight Club for Outstanding Western Dish Award and Flight Club Grab ‘n’ Go for Outstanding on the Go Award</p>\n          </li>\n          <li>\n            <p>Aerotel Abu Dhabi, Customer’s Review Award at Agoda 2019 Awards</p>\n          </li>\n          <li>\n            <p>Aerotel Kuala Lumpur, Top Performing Hotel at Agoda’s 11th Annual Gold Circle 2019 Awards</p>\n          </li>\n          <li>\n            <p>Meena Whabaa, Allways Meet &#x26; Greet Supervisor, Rising Star Award at Dallas Fort Worth International Airport Awards</p>\n          </li>\n        </ul>\n        <p><strong>Openings</strong></p>\n        <ul>\n          <li>Flight Club, Muscat International Airport, Departures, Level 5</li>\n          <li>Aerotel Muscat, Muscat International Airport, Passenger Terminal Building, Departures, Level 5 (within secured area)</li>\n          <li>Root98, Dammam, King Fahd International Airport, Shop 1100, Departures Level</li>\n          <li>Plaza Premium Lounge Toronto, Toronto Pearson International Airport, Terminal 1, US Departures</li>\n          <li>Plaza Premium Lounge Helsinki, Mezzanine Level, Non-Schengen Area, Terminal 2 (between gates 34-40)</li>\n          <li>Allways, Dallas/Fort Worth International Airport</li>\n          <li>Plaza Premium Lounge Cebu, Domestic Arrivals, Mactan Cebu International Airport</li>\n        </ul>",
+                    "text": "Awards World’s best Independent Airport Lounge, Skytrax World Airline Awards 2019, Plaza Premium Lounge London (T2) Best Independent Airport Lounge - Business Traveller Asia-Pacific Award 2019, Plaza Premium First Hong Kong Best Airport Lounge Operator – TTG Travel Awards 2019 – Plaza Premium Group Asia's Leading Domestic Airport Lounge 2019 by World Travel Awards, Plaza Premium Lounge (Domestic Departures, Terminal 3) at Indira Gandhi International Airport, India Favorite Airport Lounge Food - PeakLife Gourmet Awards, Plaza Premium Lounge India Best Improvement Award in Retail, Wellness - HKIA Customer Service Recognition (HK) Malaysia Airport CARE Summit - The Top Front Liner Award 2019 – Plaza Premium Group Malaysia - Plaza Premium Lounge – KLIA - Plaza Premium FIRST – KLIA - Plaza Premium Lounge – BKI - Flight Club Grab ‘n’ Go – KLIA - The Green Market – klia2 Green Champion Award for Plaza Premium Group, Green Monday Excellence in Transit Hotel Award by Oman Airports - Aerotel Muscat Indira Gandhi International Airport as Asia’s Leading Domestic Airport Lounge 2019 by World Travel Awards Kuala Lumpur International Airport, KULinary 2019 Awards - Flight Club for Outstanding Western Dish Award and Flight Club Grab ‘n’ Go for Outstanding on the Go Award Aerotel Abu Dhabi, Customer’s Review Award at Agoda 2019 Awards Aerotel Kuala Lumpur, Top Performing Hotel at Agoda’s 11th Annual Gold Circle 2019 Awards Meena Whabaa, Allways Meet & Greet Supervisor, Rising Star Award at Dallas Fort Worth International Airport Awards Openings Flight Club, Muscat International Airport, Departures, Level 5 Aerotel Muscat, Muscat International Airport, Passenger Terminal Building, Departures, Level 5 (within secured area) Root98, Dammam, King Fahd International Airport, Shop 1100, Departures Level Plaza Premium Lounge Toronto, Toronto Pearson International Airport, Terminal 1, US Departures Plaza Premium Lounge Helsinki, Mezzanine Level, Non-Schengen Area, Terminal 2 (between gates 34-40) Allways, Dallas/Fort Worth International Airport Plaza Premium Lounge Cebu, Domestic Arrivals, Mactan Cebu International Airport"
+                  }
+                ],
+                [
+                  {
+                    "html": "2020",
+                    "text": "2020"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>Best Independent Airport Lounge in Hong Kong International Airport - Business Traveller Asia Pacific 2020, Plaza Premium First Hong Kong</li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2020, Plaza Premium Lounge Dubai</li>\n          <li>Oman’s Leading Airport Hotel - World Travel Awards 2023, Aerotel Muscat</li>\n          <li>World’s best Independent Airport Lounge, Skytrax World Airline Awards 2020, Plaza Premium Lounge London (T2)</li>\n        </ul>",
+                    "text": "Awards Best Independent Airport Lounge in Hong Kong International Airport - Business Traveller Asia Pacific 2020, Plaza Premium First Hong Kong Middle East’s Leading Airport Lounge - World Travel Awards 2020, Plaza Premium Lounge Dubai Oman’s Leading Airport Hotel - World Travel Awards 2023, Aerotel Muscat World’s best Independent Airport Lounge, Skytrax World Airline Awards 2020, Plaza Premium Lounge London (T2)"
+                  }
+                ],
+                [
+                  {
+                    "html": "2021",
+                    "text": "2021"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2021 World Airline Awards, Plaza Premium Lounge London Heathrow (T2)</li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2021, Plaza Premium Lounge Dubai</li>\n          <li>Shanghai Lifestyle Award by Shanghai Morning Post - Annual Airport Lounge Award 2020, Plaza Premium Lounge</li>\n          <li>The Most Preferred Airport Hotel in China by International Hotel Awards 2020, Aerotel Beijing</li>\n          <li>Oman’s Leading Airport Hotel - World Travel Awards 2021, Aerotel Muscat</li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2021 World Airline Awards, Plaza Premium Lounge London Heathrow (T2) Middle East’s Leading Airport Lounge - World Travel Awards 2021, Plaza Premium Lounge Dubai Shanghai Lifestyle Award by Shanghai Morning Post - Annual Airport Lounge Award 2020, Plaza Premium Lounge The Most Preferred Airport Hotel in China by International Hotel Awards 2020, Aerotel Beijing Oman’s Leading Airport Hotel - World Travel Awards 2021, Aerotel Muscat"
+                  }
+                ],
+                [
+                  {
+                    "html": "2022",
+                    "text": "2022"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2021 World Airline Awards, Plaza Premium Lounge London Heathrow (T2)</li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2021, Plaza Premium Lounge Dubai</li>\n          <li>Shanghai Lifestyle Award by Shanghai Morning Post - Annual Airport Lounge Award 2020, Plaza Premium Lounge</li>\n          <li>The Most Preferred Airport Hotel in China by International Hotel Awards 2020, Aerotel Beijing</li>\n          <li>Oman’s Leading Airport Hotel - World Travel Awards 2021, Aerotel Muscat</li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2021 World Airline Awards, Plaza Premium Lounge London Heathrow (T2) Middle East’s Leading Airport Lounge - World Travel Awards 2021, Plaza Premium Lounge Dubai Shanghai Lifestyle Award by Shanghai Morning Post - Annual Airport Lounge Award 2020, Plaza Premium Lounge The Most Preferred Airport Hotel in China by International Hotel Awards 2020, Aerotel Beijing Oman’s Leading Airport Hotel - World Travel Awards 2021, Aerotel Muscat"
+                  }
+                ],
+                [
+                  {
+                    "html": "2023",
+                    "text": "2023"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2023 World Airline Awards, Plaza Premium Lounge Rome (T3)</li>\n          <li>Best Airport Lounge Operator, TTG Travel Award 2023, Plaza Premium Lounge</li>\n          <li>Top 10 Outstanding Enterprises of the Year – Small and Medium Enterprises, 22nd Golden Peak Award Taiwan, Plaza Premium Group</li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2023, Plaza Premium Lounge Dubai</li>\n          <li>Best Concept Outlet (Services) - MAHB’s Concessionaries Awards 2023, Plaza Premium First and Plaza Premium Lounge Kuala Lumpur</li>\n          <li>Best Domestic VIP Lounge - Premio Passageiro de Primeira 2023, Plaza Premium Lounge São Paulo (T2)</li>\n          <li>Asia’s Leading Airport Lounge - World Travel Awards Asia &#x26; Oceania 2023, Plaza Premium First Hong Kong</li>\n          <li>Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2023, Plaza Premium First Hong Kong</li>\n          <li>Oman’s Leading Airport Hotel - World Travel Awards 2023, Aerotel Muscat</li>\n          <li>The Best Airport Hotel - China Hotel Awards 2023 by A5-STAR Life Style Periodical, Aerotel Beijing</li>\n          <li>Airport Food &#x26; Beverage Opening of the Year C-winner” - FAB + Hospitality Awards by Moodie Davitt 2023, Intervals</li>\n          <li>Top 10 Outstanding Leaders 2023 - 22nd Golden Peak Award Taiwan, Ms Lu Lu Lin, GM of Taiwan</li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2023 World Airline Awards, Plaza Premium Lounge Rome (T3) Best Airport Lounge Operator, TTG Travel Award 2023, Plaza Premium Lounge Top 10 Outstanding Enterprises of the Year – Small and Medium Enterprises, 22nd Golden Peak Award Taiwan, Plaza Premium Group Middle East’s Leading Airport Lounge - World Travel Awards 2023, Plaza Premium Lounge Dubai Best Concept Outlet (Services) - MAHB’s Concessionaries Awards 2023, Plaza Premium First and Plaza Premium Lounge Kuala Lumpur Best Domestic VIP Lounge - Premio Passageiro de Primeira 2023, Plaza Premium Lounge São Paulo (T2) Asia’s Leading Airport Lounge - World Travel Awards Asia & Oceania 2023, Plaza Premium First Hong Kong Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2023, Plaza Premium First Hong Kong Oman’s Leading Airport Hotel - World Travel Awards 2023, Aerotel Muscat The Best Airport Hotel - China Hotel Awards 2023 by A5-STAR Life Style Periodical, Aerotel Beijing Airport Food & Beverage Opening of the Year C-winner” - FAB + Hospitality Awards by Moodie Davitt 2023, Intervals Top 10 Outstanding Leaders 2023 - 22nd Golden Peak Award Taiwan, Ms Lu Lu Lin, GM of Taiwan"
+                  }
+                ],
+                [
+                  {
+                    "html": "2024",
+                    "text": "2024"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2024 World Airline Awards, <strong>Plaza Premium Lounge Rome (T3)</strong></li>\n          <li>Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2024, <strong>Plaza Premium First Hong Kong</strong></li>\n          <li>World Luxury Travel Awards 2024 “Best International Airport Lounge” <strong>Plaza Premium Lounge Phnom Penh</strong></li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2024, <strong>Plaza Premium Lounge Dubai</strong></li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2024 World Airline Awards, Plaza Premium Lounge Rome (T3) Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2024, Plaza Premium First Hong Kong World Luxury Travel Awards 2024 “Best International Airport Lounge” Plaza Premium Lounge Phnom Penh Middle East’s Leading Airport Lounge - World Travel Awards 2024, Plaza Premium Lounge Dubai"
+                  }
+                ],
+                [
+                  {
+                    "html": "2025",
+                    "text": "2025"
+                  },
+                  {
+                    "html": "<p><strong>Awards</strong></p>\n        <ul>\n          <li>World’s Best Independent Airport Lounge - Skytrax 2024 World Airline Awards, <strong>Plaza Premium Lounge Rome (T3)</strong></li>\n          <li>Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2024, <strong>Plaza Premium First Hong Kong</strong></li>\n          <li>World Luxury Travel Awards 2024 “Best International Airport Lounge” <strong>Plaza Premium Lounge Phnom Penh</strong></li>\n          <li>Middle East’s Leading Airport Lounge - World Travel Awards 2024, <strong>Plaza Premium Lounge Dubai</strong></li>\n        </ul>",
+                    "text": "Awards World’s Best Independent Airport Lounge - Skytrax 2024 World Airline Awards, Plaza Premium Lounge Rome (T3) Best Independent Airport Lounge - Business Traveller Awards Asia Pacific 2024, Plaza Premium First Hong Kong World Luxury Travel Awards 2024 “Best International Airport Lounge” Plaza Premium Lounge Phnom Penh Middle East’s Leading Airport Lounge - World Travel Awards 2024, Plaza Premium Lounge Dubai"
                   }
                 ]
               ]

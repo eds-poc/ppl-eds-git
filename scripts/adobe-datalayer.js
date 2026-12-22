@@ -55,9 +55,9 @@ const IGNORE_BUTTON_CLICKS = [
   '.mini-cart-actions .cart-button',
 ].join(', ');
 // the home page's offers and banners (their link click is "explore offer", see trackOfferClick):
-// each Tiles tile's button, each Carousel Cards offer's link and each Featured Carousel slide's
+// each Tiles tile's button, each Offers Carousel offer's link and each Featured Carousel slide's
 // button
-const OFFER_LINKS = '.tiles .tiles-button, .carousel-cards .carousel-cards-link a, .featured-carousel .featured-carousel-cta a';
+const OFFER_LINKS = '.tiles .tiles-button, .offers-carousel :is(.offers-carousel-link, .offers-carousel-title) a, .featured-carousel .featured-carousel-cta a';
 
 /**
  * A logged-in member's kept details; when there are none, they're read in the background (once a
@@ -240,16 +240,16 @@ function toOfferId(text) {
 /**
  * The data layer's link click for an offer or banner on the home page ("explore offer"): a Tiles
  * tile's button (the offer: its title, e.g. "Online Exclusive Offer"; the banner: its subtitle,
- * e.g. "Book online, enjoy more for less", also the offer's name), or a Carousel Cards offer's
+ * e.g. "Book online, enjoy more for less", also the offer's name), or a Offers Carousel offer's
  * link or a Featured Carousel slide's button (its title for both). The ids are the texts' base64
  * (see toOfferId).
  * @param {Element} link The clicked link (see OFFER_LINKS)
  */
 function trackOfferClick(link) {
   const eventName = 'explore offer';
-  const text = (selector) => link.closest('.tiles-tile, .carousel-cards-card, .featured-carousel-slide')
+  const text = (selector) => link.closest('.tiles-tile, .offers-carousel-card, .featured-carousel-slide')
     ?.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim() || '';
-  const offerText = text('.tiles-title, .carousel-cards-title, .featured-carousel-title');
+  const offerText = text('.tiles-title, .offers-carousel-title, .featured-carousel-title');
   const bannerText = text('.tiles-subtitle') || offerText;
   pushEvent('web.webInteraction.linkClicks', eventName, {
     web: {

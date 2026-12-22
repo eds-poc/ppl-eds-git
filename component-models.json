@@ -1753,133 +1753,6 @@
     ]
   },
   {
-    "id": "carousel-cards-card",
-    "fields": [
-      {
-        "component": "reference",
-        "valueType": "string",
-        "name": "image",
-        "label": "Image",
-        "multi": false
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "imageAlt",
-        "label": "Alt",
-        "value": ""
-      },
-      {
-        "component": "hidden",
-        "valueType": "string",
-        "name": "imageMimeType",
-        "value": ""
-      },
-      {
-        "component": "richtext",
-        "name": "text",
-        "value": "",
-        "label": "Text (optional tag line, heading, description, link)",
-        "valueType": "string"
-      }
-    ]
-  },
-  {
-    "id": "carousel-cards-setting",
-    "fields": [
-      {
-        "component": "select",
-        "valueType": "string",
-        "name": "key",
-        "label": "Setting",
-        "value": "source",
-        "options": [
-          {
-            "name": "Source (offers query index)",
-            "value": "source"
-          },
-          {
-            "name": "Link text",
-            "value": "link-text"
-          }
-        ]
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "value",
-        "label": "Value (e.g. /en-uk-offers.json or Explore Offer)",
-        "value": ""
-      }
-    ]
-  },
-  {
-    "id": "carousel-cards-button",
-    "fields": [
-      {
-        "component": "aem-content",
-        "valueType": "string",
-        "name": "link",
-        "label": "Link"
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "linkText",
-        "label": "Label",
-        "value": ""
-      },
-      {
-        "component": "multiselect",
-        "valueType": "string",
-        "name": "style",
-        "label": "Style (empty: outline)",
-        "options": [
-          {
-            "name": "Primary",
-            "value": "primary"
-          },
-          {
-            "name": "Outline",
-            "value": "outline"
-          },
-          {
-            "name": "Tint",
-            "value": "tint"
-          },
-          {
-            "name": "Tertiary",
-            "value": "tertiary"
-          },
-          {
-            "name": "White",
-            "value": "white"
-          },
-          {
-            "name": "Large",
-            "value": "large"
-          },
-          {
-            "name": "Pill",
-            "value": "pill"
-          },
-          {
-            "name": "Arrow",
-            "value": "arrow"
-          },
-          {
-            "name": "Full width",
-            "value": "full-width"
-          },
-          {
-            "name": "Disabled",
-            "value": "disabled"
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "checkout-text",
     "fields": [
       {
@@ -3303,6 +3176,41 @@
         "valueType": "number",
         "name": "page-size",
         "label": "Page size (offers per page; empty: 10)"
+      }
+    ]
+  },
+  {
+    "id": "offers-carousel",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "endpoint",
+        "label": "Offers endpoint",
+        "description": "The offers JSON on this site, e.g. /en-uk-offers.json?limit=10000 (empty: this language site's offers)",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "linkLabel",
+        "label": "Offer link text",
+        "description": "The link on each card to its offer page, e.g. Explore Offer (empty: the title is the link)",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "valueType": "string",
+        "name": "button",
+        "label": "Button link"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "buttonText",
+        "label": "Button label",
+        "description": "e.g. Explore Latest Offers",
+        "value": ""
       }
     ]
   },

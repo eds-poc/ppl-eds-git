@@ -27,7 +27,7 @@
       "cancel-booking",
       "cancel-booking-confirmation",
       "cards",
-      "carousel-cards",
+      "offers-carousel",
       "checkout",
       "columns",
       "contact-form",
@@ -98,14 +98,6 @@
     "id": "cards",
     "components": [
       "card"
-    ]
-  },
-  {
-    "id": "carousel-cards",
-    "components": [
-      "carousel-cards-card",
-      "carousel-cards-setting",
-      "carousel-cards-button"
     ]
   },
   {

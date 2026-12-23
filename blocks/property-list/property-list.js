@@ -16,7 +16,7 @@ import {
 } from '../../scripts/properties.js';
 import { toUtcDateTime } from '../../scripts/utility.js';
 
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 20000;
 const MOBILE = '(width < 768px)';
 const GROUPS = ['airport', 'service', 'feature'];
 

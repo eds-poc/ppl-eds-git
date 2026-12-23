@@ -61,13 +61,13 @@ export function formatPrice(amount, currency) {
 }
 
 /**
- * The rate plan whose price a pass shows: the first one the service lists (that has a price),
- * whatever its name or stock.
+ * The rate plan whose price a pass shows: the first one the service lists, whatever its name or
+ * stock.
  * @param {Object[]} prices
  * @returns {Object|undefined}
  */
 function pickPrice(prices) {
-  return (prices || []).find((p) => Number.isFinite(Number(p?.totalPrice)));
+  return prices?.[0];
 }
 
 /**

@@ -64,7 +64,11 @@ shared values and **one tab per language**:
 ```
 
 - **`pageName` is the address**: each location's part of the page address, at every level (an
-  empty one uses the folder's name). Keep it the same as the folder name. Each item's parent is
+  empty one uses the folder's name). Keep it the same as the folder name. A `pageName` may repeat
+  under **different** parents (one lounge name at two airports, one airport name in two cities),
+  not under the **same** one: the sync stops and names both fragments. The editor can't check
+  this itself (its Unique option means unique across the whole model, which would refuse those
+  repeats). Each item's parent is
   the folder it is in: an item fragment sits in its own folder, and a lounge sits in its
   airport's folder.
 - **Fragment names are free** (the build doesn't read them). Where a country and its city share a
@@ -273,8 +277,9 @@ node tools/find-sync/sync.mjs --fragments fragments.json --out /tmp/sheets
 
 A sync, per language:
 
-1. Reads the fragments from Author (Sites API) and builds the rows. Errors (a fragment of another
-   model) stop it here, before anything is written.
+1. Reads the fragments from Author (Sites API) and builds the rows. Errors stop it here, before
+   anything is written: a fragment of another model, or two locations with the same `pageName`
+   under the same parent (they would share one page).
 2. Compares the rows with the **published** sheet.
 3. Writes the sheet on Author, then previews and publishes it.
 4. Previews and publishes the pages that are new or changed (JSON2HTML builds each one).

@@ -248,6 +248,30 @@ export function languageRows(roots, language, findFolder = 'find') {
 }
 
 /**
+ * Locations with the same address: the same pageName under the same parent (a pageName may
+ * repeat under different parents, e.g. one lounge name at two airports). Such a pair would
+ * share one page, so it is an error, whichever languages show them.
+ * @param {Object[]} roots From buildTree
+ * @param {string} root The find folder, to name the fragments
+ * @returns {string[]}
+ */
+export function sameAddress(roots, root) {
+  const errors = [];
+  const visit = (items, parentAddress) => {
+    const byPart = new Map();
+    items.forEach((item) => {
+      const address = `${parentAddress}/${urlPart(item)}`;
+      if (byPart.has(address)) {
+        errors.push(`pageName "${urlPart(item)}" is used twice under ${parentAddress || '/'}: ${root}${byPart.get(address).key} and ${root}${item.key}. Give one of them another pageName`);
+      } else byPart.set(address, item);
+      visit(item.children, address);
+    });
+  };
+  visit(roots, '');
+  return errors;
+}
+
+/**
  * Builds every language's rows from the fragments.
  * @param {Fragment[]} fragments
  * @param {{root: string, modelPrefix?: string, findFolder?: string, languages: Object[]}} settings
@@ -259,6 +283,7 @@ export function buildSheets(fragments, settings) {
     items, skipped, errors, regions,
   } = byPath(fragments, settings);
   const { roots, problems } = buildTree(items);
+  errors.push(...sameAddress(roots, settings.root));
   const sheets = new Map();
   const report = {
     skipped, problems, errors, regions, languages: {},
@@ -272,12 +297,6 @@ export function buildSheets(fragments, settings) {
       hidden: result.hidden,
       fallbacks: result.fallbacks,
     };
-    // the same address twice (two pageNames alike) would make one page for two items
-    const seen = new Set();
-    result.rows.forEach((row) => {
-      if (seen.has(row.path)) problems.push(`${language.site}: ${row.path} is used twice`);
-      seen.add(row.path);
-    });
   });
   return { sheets, report };
 }

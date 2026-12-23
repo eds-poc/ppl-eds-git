@@ -146,6 +146,31 @@ test('a region, country or city pageName is its part of the address (and its chi
   assert.equal(rows.filter((r) => /\/beijing(\/|$)/.test(r.path)).length, 0);
 });
 
+test('the same pageName under one parent stops the sync; under different parents it is fine', () => {
+  // two cities in Mainland China with the address of Beijing
+  const twice = edit('/mainland-china/shanghai/shanghai', (f) => ({ ...f, pageName: 'beijing' }));
+  const errors = build(twice).report.errors.join(' | ');
+  assert.match(errors, /pageName "beijing" is used twice under \/china-regions\/mainland-china/);
+  assert.match(errors, /beijing\/beijing and .*shanghai\/shanghai/);
+  // one lounge pageName at two airports, one airport pageName in two cities
+  const lounges = fragments.filter((f) => f.model.endsWith('lounge'));
+  const airports = fragments.filter((f) => f.model.endsWith('airport'));
+  const [a, b] = [lounges[0], lounges.find((f) => dirname(f.path) !== dirname(lounges[0].path))];
+  const otherCity = airports.find((f) => !f.path.startsWith(dirname(dirname(airports[0].path))));
+  const repeats = fragments.map((f) => {
+    if (f === b) return { ...f, fields: { ...f.fields, pageName: a.fields.pageName } };
+    if (f === otherCity) {
+      return { ...f, fields: { ...f.fields, pageName: airports[0].fields.pageName } };
+    }
+    return f;
+  });
+  const result = build(repeats);
+  assert.deepEqual(result.report.errors, []);
+  const paths = result.sheets.get('en-uk').map((r) => r.path);
+  assert.equal(paths.filter((p) => p.endsWith(`/${a.fields.pageName}`)).length, 2);
+  assert.equal(paths.filter((p) => p.endsWith(`/${airports[0].fields.pageName}`)).length, 2);
+});
+
 // the CSV tests: the trial as a CSV (parsed back from its text, as a file would be)
 const trialCsv = parseCsv(toCsv(itemsToCsv(seed.items, settings)));
 const header = trialCsv[0];
@@ -229,6 +254,13 @@ test('CSV checks: columns, places, codes, values and parents', () => {
   }), settings);
   assert.deepEqual(older.problems, []);
   assert.equal(older.items.find((i) => i.key === 'asia/thailand/bangkok/bangkok').shared.pageName, 'bangkok');
+  // one lounge page name at two airports is fine
+  const pairs = withRows((r) => {
+    const lounges = r.slice(1).filter((x) => x[at('lounge')]);
+    const other = lounges.find((x) => x[at('airport')] !== lounges[0][at('airport')]);
+    other[at('page name')] = lounges[0][at('page name')];
+  });
+  assert.deepEqual(problemsOf(pairs), []);
   // yes/no spellings, and an empty cell is yes
   const { items } = csvToItems(withRows((r) => {
     cityRow(r, 'bangkok')[at('active')] = 'N';

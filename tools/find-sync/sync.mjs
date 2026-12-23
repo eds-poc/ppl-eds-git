@@ -60,7 +60,7 @@ async function main() {
   report.skipped.forEach((p) => console.log(`  skipped (not a location or find fragment under the find folder): ${p}`));
   report.problems.forEach((p) => console.log(`  problem: ${p}`));
   console.log(`Regions: ${report.regions.join(', ') || 'none'}`);
-  // a fragment of another model (e.g. the older find-*): stop before any write
+  // a fragment of another model, or two locations at one address: stop before any write
   report.errors.forEach((e) => console.log(`  ERROR: ${e}`));
   if (report.errors.length) {
     throw new Error(`Stopped: ${report.errors.length} error(s) in the fragments; nothing was written or published`);

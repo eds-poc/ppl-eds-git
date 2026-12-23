@@ -137,7 +137,7 @@ pages: **Home < Lounges in Hong Kong SAR, China**. Nothing to author.
 | Neither a city nor an IATA code in the block (nothing is asked for) | "No lounges found." | A hint to add a city or IATA code |
 | Unknown city or airport, or nothing to show | "No lounges found." | The code that returned nothing |
 | No property matches the filters | "No lounges match these filters." and Clear | |
-| The service is unavailable or slow (8 seconds) | "We couldn't load the lounges." and Try again | |
+| The service is unavailable or slow (20 seconds; languages other than English can take about 10) | "We couldn't load the lounges." and Try again | |
 
 Missing details are simply left out of a card, e.g. no price line or no hours. A property without
 photos shows a plain panel.

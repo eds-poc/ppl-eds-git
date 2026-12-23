@@ -1,0 +1,76 @@
+<!--
+  JSON2HTML template for the find pages (city, airport and lounge): one row of a
+  /data/find-locations-<lang> sheet in, the page out. One template for every language: the row
+  already holds that language's text. See tools/find-sync/README.md.
+  The row's codes choose the variant: propertyCode = a lounge, else iataCode = an airport, else a
+  city. A lounge without an SEO title gets its title from the properties service (Property
+  Detail sets it). As the source pages: the block alone (Property List or Property Detail), which shows the
+  breadcrumb, names and lounges from the properties service.
+-->
+<html>
+  <head>
+    {{#title}}<title>{{title}}</title>{{/title}}
+    {{#description}}<meta name="description" content="{{description}}">{{/description}}
+    {{#keywords}}<meta name="keywords" content="{{keywords}}">{{/keywords}}
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <div>
+        {{#propertyCode}}
+        <div class="property-detail">
+          <div>
+            <div>property-code</div>
+            <div>{{propertyCode}}</div>
+          </div>
+        </div>
+        {{/propertyCode}}
+        {{^propertyCode}}
+        <div class="property-list">
+          <div>
+            <div>city-code</div>
+            <div>{{cityCode}}</div>
+          </div>
+          {{#iataCode}}
+          <div>
+            <div>iata-code</div>
+            <div>{{iataCode}}</div>
+          </div>
+          {{/iataCode}}
+        </div>
+        {{/propertyCode}}
+        <div class="metadata">
+          {{#title}}
+          <div>
+            <div>title</div>
+            <div>{{title}}</div>
+          </div>
+          {{/title}}
+          {{#description}}
+          <div>
+            <div>description</div>
+            <div>{{description}}</div>
+          </div>
+          {{/description}}
+          {{#keywords}}
+          <div>
+            <div>keywords</div>
+            <div>{{keywords}}</div>
+          </div>
+          {{/keywords}}
+          {{#propertyCode}}
+          <div>
+            <div>property-code</div>
+            <div>{{propertyCode}}</div>
+          </div>
+          {{/propertyCode}}
+          <div>
+            <div>find-type</div>
+            <div>{{type}}</div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer></footer>
+  </body>
+</html>

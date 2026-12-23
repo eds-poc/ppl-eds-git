@@ -51,7 +51,7 @@ one row on the page, in that order, so a header with an intro only (no heading) 
 - **No match:** "No passes found" with a hint to change the search.
 - **While the passes load**, three quiet placeholder cards. The finder and Quick Buy share one call
   to the service, and the list is kept for the visitor's session (see the Quick Buy guide).
-- **Price:** each pass's regular rate (not a member or partner rate), as Quick Buy.
+- **Price:** the first rate the passes service lists for each pass, as Quick Buy.
 - **Add to Cart** announces the choice (a `pass-finder:add-to-cart` event with the product code,
   catalogue code, name and price). The cart takes it as a pass (see
   [docs/cart.md](../../docs/cart.md)). While the pass is in the cart, its buttons read **Add More**.

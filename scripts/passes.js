@@ -20,8 +20,6 @@ export const PASSES_LIST_NAME = 'Airport Lounge Passes';
 export const DEFAULT_CURRENCY = 'USD';
 // the passes service answers in about 5-7s
 export const PASSES_TIMEOUT_MS = 30000;
-// rate plans that aren't the regular price (member and partner rates)
-const OTHER_RATES = /\b(?:st\s*member|member'?s?\s*rate|partner)\b/i;
 // the passes valid at every lounge (their only location)
 const GLOBAL = 'global';
 
@@ -63,17 +61,13 @@ export function formatPrice(amount, currency) {
 }
 
 /**
- * The rate plan whose price a pass shows: the regular one (not a Smart Traveller member or
- * partner rate) that still has passes, else the first regular one, else the first with a price.
- * The service lists them in no fixed order and doesn't mark which is which.
+ * The rate plan whose price a pass shows: the first one the service lists (that has a price),
+ * whatever its name or stock.
  * @param {Object[]} prices
  * @returns {Object|undefined}
  */
 function pickPrice(prices) {
-  const priced = (prices || []).filter((p) => Number.isFinite(Number(p?.totalPrice)));
-  const regular = priced.filter((p) => !OTHER_RATES.test(p.priceName || ''));
-  const inStock = (p) => p.availableInventory === undefined || Number(p.availableInventory) > 0;
-  return regular.find(inStock) || regular[0] || priced[0];
+  return (prices || []).find((p) => Number.isFinite(Number(p?.totalPrice)));
 }
 
 /**

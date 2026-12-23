@@ -115,7 +115,7 @@ async function openPasses({
   return page;
 }
 
-// the passes' catalogue codes as the page has them (the regular rate's)
+// the passes' catalogue codes as the page has them (the first rate's)
 const codes = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.pass-finder button[data-pass-add]')]
   .map((b) => [b.dataset.passName, b.dataset.catalogueCode])));
 const labels = (page, code) => page.evaluate((c) => [...document.querySelectorAll('button[data-pass-add]')]

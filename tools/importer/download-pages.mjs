@@ -247,9 +247,13 @@ export function readArguments(argv) {
   const [set, headers, list] = ['set', 'headers', 'list'].map(option);
   const unknown = args.find((arg) => arg.startsWith('--'));
   if (unknown) throw new Error(`Unknown option ${unknown}`);
+  if (list && !existsSync(list)) throw new Error(`There's no file ${resolve(list)}`);
   const listed = list ? readFileSync(list, 'utf8').split(/\s+/) : [];
+  const inputs = [...new Set([...args, ...listed])].filter(Boolean);
+  const other = inputs.find((input) => !/^https?:\/\/\S+$/i.test(input));
+  if (other) throw new Error(`"${other}" isn't a full page address, e.g. ${LIVE_ORIGIN}/pt-br/about-us`);
   return {
-    inputs: [...new Set([...args, ...listed])].filter(Boolean),
+    inputs,
     options: { refresh, ...(set && { set }), ...(headers && { headersFile: resolve(headers) }) },
   };
 }

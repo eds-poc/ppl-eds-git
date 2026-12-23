@@ -10,7 +10,7 @@ import { basename, resolve } from 'node:path';
 import JSZip from 'jszip';
 import { JSDOM } from 'jsdom';
 import { checkContent } from '../aem-content.mjs';
-import { snapshotFolder } from '../download-pages.mjs';
+import { readArguments, snapshotFolder } from '../download-pages.mjs';
 import { importPages } from '../import-pages.mjs';
 import { CONTENT_ORIGIN, EDS_PREVIEW_ORIGIN, LIVE_ORIGIN } from '../multilingual/config.js';
 
@@ -108,6 +108,16 @@ test('a live address becomes a package: English structure and settings, the page
   assert.equal(title.getAttribute('heading_titleType'), 'h2');
   assert.equal(title.getAttribute('heading_eyebrow'), null);
   assert.deepEqual(byModel(xml, 'accordion-item').map((i) => i.getAttribute('answer')), ['<p>全般の答え</p>', '<p>予約の答え</p>']);
+});
+
+test('pages are given by full address, or a file of them', () => {
+  const list = resolve(temp, 'urls.txt');
+  const urls = [`${LIVE_ORIGIN}/pt-br/a`, `${LIVE_ORIGIN}/ja-jp/b`];
+  writeFileSync(list, `${urls.join('\n')}\n\n${urls[0]}\n`);
+  assert.deepEqual(readArguments([urls[0], '--refresh']), { inputs: [urls[0]], options: { refresh: true } });
+  assert.deepEqual(readArguments(['--list', list]).inputs, urls);
+  assert.throws(() => readArguments(['about-us']), /"about-us" isn't a full page address/);
+  assert.throws(() => readArguments(['--list', resolve(temp, 'none.txt')]), /There's no file/);
 });
 
 test('downloaded pages are reused; refresh asks for them again', async () => {

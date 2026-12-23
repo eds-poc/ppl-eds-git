@@ -31,16 +31,24 @@ One import script for every language of the site. You run it in the **AEM Import
 | `build-references.mjs` | Builds `references.js` from the English EDS pages (read only) |
 | `merge-reports.mjs` | Merges importer reports into one mapping sheet |
 
-## Importing pages: one command
+## Importing pages
+
+One page, by its full address:
 
 ```
-node tools/importer/import-pages.mjs https://www.plazapremiumlounge.com/pt-br/frequently-asked-questions
+npm run import https://www.plazapremiumlounge.com/pt-br/about-us
 ```
 
-Give one or more live addresses, or a file of them with `--list urls.txt`. For each page it:
+Several pages in one package, from a text file with one address a line:
+
+```
+npm run import:list ../urls.txt
+```
+
+Add `-- --refresh` at the end to download the pages again. For each page it:
 
 1. **Downloads** the page, its dropdown options and its images to `bd-snapshots/staging/`. A page
-   downloaded before is reused; `--refresh` downloads it again.
+   downloaded before is reused, without `--refresh`.
 2. **Reads the structure** from the English EDS page (`/en-uk/<page>` on `EDS_PREVIEW_ORIGIN`), now.
 3. **Fills it** with the downloaded page's content (`import.js`) and converts it to AEM content, then
    reads that back: a setting, text, heading or image that is lost or misplaced is reported.

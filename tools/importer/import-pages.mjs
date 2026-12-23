@@ -2,8 +2,9 @@
 /*
  * Live page addresses in, one AEM content package out:
  *
- *   node tools/importer/import-pages.mjs [--refresh] [--list urls.txt] [--headers file.json]
- *     https://www.plazapremiumlounge.com/pt-br/frequently-asked-questions …
+ *   npm run import https://www.plazapremiumlounge.com/pt-br/about-us
+ *   npm run import:list ../urls.txt      a file of addresses, one a line: one package
+ *   (options at the end: -- --refresh, -- --headers file.json)
  *
  * 1. Downloads the pages (download-pages.mjs); pages downloaded before are reused (--refresh: again).
  * 2. Reads each page's English EDS page now (build-references.mjs): sections, blocks and variants.
@@ -13,7 +14,7 @@
  *    same image is one asset, whichever language it comes from.
  *
  * A page that can't be imported is left out, with the reason; one that needs review is in the
- * package, and marked. The exit code is 0 only when every page is imported without either.
+ * package, and marked. The exit code is 0 when every page is in the package.
  */
 import {
   existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync,
@@ -227,7 +228,7 @@ export async function importPages(inputs, options = {}) {
 
 async function main() {
   const { inputs, options } = readArguments(process.argv.slice(2));
-  if (!inputs.length) throw new Error('Usage: node tools/importer/import-pages.mjs [--refresh] [--list urls.txt] [--headers file.json] <live page URL> …');
+  if (!inputs.length) throw new Error(`Give a page address: npm run import ${LIVE_ORIGIN}/pt-br/about-us\nor a file of them: npm run import:list ../urls.txt`);
   const {
     rows, zip, version, images, folder,
   } = await importPages(inputs, options);
@@ -238,7 +239,7 @@ async function main() {
   console.log(`\nReport:  ${resolve(folder, 'report.csv')}`);
   if (zip) console.log(`Package: ${zip}\nVersion: ${version}, ${Math.ceil(statSync(zip).size / 1024)} KB (as Package Manager shows them)`);
   if (images.length) console.log(`Images:  ${images.length}, in the package`);
-  if (rows.some((row) => row['Import Status'] !== 'Imported')) process.exitCode = 1;
+  if (rows.some((row) => row['Import Status'] === 'Not Imported')) process.exitCode = 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

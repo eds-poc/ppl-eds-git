@@ -3,7 +3,7 @@
  * reading and checking it, and turning rows into seed items and back. No network.
  *
  * Columns: where the location sits (region, country, city, airport, lounge: the last one filled
- * in is its level), its Details (code, icon, order, active), then per language
+ * in is its level), its Details (code, page name, icon, order, active), then per language
  * "<site> show", "<site> name", "<site> seo title", "<site> seo description",
  * "<site> seo keywords".
  */
@@ -14,7 +14,9 @@ import { LEVELS, levelOf } from './build.mjs';
 export const CODE_FIELDS = {
   region: 'regionCode', country: 'countryCode', city: 'cityCode', airport: 'iataCode', lounge: 'propertyCode',
 };
-const SHARED_COLUMNS = ['code', 'icon', 'order', 'active'];
+const SHARED_COLUMNS = ['code', 'page name', 'icon', 'order', 'active'];
+// columns a CSV may leave out (older files): their cells count as empty
+const OPTIONAL_COLUMNS = ['page name'];
 // a language's columns and the text field each fills
 const TEXT_COLUMNS = [
   ['name', 'displayName'], ['seo title', 'seoTitle'], ['seo description', 'seoDescription'], ['seo keywords', 'seoKeywords'],
@@ -109,13 +111,14 @@ export function csvToItems(rows, settings) {
   const problems = [];
   const columns = csvColumns(settings);
   const header = (rows[0] || []).map((h) => h.trim().toLowerCase());
-  const missing = columns.filter((c) => !header.includes(c));
+  const missing = columns.filter((c) => !header.includes(c) && !OPTIONAL_COLUMNS.includes(c));
   const unknown = header.filter((h) => h && !columns.includes(h));
   if (missing.length) problems.push(`Row 1: missing columns: ${missing.join(', ')}`);
   if (unknown.length) problems.push(`Row 1: unknown columns: ${unknown.join(', ')}`);
   if (problems.length) return { items: [], problems };
   const items = [];
   const byAddress = new Map();
+  const byPage = new Map();
   rows.slice(1).forEach((cells, i) => {
     const n = i + 2;
     const get = (c) => String(cells[header.indexOf(c)] ?? '').trim();
@@ -150,8 +153,10 @@ export function csvToItems(rows, settings) {
     const code = get('code');
     if (code) shared[CODE_FIELDS[level]] = code;
     else bad(`code (the ${CODE_FIELDS[level].replace(/Code$/, '')} code) is empty`);
-    // the place column is the folder name and the page name
-    shared.pageName = parts[depth - 1];
+    // the page address part: the page name, else the place value (also the folder name)
+    const pageName = get('page name');
+    if (pageName && !NAME.test(pageName)) bad(`page name "${pageName}": use lower-case letters, digits and hyphens only`);
+    shared.pageName = pageName || parts[depth - 1];
     const icon = get('icon').toLowerCase();
     if (icon && level !== 'city') bad('icon is only for city rows');
     else if (icon && !ICONS.includes(icon)) bad(`icon "${icon}" must be one of ${ICONS.join(', ')}`);
@@ -180,6 +185,11 @@ export function csvToItems(rows, settings) {
     if (level !== 'lounge' && !item.text[english(settings).seedKey]?.displayName) {
       bad(`"${english(settings).site} name" is empty`);
     }
+    // two pages under one parent can't have the same address
+    const parentAddress = parts.slice(0, -1).join('/');
+    const page = `${parentAddress}|${shared.pageName}`;
+    if (byPage.has(page)) bad(`page name "${shared.pageName}" is also on row ${byPage.get(page)}, under the same parent`);
+    byPage.set(page, n);
     byAddress.set(address, item);
     items.push(item);
   });
@@ -217,6 +227,7 @@ export function itemsToCsv(items, settings) {
     const cell = {};
     LEVELS.forEach((level, j) => { cell[level] = place[j] || ''; });
     cell.code = item.shared[CODE_FIELDS[item.level]] || '';
+    cell['page name'] = item.shared.pageName || '';
     cell.icon = item.level === 'city' ? (item.shared.icon || 'none') : '';
     cell.order = item.shared.order ?? '';
     cell.active = item.active === false ? 'no' : 'yes';

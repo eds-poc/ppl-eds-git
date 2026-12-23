@@ -166,8 +166,8 @@ const onAuthor = fragments.map((f, i) => ({
   ...f, id: `id-${i}`, title: titleOf(seed.items[i], settings), status: 'DRAFT',
 }));
 
-test('the trial as a CSV: 34 columns, 48 rows, and it gives the expected sheets', () => {
-  assert.equal(header.length, 34);
+test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets', () => {
+  assert.equal(header.length, 35);
   assert.deepEqual(header, csvColumns(settings));
   const { items, problems } = csvToItems(trialCsv, settings);
   assert.deepEqual(problems, []);
@@ -201,6 +201,8 @@ test('CSV checks: columns, places, codes, values and parents', () => {
     [(r) => { cityRow(r, 'bangkok')[at('city')] = 'Bang Kok'; }, /lower-case letters/],
     [(r) => { r.push([...cityRow(r, 'bangkok')]); }, /also on row/],
     [(r) => { cityRow(r, 'bangkok')[at('code')] = ''; }, /code \(the city code\) is empty/],
+    [(r) => { cityRow(r, 'bangkok')[at('page name')] = 'Bang Kok'; }, /page name "Bang Kok": use lower-case/],
+    [(r) => { cityRow(r, 'bangkok')[at('page name')] = 'phuket'; }, /page name "phuket" is also on row \d+, under the same parent/],
     [(r) => { cityRow(r, 'bangkok')[at('icon')] = 'train'; }, /icon "train" must be one of/],
     [(r) => { r[1][at('icon')] = 'none'; }, /icon is only for city rows/],
     [(r) => { cityRow(r, 'bangkok')[at('order')] = 'first'; }, /order "first" is not a number/],
@@ -218,6 +220,15 @@ test('CSV checks: columns, places, codes, values and parents', () => {
     const problems = problemsOf(withRows(change));
     assert.ok(problems.some((p) => expect.test(p)), `${expect}: ${problems.join(' | ') || 'no problem'}`);
   });
+  // a page name of its own; an empty one (or no column, as in older files) is the place value
+  const own = csvToItems(withRows((r) => { cityRow(r, 'bangkok')[at('page name')] = 'bangkok-city'; }), settings);
+  assert.equal(own.items.find((i) => i.key === 'asia/thailand/bangkok/bangkok').shared.pageName, 'bangkok-city');
+  const older = csvToItems(withRows((r) => {
+    const col = at('page name');
+    r.forEach((x) => x.splice(col, 1));
+  }), settings);
+  assert.deepEqual(older.problems, []);
+  assert.equal(older.items.find((i) => i.key === 'asia/thailand/bangkok/bangkok').shared.pageName, 'bangkok');
   // yes/no spellings, and an empty cell is yes
   const { items } = csvToItems(withRows((r) => {
     cityRow(r, 'bangkok')[at('active')] = 'N';

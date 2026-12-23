@@ -168,13 +168,14 @@ current list (`export.mjs --csv`), edit it, and import the whole file back.
 | asia | thailand | bangkok | suvarnabhumi-international-airport | | Airport |
 | asia | thailand | bangkok | suvarnabhumi-international-airport | thecoralcosmolouconcoursecintdep | Lounge |
 
-The place values are the folder names and the `pageName` (the page address: lower-case letters,
-digits and hyphens). Every row needs a row for its parent, the parent's columns
-filled in the same way, with no gaps.
+The place values are the folder names on Author (lower-case letters, digits and hyphens), and they
+match a row with its fragment. Every row needs a row for its parent, the parent's columns filled
+in the same way, with no gaps.
 
 | Column | Value |
 | --- | --- |
 | `code` | The level's code: region, country, city, IATA or property code. Required |
+| `page name` | The fragment's `pageName`: its part of the page address (lower-case letters, digits and hyphens). Empty: the place value. Two locations under one parent can't share one |
 | `icon` | Cities only: `none` (or empty), `railway-lounge`, `airport-dining` |
 | `order` | A number, lower first; empty: sorted by name |
 | `active` | `yes` / `no` (empty is yes). `no` hides it in every language |
@@ -183,9 +184,14 @@ filled in the same way, with no gaps.
 | `<lang> seo title`, `<lang> seo description` | Cities, airports and lounges only |
 | `<lang> seo keywords` | Lounges only |
 
-`<lang>` is each site language: `en-uk`, `zh-cn`, `zh-hk`, `ja-jp`, `pt-br` (5 columns each, 34
+`<lang>` is each site language: `en-uk`, `zh-cn`, `zh-hk`, `ja-jp`, `pt-br` (5 columns each, 35
 columns in all). An empty language cell falls back to English, as in the fragments. Column order
-doesn't matter; the names must be as in the template.
+doesn't matter; the names must be as in the template. A CSV without the `page name` column (an
+older export) still imports: every page name is then its place value.
+
+To change an address, change the `page name` and keep the place value: the fragment stays in its
+folder and is overwritten. Changing the place value instead deletes the fragment and creates a
+new one in a new folder.
 
 **Saving from Excel:** File → Save As → **CSV UTF-8 (Comma delimited)**. Plain "CSV" garbles the
 Chinese and Japanese text, and the import refuses such a file.

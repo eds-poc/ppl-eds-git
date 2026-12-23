@@ -13,7 +13,7 @@
 import { getMetadata } from './aem.js';
 import { DEFAULT_SITE, getSiteFolder } from './i18n.js';
 import { forgetMember } from './member.js';
-import { TOKEN_KEY, getToken } from './utility.js';
+import { TOKEN_KEY, getToken, isAuthorInstance } from './utility.js';
 
 // the address parameter with the members' page to go back to after logging in
 const REDIRECT_PARAM = 'redirectUrl';
@@ -226,9 +226,10 @@ export function logout() {
  * members' page (isMembersPage) goes home with the page in `?redirectUrl=`, to come back after
  * logging in. A page with a safe `redirectUrl` opens the login modal for a guest, and goes straight
  * there when the visitor is already logged in. A page left open past the expiry is checked on the
- * next page load.
+ * next page load. Not on the AEM author instance, where authors edit the page itself.
  */
 export function checkSession() {
+  if (isAuthorInstance()) return;
   const token = getToken();
   if (token && !isTokenValid(token)) {
     endSession({ replace: true });
@@ -333,9 +334,11 @@ function partnerPasswordPage(partner) {
  * replacing the history entry. Checked on page load only: a page already open (or restored with
  * Back) stays until the next page load. The content is still public (Edge Delivery serves it to
  * anyone): this keeps visitors to the partner's flow.
+ * Not on the AEM author instance, where authors edit the page itself.
  * @returns {boolean} Whether the page can show
  */
 export function checkPartnerAccess() {
+  if (isAuthorInstance()) return true;
   const partner = toPartnerName(getMetadata(PARTNER_META));
   if (!partner || document.querySelector(`main .${PARTNER_PASSWORD_BLOCK}`)) return true;
   const key = `${PARTNER_TOKEN_KEY}${partner}`;

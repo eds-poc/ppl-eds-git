@@ -2,7 +2,7 @@ import {
   buildForm, fieldElement, findCountryByName, getCountries, isFieldValid,
 } from '../../scripts/forms.js';
 import { isTokenValid } from '../../scripts/auth.js';
-import { getToken } from '../../scripts/utility.js';
+import { getToken, isAuthorInstance } from '../../scripts/utility.js';
 import { readProfile } from '../../scripts/member.js';
 import safeDescription from '../../scripts/safe-description.js';
 import { formatAmount } from '../../scripts/cart-summary.js';
@@ -262,9 +262,9 @@ async function prefillMember(form) {
  */
 export default function decorate(block) {
   // no cart: the language's homepage, as the source's (its server answers 302), the address
-  // replaced so Back doesn't come back here. Not on the preview site or in the block library,
-  // where authors look at the page itself
-  const live = !isPreview() && !window.location.pathname.includes('/docs/library/');
+  // replaced so Back doesn't come back here. Not on the preview site, the AEM author instance or
+  // in the block library, where authors look at the page itself
+  const live = !isPreview() && !isAuthorInstance() && !window.location.pathname.includes('/docs/library/');
   const leave = () => {
     if (live) window.location.replace(`/${getSiteFolder() || DEFAULT_SITE}/`);
     return live;

@@ -20,6 +20,17 @@ export function getToken() {
 }
 
 /**
+ * Whether the page is open on the AEM author instance (author-p<program>-e<env>.adobeaemcloud.com),
+ * directly or in Universal Editor. Authors edit the page there, so pages that send visitors away
+ * (no cart, members only, a partner's login) stay put.
+ * @returns {boolean}
+ */
+export function isAuthorInstance() {
+  const { hostname } = window.location;
+  return hostname.startsWith('author-') && hostname.endsWith('.adobeaemcloud.com');
+}
+
+/**
  * Text, trimmed, its runs of spaces made one.
  * @param {*} value
  * @returns {string}

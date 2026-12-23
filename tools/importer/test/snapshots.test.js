@@ -32,7 +32,7 @@ function fixture(id = 'default') {
     <meta name="eds-snapshot-manifest" content="../manifest.json">
     <meta property="og:image" content="${image}">
     </head><body><div class="contentWrapper">
-    <div class="title-wrapper"><h1>Captured FAQ</h1></div>
+    <section class="faq"><div class="title-wrapper"><h1>Captured FAQ</h1></div>
     <div class="filter">Captured label <div class="dropdown">
       <button class="dropdown-toggle">Captured ${id}</button>
       <div class="dropdown-menu">${ids.map((value) => `<a href="${live}?faqId=${value}">Captured ${value}</a>`).join('')}</div>
@@ -44,7 +44,7 @@ function fixture(id = 'default') {
     <div class="card-wrapper"><div class="card"><p>Captured help</p>
       <img src="../assets/example.png" alt="Captured image"></div>
       <div class="card"><p>Captured contact</p></div></div>
-    </div></body></html>`;
+    </section></div></body></html>`;
 }
 
 function reset() {
@@ -286,10 +286,10 @@ await test('Complete FAQ preserves its destination, 9 sections, 10 blocks and ca
   check(asked.every((url) => url.startsWith(base)), 'Unexpected live request');
 });
 
-await test('Missing category is Needs Review, never a live fallback', async () => {
+await test('Missing category is Incomplete, never a live fallback', async () => {
   manifest.pages = manifest.pages.filter((page) => page.url !== `${live}?faqId=${ids[0]}`);
   const [result] = await transform();
-  check(result.report['Import Status'] === 'Needs Review', result.report.Remarks);
+  check(result.report['Import Status'] === 'Incomplete', result.report.Remarks);
   check(result.report.Remarks.includes('Missing snapshot:'), result.report.Remarks);
   check(asked.every((url) => url.startsWith(base)), 'Unexpected live request');
 });

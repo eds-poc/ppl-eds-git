@@ -84,6 +84,8 @@ const clean = (s) => s.replace(/\s+/g, ' ').trim();
 function readDefinitions() {
   const json = JSON.parse(readFileSync(new URL('component-definition.json', ROOT), 'utf8'));
   const models = JSON.parse(readFileSync(new URL('component-models.json', ROOT), 'utf8'));
+  const fieldsOf = (id) => (models.find((m) => m.id === id)?.fields || [])
+    .map((f) => f.name).filter((name) => !/^classes/.test(name));
   const variantsOf = (id) => (models.find((m) => m.id === id)?.fields || [])
     .filter((f) => /^classes/.test(f.name))
     .flatMap((f) => (f.options || []).map((o) => o.value).filter(Boolean));
@@ -95,7 +97,7 @@ function readDefinitions() {
     const name = page.template?.name || c.title;
     const model = page.template?.model || c.id;
     byClass[toClassName(name)] = {
-      id: c.id, name, model, keyValue: !!page.template?.['key-value'], variants: variantsOf(model),
+      id: c.id, name, model, keyValue: !!page.template?.['key-value'], variants: variantsOf(model), fields: fieldsOf(model),
     };
   });
   return byClass;
@@ -120,6 +122,8 @@ function readStructure(html, definitions, path) {
           name: definition?.name || cls,
           definition: definition?.id || null,
           keyValue: definition?.keyValue || false,
+          // (all settings a block can have, in its order: the page has only the ones used)
+          ...(definition?.keyValue && { fields: definition.fields }),
           rows: elements(node).map((row) => elements(row).map((cell) => ({
             html: html.slice(cell.start, cell.end).trim(),
             text: clean(textOf(cell)),
@@ -167,6 +171,37 @@ export async function readReferences(addresses) {
     }
   }
   return { references: { source: ORIGIN, blocks: siteBlocks(definitions), pages }, errors };
+}
+
+/** A page's layout, to compare: its sections' settings and blocks, not how many rows or lines. */
+const layout = ({ sections }) => JSON.stringify(sections.map(({ classes, data, items }) => [
+  classes, data, items.map((item) => (item.type === 'block' ? [item.class, ...item.variants].join(' ') : 'text'))
+    .filter((name, i, all) => name !== 'text' || all[i - 1] !== 'text')]));
+
+/**
+ * The page that stands for an EDS folder: the first by name of those with its most common layout.
+ * @param {string} folder The folder's address, e.g. https://….aem.page/en-uk/offers
+ * @returns {Promise<{ address: string, page: Object, same: number, total: number }>} `same`: how
+ *   many of its `total` pages have that layout
+ */
+export async function readFolder(folder) {
+  const { origin, pathname } = new URL(folder);
+  const response = await fetch(`${origin}/query-index.json?limit=10000`);
+  if (!response.ok) throw new Error(`HTTP ${response.status} on the EDS page list (${origin}/query-index.json)`);
+  const { data = [] } = await response.json();
+  const addresses = [...new Set(data.map(({ path }) => path))]
+    .filter((path) => path?.startsWith(`${pathname}/`)).sort().map((path) => `${origin}${path}`);
+  const { references } = await readReferences(addresses);
+  const layouts = new Map();
+  Object.entries(references.pages).forEach(([address, page]) => {
+    const key = layout(page);
+    layouts.set(key, [...(layouts.get(key) || []), address]);
+  });
+  const [best] = [...layouts.values()].sort((a, b) => b.length - a.length);
+  if (!best) throw new Error('the folder has no pages on EDS');
+  return {
+    address: best[0], page: references.pages[best[0]], same: best.length, total: addresses.length,
+  };
 }
 
 async function main() {

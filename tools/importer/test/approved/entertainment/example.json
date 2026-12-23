@@ -1,0 +1,11 @@
+{
+  "live": "https://www.plazapremiumlounge.com/pt-br/plaza-premium-group-entertainment",
+  "reference": "https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/plaza-premium-group-entertainment",
+  "pages": [
+    {
+      "path": "/pt-br/plaza-premium-group-entertainment",
+      "file": "live.html"
+    }
+  ],
+  "status": "Imported"
+}

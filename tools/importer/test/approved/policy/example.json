@@ -1,0 +1,11 @@
+{
+  "live": "https://www.plazapremiumlounge.com/pt-br/data-privacy-and-security-policy",
+  "reference": "https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/data-privacy-and-security-policy",
+  "pages": [
+    {
+      "path": "/pt-br/data-privacy-and-security-policy",
+      "file": "live.html"
+    }
+  ],
+  "status": "Imported"
+}

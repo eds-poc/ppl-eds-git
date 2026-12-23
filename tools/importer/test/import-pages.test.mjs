@@ -15,6 +15,7 @@ import { importPages } from '../import-pages.mjs';
 import {
   AEM_IMAGES, AEM_SITE, CONTENT_ORIGIN, EDS_PREVIEW_ORIGIN, LIVE_ORIGIN,
 } from '../multilingual/config.js';
+import PAGE_TYPES from '../multilingual/page-types.js';
 
 const SET = 'automated-test';
 const temp = mkdtempSync(resolve(tmpdir(), 'import-pages-test-'));
@@ -67,6 +68,8 @@ beforeEach(() => {
   globalThis.fetch = async (address, { headers = {} } = {}) => {
     const { origin, pathname, search } = new URL(address);
     if (origin === EDS_PREVIEW_ORIGIN) {
+      if (pathname === '/query-index.json') return Response.json({ data: Object.keys(ENGLISH).map((path) => ({ path })) });
+      if (pathname.includes('/broken')) return new Response('', { status: 500 });
       const html = ENGLISH[pathname.replace('.plain.html', '')];
       return new Response(html || '', { status: html ? 200 : 404 });
     }
@@ -168,8 +171,9 @@ test('live text the reference page has no section for is reported', async () => 
   ENGLISH['/en-uk/test-terms'] = '<div><h2>Terms</h2><p>Text</p></div>';
   site['/ja-jp/test-terms'] = page('/ja-jp/test-terms', `<section><div class="title-wrapper"><h2>規約</h2></div><p>本文一</p><p>本文二</p>
     <table><tbody><tr><td>表の中</td></tr></tbody></table></section><section><p>別の節</p></section>`);
-  const { rows, zip } = await run(['/ja-jp/test-terms']);
-  assert.equal(rows[0]['Import Status'], 'Needs Review');
+  const { rows, zip } = await run(['/ja-jp/test-terms'], { includeIncomplete: true });
+  assert.equal(rows[0]['Import Status'], 'Incomplete');
+  assert.match(rows[0].Remarks, /^Incomplete: \d+% of the live page's text has no place/);
   ['表の中', '別の節'].forEach((value) => assert.ok(rows[0].Remarks.includes(`no block took: "${value}"`), rows[0].Remarks));
   assert.doesNotMatch(rows[0].Remarks, /本文/);
   const xml = await readPage(zip, '/ja-jp/test-terms');
@@ -205,10 +209,13 @@ test('mistakes in the CSV file are all reported, by row', () => {
   const read = (...rows) => () => readArguments(['--list', listFile(['Live Page URL,EDS Reference Page URL', ...rows].join('\n'))]);
   const [a, reference] = [`${LIVE_ORIGIN}/pt-br/a`, `${EDS}/en-uk/a`];
   assert.throws(() => readArguments(['--list', resolve(temp, 'none.csv')]), /There's no file/);
-  assert.throws(() => readArguments(['--list', listFile(`${a}\n`)]), /must be a CSV file whose first row has the columns/);
+  assert.throws(() => readArguments(['--list', listFile(`${a}\n`)]), /must be a CSV file whose first row has the column "Live Page URL"/);
   assert.throws(read(), /has no pages/);
+  // (the reference is optional)
+  assert.deepEqual(read(`${a},`)().pages, [{ live: a }]);
+  assert.deepEqual(readArguments(['--list', listFile(`Live Page URL\n${a}\n`)]).pages, [{ live: a }]);
   assert.throws(read(`${a},`, '', `https://example.com/a,${reference}`, `${a},https://www.example.com/a`), (error) => {
-    ['Row 2: no EDS Reference Page URL', 'Row 4: "https://example.com/a" isn\'t a page of the live site', 'Row 5: "https://www.example.com/a" isn\'t an EDS page address']
+    ['Row 4: "https://example.com/a" isn\'t a page of the live site', 'Row 5: "https://www.example.com/a" isn\'t an EDS page address']
       .forEach((text) => assert.ok(error.message.includes(text), error.message));
     return true;
   });
@@ -247,6 +254,97 @@ test('one page: the reference is the English page of the same path, unless anoth
   // only the layout differs: the page and its images keep the live page's name
   assert.equal(given.row['EDS Page URL'], '/ja-jp/test-about');
   assert.deepEqual(given.images, own.images);
+});
+
+test('without a reference: the type\'s page for it, the same path, then the type\'s most common layout', async () => {
+  const layoutOf = (cls, extra = '') => `<div>${block(`title ${cls}`, row('<h2>T</h2>'), row(''), row(''))}${extra}</div>`;
+  const livePage = ['.title-wrapper'];
+  Object.assign(PAGE_TYPES, {
+    map: {
+      url: '/map/*', livePage, reference: '/map-layouts/*', pages: { '/map/named': '/map-layouts/z-named' },
+    },
+    deep: { url: '/map/deep/*', livePage, reference: '/map-layouts/a-rare' },
+  });
+  Object.assign(ENGLISH, {
+    '/en-uk/map-layouts/a-rare': layoutOf('compact'),
+    '/en-uk/map-layouts/b-common': layoutOf('center', '<p>1</p>'),
+    '/en-uk/map-layouts/c-common': layoutOf('center', '<p>1</p><p>2</p>'),
+    '/en-uk/map-layouts/z-named': layoutOf('text-lg'),
+    '/en-uk/map/same': layoutOf('large-multiline-heading'),
+  });
+  const paths = ['/ja-jp/map/one', '/ja-jp/map/Two_x/three', '/ja-jp/map/deep/four', '/ja-jp/map/named', '/ja-jp/map/same', '/ja-jp/map/broken', '/ja-jp/mapped'];
+  paths.forEach((path) => {
+    site[path] = page(path, `<div class="title-wrapper"><h2>題</h2></div><p>文${path}</p><img src="/founder.png">`);
+  });
+  const { rows, zip, images } = await run(paths);
+  const L = `${EDS}/en-uk/map-layouts`;
+  assert.deepEqual(rows.map((r) => [r['EDS Reference Page URL'], r['Reference Source']]), [
+    [`${L}/b-common`, 'Page type map (the layout of 2 of 4 pages in /en-uk/map-layouts)'],
+    [`${L}/b-common`, 'Page type map (the layout of 2 of 4 pages in /en-uk/map-layouts)'],
+    [`${L}/a-rare`, 'Page type deep'],
+    [`${L}/z-named`, 'Page type map: this page'],
+    [`${EDS}/en-uk/map/same`, 'Same path'],
+    // (EDS failed: that isn't "no such page", so no other layout is used)
+    [`${EDS}/en-uk/map/broken`, 'Same path'],
+    [`${EDS}/en-uk/mapped`, 'Same path'],
+  ]);
+  assert.match(rows[5].Remarks, /can't be read: HTTP 500/);
+  assert.match(rows[6].Remarks, /can't be read: HTTP 404.*page-types\.js/);
+  assert.equal(byModel(await readPage(zip, '/ja-jp/map/one'), 'title-block')[0].getAttribute('classes'), 'center');
+  assert.ok(!images.some((image) => image.includes('map-layouts')), images.join());
+});
+
+const NEW_BLOCKS = () => {
+  ENGLISH['/en-uk/new/hero'] = `<div>${block('title', row('<h2>T</h2>'), row(''), row(''))}${block('hero', row('<h1>English</h1>'))}</div>`;
+  ENGLISH['/en-uk/new/settings'] = `<div>${block('title', row('<h2>T</h2>'), row(''), row(''))}${block('divider', row(''))}${block(
+    'property-filter',
+    row('iata', 'FCO, LHR'),
+    row('view-button', 'View'),
+    row('view-link', '<a href="/content/other/en-uk/find/lounge">/content/other/en-uk/find/lounge</a>'),
+    row('search-label', 'BOOKING SEARCH'),
+  )}</div>`;
+  ['hero', 'settings', 'nowhere'].forEach((name) => {
+    site[`/ja-jp/new/${name}`] = page(`/ja-jp/new/${name}`, '<section class="new"><div class="title-wrapper"><h2>題</h2></div></section>');
+  });
+};
+
+test('a page with a block without a rule is incomplete: not in the package, unless asked for', async () => {
+  NEW_BLOCKS();
+  const paths = ['/ja-jp/new/hero', '/ja-jp/test-faq'];
+  const { rows, zip } = await run(paths);
+  assert.deepEqual(rows.map((r) => [r['Import Status'], r['Missing Blocks']]), [['Incomplete', 'hero'], ['Imported', '']]);
+  assert.match(rows[0].Remarks, /^Incomplete: no rule yet for: hero/);
+  await readPage(zip, '/ja-jp/test-faq');
+  await assert.rejects(readPage(zip, '/ja-jp/new/hero'));
+  await readPage((await run(paths, { includeIncomplete: true })).zip, '/ja-jp/new/hero');
+  assert.equal((await run(paths.slice(0, 1))).zip, undefined);
+});
+
+test('a simple block takes its settings from the reference, never its English texts', async () => {
+  NEW_BLOCKS();
+  const { rows, zip } = await run(['/ja-jp/new/settings']);
+  assert.equal(rows[0]['Import Status'], 'Needs Review', rows[0].Remarks);
+  const xml = await readPage(zip, '/ja-jp/new/settings');
+  const [filter] = byModel(xml, 'property-filter');
+  assert.deepEqual(['iata', 'view-link', 'view-button', 'search-label'].map((name) => filter.getAttribute(name)), ['FCO, LHR', '/ja-jp/find/lounge', null, null]);
+  assert.match(rows[0].Remarks, /write these in AEM, in the page's language: view-button, search-label/);
+  assert.doesNotMatch(rows[0].Remarks, /AEM content:|not written|Reference page text/);
+});
+
+test('a check groups the pages and makes no package', async () => {
+  NEW_BLOCKS();
+  PAGE_TYPES['test-about'] = { url: '/test-about', livePage: ['.featured-card', '.gone'] };
+  PAGE_TYPES['test-new'] = { url: '/test-else', livePage: ['section.new', '.title-wrapper'] };
+  site['/ja-jp/test-404'] = '';
+  ENGLISH['/en-uk/test-404'] = ENGLISH['/en-uk/test-about'];
+  const { rows, zip, summary } = await run(['/ja-jp/test-faq', '/ja-jp/test-about', '/ja-jp/new/hero', '/ja-jp/new/nowhere', '/ja-jp/test-404'], { check: true });
+  delete PAGE_TYPES['test-about'];
+  delete PAGE_TYPES['test-new'];
+  assert.equal(zip, undefined);
+  assert.deepEqual(rows.map((r) => r['Check Result']), ['Ready', 'Known type, but something is different', 'New type', 'New type', 'Can\'t be imported']);
+  assert.match(summary, /READY: 1 page\(s\)\n {2}\/test-faq: 1/);
+  assert.match(summary, /the live page has no \.gone/);
+  assert.match(summary, /\/new\/\*: 2, e\.g\. .*\/new\/hero\n {5}blocks without a rule yet: hero\n {5}on the live page: section\.new, \.title-wrapper\n {5}looks like: test-new/);
 });
 
 test('a reference page that is missing or empty leaves its page out, without downloading it', async () => {
@@ -363,12 +461,28 @@ test('an image or a video link with no place in the English page needs review', 
 });
 
 test('an image that can\'t be downloaded leaves the page out, and it is asked for again', async () => {
-  delete site['/founder.png'];
+  site['/founder.png'] = new Response('', { status: 500 });
   const { rows, zip } = await run(['/ja-jp/test-about']);
   assert.equal(rows[0]['Import Status'], 'Not Imported');
   assert.equal(zip, undefined);
   site['/founder.png'] = PIXEL;
   assert.equal((await run(['/ja-jp/test-about'])).rows[0]['Import Status'], 'Imported');
+});
+
+test('an image the site itself doesn\'t have, or without an address, is left out and reported', async () => {
+  ENGLISH['/en-uk/news/test'] = `<div>${block('title', row('<h2>N</h2>'), row(''), row(''))}${block('embed-code', row('html', 'x', '', ''))}</div>`;
+  site['/ja-jp/news/test'] = page('/ja-jp/news/test', `<section class="news"><div class="title-wrapper"><h2>題</h2></div>
+    <div class="news-content fs-5"><p>紹介</p></div><div class="fr-view"><p>本文</p><img src="/gone.png" alt="無"><img alt="空"><img src="/moved.png"></div></section>`);
+  site['/moved.png'] = new Response('', { status: 302, headers: { location: '/founder.png' } });
+  site['/gone.png'] = new Response('', { status: 302, headers: { location: '/en-uk/gone.png' } });
+  const { rows, zip, images } = await run(['/ja-jp/news/test']);
+  assert.equal(rows[0]['Import Status'], 'Needs Review');
+  assert.match(rows[0].Remarks, /the source site doesn't have it: \/gone\.png/);
+  assert.match(rows[0].Remarks, /it has no address on the source page \(空\)/);
+  assert.doesNotMatch(rows[0].Remarks, /no block took|not written/);
+  const codes = byModel(await readPage(zip, '/ja-jp/news/test'), 'embed-code-item').map((item) => new JSDOM(item.getAttribute('code')).window.document.querySelector('code').textContent.trim());
+  // a story's introduction, then its text
+  assert.deepEqual(codes, ['<p>紹介</p>', `<p>本文</p><img src="${images[0]}">`]);
 });
 
 test('when the site refuses a page, nothing more is requested', async () => {

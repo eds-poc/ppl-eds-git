@@ -46,13 +46,6 @@ export const LANGUAGES = {
 };
 
 /*
- * Pages whose path differs between languages: live path (without the language folder) → the
- * English EDS path (without the language folder). Empty: every page has the same path in each
- * language (e.g. /zh-cn/frequently-asked-questions ↔ /en-uk/frequently-asked-questions).
- */
-export const PAGE_MAP = {};
-
-/*
  * Link conventions of the English EDS pages, compared with their live pages (en-uk FAQ,
  * 2026-12-22):
  * - the live booking pop-up (`data-bs-target="#bookingPopout"`) is `#book-now` on EDS

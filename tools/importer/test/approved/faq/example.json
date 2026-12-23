@@ -1,0 +1,35 @@
+{
+  "live": "https://www.plazapremiumlounge.com/pt-br/frequently-asked-questions",
+  "reference": "https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/frequently-asked-questions",
+  "pages": [
+    {
+      "path": "/pt-br/frequently-asked-questions",
+      "file": "live.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=158",
+      "file": "live-1.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=159",
+      "file": "live-2.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=2843",
+      "file": "live-3.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=2855",
+      "file": "live-4.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=2881",
+      "file": "live-5.html"
+    },
+    {
+      "path": "/pt-br/frequently-asked-questions?faqId=2884",
+      "file": "live-6.html"
+    }
+  ],
+  "status": "Imported"
+}

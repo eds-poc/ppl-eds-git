@@ -3,7 +3,8 @@
  * page it takes its structure from. Nothing is guessed: a relationship that can't be shown is an
  * issue (the page isn't imported).
  */
-import { LANGUAGES, PAGE_MAP, REFERENCE_LANGUAGE } from './config.js';
+import { LANGUAGES, REFERENCE_LANGUAGE } from './config.js';
+import PAGE_TYPES from './page-types.js';
 
 /**
  * A path as EDS names pages: lower case, no `.html`, no trailing slash, and characters EDS doesn't
@@ -21,16 +22,75 @@ export function toEdsPath(path) {
     .join('/') || '/';
 }
 
+const FOLDER = /\/\*$/;
+const english = (path) => toEdsPath(`/${LANGUAGES[REFERENCE_LANGUAGE].folder}${path}`);
+
 /**
- * The English EDS page a page takes its structure from ('' for an address of no site language).
+ * A page's path in the English folder ('' for an address of no site language).
+ * @param {string} liveUrl
+ * @returns {string} e.g. /en-uk/about-us
+ */
+export function samePath(liveUrl) {
+  const [first = '', ...parts] = new URL(liveUrl).pathname.split('/').filter(Boolean);
+  if (!Object.values(LANGUAGES).some(({ folder }) => folder === first.toLowerCase())) return '';
+  return english(`/${parts.join('/')}`);
+}
+
+/**
+ * A page's type, by its address (page-types.js), or null.
+ * @param {string} liveUrl
+ * @returns {{ name: string, type: Object }|null}
+ */
+export function pageType(liveUrl) {
+  const path = samePath(liveUrl);
+  const [best] = Object.entries(PAGE_TYPES)
+    .flatMap(([name, type]) => [].concat(type.url).map((url) => ({ name, type, url })))
+    .filter(({ url }) => path && (FOLDER.test(url)
+      ? path.startsWith(`${english(url.replace(FOLDER, ''))}/`) : path === english(url)))
+    .sort((a, b) => FOLDER.test(a.url) - FOLDER.test(b.url) || b.url.length - a.url.length);
+  return best ? { name: best.name, type: best.type } : null;
+}
+
+/**
+ * The English EDS page a page's type names for this very page ('' for none).
+ * @param {string} liveUrl
+ * @returns {string}
+ */
+export function mappedPage(liveUrl) {
+  const path = samePath(liveUrl);
+  const line = Object.entries(pageType(liveUrl)?.type.pages || {})
+    .find(([live]) => english(live) === path);
+  return line ? english(line[1]) : '';
+}
+
+/**
+ * The reference a page's type has for pages without an English page of their own, or null.
+ * @param {string} liveUrl
+ * @returns {{ path: string, isFolder: boolean }|null}
+ */
+export function typeReference(liveUrl) {
+  const { reference } = pageType(liveUrl)?.type || {};
+  if (!reference) return null;
+  return { path: english(reference.replace(FOLDER, '')), isFolder: FOLDER.test(reference) };
+}
+
+/**
+ * What a page's type expects on the live page and isn't there.
+ * @param {Object} type
+ * @param {Element} root The live content
+ * @returns {string[]}
+ */
+export const missingParts = (type, root) => type.livePage
+  .filter((selector) => !root.querySelector(selector));
+
+/**
+ * The English EDS page a page takes its structure from ('' for an address of no site language):
+ * its type's for it, else the one of the same path.
  * @param {string} liveUrl
  * @returns {string} e.g. /en-uk/about-us
  */
 export function englishPath(liveUrl) {
-  const [first = '', ...parts] = new URL(liveUrl).pathname.split('/').filter(Boolean);
-  if (!Object.values(LANGUAGES).some(({ folder }) => folder === first.toLowerCase())) return '';
-  const rest = `/${parts.join('/')}`;
-  return toEdsPath(`/${LANGUAGES[REFERENCE_LANGUAGE].folder}${PAGE_MAP[rest.replace(/\/+$/, '')] || rest}`);
+  return mappedPage(liveUrl) || samePath(liveUrl);
 }
 
 /**
@@ -60,9 +120,7 @@ export function resolvePage(liveUrl, document) {
   if (result.edsPath !== `/${first}${rest}`.replace(/\/+$/, '')) {
     remarks.push(`URL change: /${first}${rest} → ${result.edsPath} (EDS page names are lower case, with - for other characters)`);
   }
-  const mapped = PAGE_MAP[rest.replace(/\/+$/, '')];
   result.referencePath = englishPath(liveUrl);
-  if (mapped) remarks.push(`English reference from the page map: ${result.referencePath}`);
 
   // the live page must be that page, in that language: the live site answers a missing page with
   // a 404 page, or with the language's home page at the same address (e.g. /pt-br/about-us)

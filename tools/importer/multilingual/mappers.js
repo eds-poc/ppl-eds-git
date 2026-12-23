@@ -138,7 +138,7 @@ const MAPPERS = {
       const { eyebrow, heading } = readHeading(document, title, ref.tag);
       return { nodes: [...(eyebrow ? [Object.assign(document.createElement('p'), { textContent: eyebrow })] : []), heading] };
     }
-    if (ref.tag !== 'p') return { missing: `the importer has no mapper for <${ref.tag}>` };
+    if (ref.tag !== 'p') return { missing: `the importer has no mapper for <${ref.tag}>`, unsupported: true };
     const found = take(live, 'p, strong, b', taken, (n) => text(n) && !n.closest(LIVE_BLOCKS)
       && [...taken].every((t) => t.compareDocumentPosition(n) % 8 >= 4)); // (4: n follows t)
     if (!found) return { missing: 'no live text here' };
@@ -383,21 +383,23 @@ const MAPPERS = {
   },
 
   /*
-   * Embed Code (an offer's text): the live offer's own HTML (each `.fr-view` of the section), as
-   * code, a row each, as on the English pages.
+   * Embed Code (an offer's or a news story's text): its own HTML (a story's introduction,
+   * `.news-content`, and each `.fr-view` of the section), as code, a row each, as on the English
+   * pages.
    */
   'embed-code': ({
     document, ref, live, taken, context,
   }) => {
     const types = ref.rows.map((row) => row[0]?.text.toLowerCase());
-    if (types.some((type) => type !== 'html')) return { missing: `only its HTML rows can be imported (the reference has ${types.join(', ')})` };
+    if (types.some((type) => type !== 'html')) return { missing: `only its HTML rows can be imported (the reference has ${types.join(', ')})`, unsupported: true };
     const filled = (n) => text(n) || n.querySelector('img, video, template');
-    const first = take(live, '.fr-view', taken, filled);
-    if (!first) return { missing: 'no live offer text (.fr-view)' };
+    const TEXT = '.news-content, .fr-view';
+    const first = take(live, TEXT, taken, filled);
+    if (!first) return { missing: 'no live offer or news text (.fr-view, .news-content)' };
     const views = [first];
     const section = first.closest('section') || live;
     for (let next = first; next;) {
-      next = take(section, '.fr-view', taken, filled);
+      next = take(section, TEXT, taken, filled);
       if (next) views.push(next);
     }
     const review = [];
@@ -464,5 +466,52 @@ const MAPPERS = {
     return { rows, remarks, review };
   },
 };
+
+// a settings row's name and value that count for every language: codes, numbers and addresses
+const SETTING_NAME = /(^|-)(codes?|ids?|iata|products?|partner|page|link|url|type|namespace|max-length)$/i;
+const SETTING_VALUE = /^(\d[\d.,]*|[A-Z]{2,}\d+|[A-Z0-9]{2,}(\s*[,;]\s*[A-Z0-9]{2,})+|https?:\/\/\S+|\/\S*)$/;
+
+/**
+ * The rule for simple blocks without a mapper of their own, or null when the block isn't one:
+ * - an empty one (e.g. Divider): as it is
+ * - a list of settings (name | value): the settings are the English block's, with its links in the
+ *   page's language; its texts aren't the live page's to be found in one place, so they stay empty
+ *   and are reported. It never copies English text.
+ * Every setting the block can have is written, in its order: the AEM conversion goes by position.
+ * @param {Object} ref The English block
+ * @returns {function|null} A mapper
+ */
+export function simpleBlock(ref) {
+  const cells = ref.rows.flat();
+  const inOrder = (rows) => (ref.keyValue && ref.fields?.length
+    ? ref.fields.map((name) => rows.find((row) => row[0] === name) || [name, '']) : rows);
+  if (cells.every((c) => !c.text && !/<(img|a|picture)\b/i.test(c.html))) {
+    return () => ({ rows: inOrder(ref.rows.map((row) => row.map(() => ''))) });
+  }
+  if (!ref.keyValue || ref.rows.some((row) => row.length !== 2)) return null;
+  return ({ context }) => {
+    const settings = [...ref.rows.map(([name]) => name.text), ...(ref.fields || [])];
+    const texts = [];
+    const used = [];
+    const rows = ref.rows.map(([name, { text: value, html }]) => {
+      const address = html.match(/<a\b[^>]*href="([^"]*)"/i)?.[1];
+      const isLink = SETTING_NAME.test(name.text) && address;
+      if (isLink || (value && (SETTING_NAME.test(name.text) || SETTING_VALUE.test(value)))) {
+        // (a page of the site: in the page's language, wherever the English site keeps its pages)
+        const own = (isLink ? address : value).replace(/^(\/content\/[^/]+)?\/en-uk(?=\/|$)/, `/${context.folder}`);
+        settings.push(value, own);
+        used.push(`${name.text} ${own}`);
+        return [name.text, own];
+      }
+      if (value || /<(img|picture)\b/i.test(html)) texts.push(name.text);
+      return [name.text, ''];
+    });
+    const lost = ref.rows.filter(([name]) => ref.fields?.length && !ref.fields.includes(name.text));
+    const review = lost.length ? [`${ref.name}: not in this project's block, left out: ${lost.map(([name]) => name.text).join(', ')}`] : [];
+    if (used.length) review.push(`${ref.name}: settings from the reference page, check they are right for this page: ${used.join('; ')}`);
+    if (texts.length) review.push(`${ref.name}: write these in AEM, in the page's language: ${texts.join(', ')}`);
+    return { rows: inOrder(rows), settings, review };
+  };
+}
 
 export default MAPPERS;

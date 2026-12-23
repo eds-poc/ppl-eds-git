@@ -4,20 +4,27 @@
  *
  *   npm run import <live page URL> [<EDS reference page URL>]
  *   npm run import:list ../pages.csv     several pages in one package, from a CSV file with the
- *                                        columns Live Page URL and EDS Reference Page URL
- *   (options at the end: -- --refresh, -- --headers file.json)
+ *                                        column Live Page URL (and EDS Reference Page URL)
+ *   (options at the end, after --:
+ *   --check               what the pages would need: no package is made (check.mjs)
+ *   --refresh             downloads the pages again
+ *   --include-incomplete  also packages the pages with content missing
+ *   --approve             keeps the page as its type's example (approved.mjs)
+ *   --headers file.json   the site's login)
  *
  * 1. Downloads the pages (download-pages.mjs); pages downloaded before are reused (--refresh: again).
  * 2. Reads each page's EDS reference page now (build-references.mjs): sections, blocks and variants.
- *    It's the one given (after the live address, or in the CSV file), else the English page with the
- *    live page's path (/en-uk/<page>).
+ *    It's the one given (after the live address, or in the CSV file), else the one its page type
+ *    (multilingual/page-types.js) names for this page, else the English page with the live page's
+ *    path (/en-uk/<page>), else its page type's.
  * 3. Runs the import script (import.js) on the local copy: that structure, the page's own content.
  * 4. Writes tools/importer/output/<package>/: the package (.zip), with the pages and their images,
  *    and report.csv. A page's languages share its image folder (/content/dam/ppl-eds/about-us): the
  *    same image is one asset, whichever language it comes from.
  *
- * A page that can't be imported is left out, with the reason; one that needs review is in the
- * package, and marked. The exit code is 0 when every page is in the package.
+ * A page that can't be imported is left out, with the reason; so is an incomplete one (content is
+ * missing). One that needs review is in the package, and marked. The exit code is 0 when every page
+ * is in the package.
  */
 import {
   existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync,
@@ -31,22 +38,27 @@ import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { md2jcr } from '@adobe/helix-importer';
 import { createJcrPackage, getAssetUrlsFromMarkdown } from '@adobe/helix-importer-jcr-packaging';
-import { readReferences } from './build-references.mjs';
+import { readFolder, readReferences } from './build-references.mjs';
 import { downloadPages, readArguments, snapshotFolder } from './download-pages.mjs';
 import { writeCsv } from './csv.mjs';
 import { completePackage } from './aem-package.mjs';
+import { approve } from './approved.mjs';
+import { describe, folderOf, summarize } from './check.mjs';
 import { checkContent, keepLineBreaks, tidyContent } from './aem-content.mjs';
 import importer from './import.js';
 import {
   AEM_IMAGES, AEM_SITE, EDS_PREVIEW_ORIGIN, LIVE_ORIGIN, REFERENCE_LANGUAGE,
 } from './multilingual/config.js';
-import { englishPath, toEdsPath } from './multilingual/resolver.js';
+import {
+  mappedPage, pageType, samePath, toEdsPath, typeReference,
+} from './multilingual/resolver.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 // (the local copy's address, as the import script knows it from the importer; nothing listens there)
 const LOCAL = 'http://localhost:3001';
-const COLUMNS = ['Language', 'EDS Reference Page URL', 'Live Page URL', 'EDS Page URL', 'Import Status',
-  'Structural Validation', 'Content Validation', 'Remarks'];
+const OUTPUT = resolve(ROOT, 'tools/importer/output');
+const COLUMNS = ['Language', 'EDS Reference Page URL', 'Reference Source', 'Live Page URL', 'EDS Page URL',
+  'Page Type', 'Import Status', 'Missing Blocks', 'Structural Validation', 'Content Validation', 'Remarks'];
 const TYPES = {
   '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.svg': 'image/svg+xml',
 };
@@ -139,8 +151,8 @@ const imageTypes = (jcr) => jcr.replace(
     ? `${name}="${image}"${between}${name}MimeType="${TYPES[extname(image)]}"` : whole),
 );
 
-/** A page's image folder: its path without the language, as the English page's (`home` for none). */
-const imageFolder = (url) => englishPath(url).split('/').slice(2).join('/') || 'home';
+/** A page's image folder: its own path without the language (`home` for none). */
+const imageFolder = (url) => samePath(url).split('/').slice(2).join('/') || 'home';
 
 /**
  * The package's name: the page and its language (/pt-br/about-us → about-us_pt-br), or, for several
@@ -161,39 +173,111 @@ function packageName(paths) {
  * Why a page can't be imported, before anything is downloaded ('' when it can): installing it would
  * replace a page others take their structure from, or an English page already on EDS.
  */
-async function refusal({ live, reference }) {
+async function refusal({ live, reference, error }) {
   const path = toEdsPath(new URL(live).pathname);
-  if (reference && path === new URL(reference).pathname) return 'it is its own reference page: it\'s already on EDS, and the package would replace it';
+  if (reference && !error && path === new URL(reference).pathname) return 'it is its own reference page: it\'s already on EDS, and the package would replace it';
   if (path.split('/')[1] !== REFERENCE_LANGUAGE) return '';
   const { ok } = await fetch(`${EDS_PREVIEW_ORIGIN}${path}.plain.html`);
   return ok ? 'an English page that is already on EDS: the package would replace it' : '';
 }
 
 /**
+ * Finds each page's reference page, and reads it: the one given; else its type's for this page; else
+ * the English page of its path; else, only when EDS has no such page, its type's (page-types.js).
+ * @param {Array<{ live: string, reference?: string }>} inputs
+ * @returns {Promise<{ references: Object, wanted: Array<{ live: string, reference: string,
+ *   source: string, error: string }> }>} `error`: why its reference page can't be used
+ */
+async function findReferences(inputs) {
+  const wanted = inputs.map(({ live, reference }) => {
+    if (reference) return { live, reference, source: 'Given' };
+    const mapped = mappedPage(live);
+    const path = mapped || samePath(live);
+    return { live, reference: path && `${EDS_PREVIEW_ORIGIN}${path}`, source: mapped ? `Page type ${pageType(live).name}: this page` : 'Same path' };
+  });
+  const read = await readReferences(wanted.map(({ reference }) => reference).filter(Boolean));
+  const { references } = read;
+  const folders = new Map();
+  // eslint-disable-next-line no-restricted-syntax
+  for (const page of wanted) {
+    page.error = page.reference ? read.errors[page.reference] : 'the address isn\'t in one of the site\'s languages';
+    const folder = page.source === 'Same path' && /^HTTP 404\b|the page is empty/.test(page.error || '') && typeReference(page.live);
+    if (folder) {
+      const target = `${EDS_PREVIEW_ORIGIN}${folder.path}`;
+      if (!folders.has(target)) {
+        const find = async () => {
+          if (folder.isFolder) return readFolder(target);
+          const { references: { pages }, errors } = await readReferences([target]);
+          if (errors[target]) throw new Error(errors[target]);
+          return { address: target, page: pages[target] };
+        };
+        // eslint-disable-next-line no-await-in-loop
+        folders.set(target, await find().catch((error) => ({ error: error.message })));
+      }
+      const found = folders.get(target);
+      page.source = `Page type ${pageType(page.live).name}${found.total ? ` (the layout of ${found.same} of ${found.total} pages in ${folder.path})` : ''}`;
+      page.reference = found.address || target;
+      page.error = found.error;
+      if (found.address) references.pages[found.address] = found.page;
+    } else if (page.source === 'Same path' && page.error && page.reference) {
+      page.error += '. If it has another address on EDS, give that after the live page\'s, or add it to a page type (tools/importer/multilingual/page-types.js)';
+    }
+  }
+  return { references, wanted };
+}
+
+// (for a check: enough pages of a folder to see what they're like)
+const SAMPLES = 3;
+
+/**
+ * Looks at live pages without a reference page: a few of each folder.
+ * @param {Array<{ live: string }>} pages
+ * @param {Object} options
+ * @returns {Promise<Map<Object, { structure: string, like: string[] }>>} By page
+ */
+async function lookAt(pages, options) {
+  const folders = new Map();
+  pages.forEach((page) => {
+    const folder = folderOf(page.live);
+    folders.set(folder, [...(folders.get(folder) || []), page]);
+  });
+  const chosen = [...folders.values()].flatMap((all) => all.slice(0, SAMPLES));
+  const results = await downloadPages(chosen.map(({ live }) => live), options);
+  return new Map(chosen.map((page, i) => {
+    const { file, error } = results[i];
+    if (!file) return [page, { structure: `not downloaded: ${error}`, like: [] }];
+    const html = readFileSync(resolve(snapshotFolder(options.set || 'staging'), file), 'utf8');
+    return [page, describe(new JSDOM(html).window.document)];
+  }));
+}
+
+/**
  * @param {Array<{ live: string, reference?: string }>} inputs Page addresses, each with the EDS page
- *   it takes its structure from (default: the English page)
- * @param {Object} [options] downloadPages' options
+ *   it takes its structure from (default: see findReferences)
+ * @param {Object} [options] downloadPages' options, and `check` (no package), `includeIncomplete`,
+ *   `output` (the folder for the results)
  * @returns {Promise<{ rows: Object[], zip?: string, version?: string, images: string[],
  *   folder: string }>}
  */
 export async function importPages(inputs, options = {}) {
-  const { set = 'staging' } = options;
-  const wanted = inputs.map(({ live, reference }) => ({
-    live, reference: reference || (englishPath(live) && `${EDS_PREVIEW_ORIGIN}${englishPath(live)}`),
-  }));
+  const {
+    set = 'staging', check = false, includeIncomplete = false, output = OUTPUT,
+  } = options;
+  const { references, wanted } = await findReferences(inputs);
   const refusals = await Promise.all(wanted.map(refusal));
-  const allowed = wanted.filter((_, i) => !refusals[i]);
-  const { references, errors } = await readReferences(allowed.map((w) => w.reference).filter(Boolean));
   // (a page whose reference can't be read isn't downloaded)
-  const ready = allowed.filter(({ reference }) => !errors[reference]);
+  const ready = wanted.filter(({ error }, i) => !refusals[i] && !error);
   const results = await downloadPages(ready.map(({ live }) => live), options);
+  const looked = check ? await lookAt(wanted.filter((page, i) => !refusals[i] && page.error), options) : new Map();
   const downloads = wanted.map((page, i) => ({
+    cause: (refusals[i] && 'other') || (page.error && 'reference') || '',
+    look: looked.get(page),
     ...(results[ready.indexOf(page)] || {
       input: page.live,
-      error: refusals[i] || `its EDS reference page ${page.reference} can't be read: ${errors[page.reference]}${
-        inputs[i].reference ? '' : '. If it has another address on EDS, give that after the live page\'s'}`,
+      error: refusals[i] || `its EDS reference page ${page.reference} can't be read: ${page.error}`,
     }),
     reference: page.reference,
+    source: page.source,
   }));
   const imageName = downloads.some((d) => d.file) ? imageNames(set) : null;
   const pages = [];
@@ -219,36 +303,42 @@ export async function importPages(inputs, options = {}) {
       const inCode = (jcr.match(/ code="[^"]*"/g) || []).join('').match(new RegExp(`${local}[\\w.-]+`, 'g')) || [];
       if (inCode.length) {
         const names = [...new Set(inCode)].map((url) => imageName(basename(url)));
-        result.report['Import Status'] = 'Needs Review';
+        if (result.report['Import Status'] === 'Imported') result.report['Import Status'] = 'Needs Review';
         result.report.Remarks = [`Images in the Embed Code: publish them in AEM Assets too, or they don't show on the site: ${names.join(', ')}`, result.report.Remarks].filter(Boolean).join(' • ');
       }
-      [...getAssetUrlsFromMarkdown(md), ...inCode].filter((url) => url.startsWith(local)).forEach((url) => {
-        images.set(place(url), { file: basename(new URL(url).pathname), target: target(basename(new URL(url).pathname)) });
-      });
-      pages.push({
-        type: 'jcr', path, data: imageTypes(placed), url: `${LOCAL}${path}`,
-      });
-      const row = { ...result.report, 'Live Page URL': live };
-      const problems = [...download.problems.map((p) => `Not downloaded: ${p}`), ...result.problems.map((p) => `AEM content: ${p}`)];
+      const own = [...getAssetUrlsFromMarkdown(md), ...inCode].filter((url) => url.startsWith(local)).map((url) => (
+        [place(url), { file: basename(new URL(url).pathname), target: target(basename(new URL(url).pathname)) }]));
+      const row = { ...result.report, 'Reference Source': download.source, 'Live Page URL': live };
+      const problems = [...result.problems.map((p) => `Incomplete: AEM content: ${p}`), ...download.problems.map((p) => `Not downloaded: ${p}`)];
       if (problems.length) {
-        row['Import Status'] = 'Needs Review';
-        row.Remarks = [...problems, row.Remarks].join(' • ');
+        if (row['Import Status'] !== 'Incomplete') row['Import Status'] = result.problems.length ? 'Incomplete' : 'Needs Review';
+        // (what is incomplete first)
+        const all = [...row.Remarks.split(' • '), ...problems].filter(Boolean);
+        const first = (note) => /^Incomplete: /.test(note);
+        row.Remarks = [...all.filter(first), ...problems.filter((p) => !first(p)), ...all.filter((note) => !first(note) && !problems.includes(note))].join(' • ');
       }
+      row.different = /(^| • )Page type [\w-]+: the live page has no /.test(row.Remarks);
       rows.push(row);
+      if (row['Import Status'] !== 'Incomplete' || includeIncomplete) {
+        own.forEach(([url, image]) => images.set(url, image));
+        pages.push({
+          type: 'jcr', path, data: imageTypes(placed), url: `${LOCAL}${path}`,
+        });
+      }
     } catch (error) {
       rows.push({
-        Language: pathname.split('/')[1], 'EDS Reference Page URL': download.reference, 'Live Page URL': live, 'Import Status': 'Not Imported', Remarks: error.message,
+        Language: pathname.split('/')[1], 'EDS Reference Page URL': download.reference, 'Reference Source': download.source, 'Live Page URL': live, 'Page Type': pageType(live)?.name || '', 'Import Status': 'Not Imported', Remarks: error.message, cause: download.cause, 'Live Structure': download.look?.structure, like: download.look?.like,
       });
     }
   }
 
-  const name = packageName(pages.map(({ path }) => path));
-  const folder = resolve(ROOT, 'tools/importer/output', name);
+  const name = check ? 'check' : packageName(pages.map(({ path }) => path));
+  const folder = resolve(output, name);
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
   let zip;
   let version;
-  if (pages.length) {
+  if (pages.length && !check) {
     const temp = mkdtempSync(resolve(tmpdir(), 'import-pages-'));
     try {
       await createJcrPackage(temp, pages, [...images.keys()], AEM_SITE, AEM_IMAGES, name);
@@ -264,9 +354,15 @@ export async function importPages(inputs, options = {}) {
       rmSync(temp, { recursive: true, force: true });
     }
   }
-  writeFileSync(resolve(folder, 'report.csv'), writeCsv(COLUMNS, rows));
+  const summary = check ? summarize(rows) : '';
+  writeFileSync(resolve(folder, 'report.csv'), writeCsv(check ? ['Check Result', ...COLUMNS, 'Live Structure'] : COLUMNS, rows));
   return {
-    rows, zip, version, images: [...new Set([...images.values()].map(({ target }) => `${AEM_IMAGES}/${target}`))], folder,
+    summary,
+    rows,
+    zip,
+    version,
+    images: [...new Set([...images.values()].map(({ target }) => `${AEM_IMAGES}/${target}`))],
+    folder,
   };
 }
 
@@ -274,17 +370,34 @@ async function main() {
   const { pages, options } = readArguments(process.argv.slice(2));
   if (!pages.length) throw new Error(`Give a page address: npm run import ${LIVE_ORIGIN}/pt-br/about-us\nand its EDS reference page's after it, if that isn't /en-uk/about-us\nor a CSV file of them: npm run import:list ../pages.csv`);
   const {
-    rows, zip, version, images, folder,
+    rows, zip, version, images, folder, summary,
   } = await importPages(pages, options);
+  if (options.check) {
+    console.log(`${summary}\n\nReport: ${resolve(folder, 'report.csv')}\nNo package was made. To import the pages: the same command without --check`);
+    return;
+  }
   rows.forEach((row) => {
     console.log(`${row['Import Status'].toUpperCase()}  ${row['Live Page URL']}`);
-    if (row['EDS Reference Page URL']) console.log(`   reference: ${row['EDS Reference Page URL']}`);
+    if (row['EDS Reference Page URL']) console.log(`   reference: ${row['EDS Reference Page URL']} (${row['Reference Source']})`);
     if (row['Import Status'] !== 'Imported') row.Remarks.split(' • ').slice(0, 8).forEach((r) => console.log(`   ${r}`));
   });
   console.log(`\nReport:  ${resolve(folder, 'report.csv')}`);
   if (zip) console.log(`Package: ${zip}\nVersion: ${version}, ${Math.ceil(statSync(zip).size / 1024)} KB (as Package Manager shows them)`);
   if (images.length) console.log(`Images:  ${images.length}, in the package`);
-  if (rows.some((row) => row['Import Status'] === 'Not Imported')) process.exitCode = 1;
+  const incomplete = rows.filter((row) => row['Import Status'] === 'Incomplete').length;
+  if (incomplete && !options.includeIncomplete) {
+    console.log(`\n${incomplete} incomplete page(s) left out of the package: content is missing (see above). To package them anyway: -- --include-incomplete`);
+  }
+  if (options.approve) {
+    const [row] = rows;
+    if (!zip || row['Import Status'] === 'Incomplete') throw new Error('Not kept as an example: the page isn\'t complete');
+    const type = row['Page Type'] || row['EDS Page URL'].split('/').pop();
+    const kept = await approve({
+      live: row['Live Page URL'], reference: row['EDS Reference Page URL'], set: options.set || 'staging', type,
+    }, importPages);
+    console.log(`Example: ${kept}`);
+  }
+  if (rows.some((row) => row['Import Status'] === 'Not Imported') || (incomplete && !options.includeIncomplete)) process.exitCode = 1;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

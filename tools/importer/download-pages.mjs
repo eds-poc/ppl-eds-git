@@ -50,10 +50,8 @@ export function contentUrl(value) {
   return url.href;
 }
 
-const wait = () => new Promise((done) => { setTimeout(done, PAUSE); });
-
-async function get(url, authorization) {
-  await wait();
+/** @param {boolean} [follow] Whether an address of the site may send to another one of it */
+async function get(url, authorization, follow = false) {
   const own = new URL(url).origin === CONTENT_ORIGIN;
   const response = await fetch(url, {
     headers: own && authorization ? { authorization } : {}, // (the login: for staging only)
@@ -61,9 +59,14 @@ async function get(url, authorization) {
     signal: AbortSignal.timeout(60000),
   });
   if (response.ok) return response;
+  const next = follow && own && response.status >= 300 && response.status < 400
+    && new URL(response.headers.get('location') || '', url);
+  if (next && next.origin === CONTENT_ORIGIN) return get(next.href, authorization);
   const reason = response.headers.get('cf-mitigated') ? 'Cloudflare challenge' : response.headers.get('location') || response.statusText;
   const message = `HTTP ${response.status} (${reason})`;
-  throw own && REFUSED.includes(response.status) ? new Refused(message) : new Error(message);
+  if (own && REFUSED.includes(response.status)) throw new Refused(message);
+  // (missing: the site says it doesn't have it, not that it can't be had now)
+  throw Object.assign(new Error(message), { missing: [404, 410].includes(response.status) });
 }
 
 /** The page's filter dropdown: the selected option's name and its other options' links. */
@@ -121,7 +124,7 @@ const SCRIPT = /<script\b[\s\S]*?<\/script\s*>/gi;
  *   options: number, reused: boolean, problems: string[], error?: string }>>} One for each page
  */
 export async function downloadPages(inputs, {
-  set = 'staging', headersFile = HEADERS_FILE, refresh = false,
+  set = 'staging', headersFile = HEADERS_FILE, refresh = false, pause = PAUSE,
 } = {}) {
   if (!/^[\w-]+$/.test(set)) throw new Error(`"${set}" can't be a folder name`);
   const folder = snapshotFolder(set);
@@ -138,6 +141,10 @@ export async function downloadPages(inputs, {
     }
     return authorization;
   };
+  const request = async (url, follow) => {
+    await new Promise((done) => { setTimeout(done, pause); });
+    return get(url, login(), follow);
+  };
   const saved = (url) => {
     const page = manifest.pages.find((p) => p.url === url);
     return page && existsSync(resolve(folder, page.file)) ? page : null;
@@ -145,7 +152,7 @@ export async function downloadPages(inputs, {
 
   /** Saves one page and its images. */
   const save = async (url, defaultOption) => {
-    const response = await get(url, login());
+    const response = await request(url);
     if (!response.headers.get('content-type')?.includes('text/html')) throw new Error('not an HTML page');
     // (as data: without its scripts, whose templates also look like images and links)
     const source = await response.text();
@@ -153,13 +160,14 @@ export async function downloadPages(inputs, {
     const menu = dropdown(html, url);
     if (defaultOption && menu.selected === defaultOption) throw new Error('the site answered with the default option\'s content');
     const problems = [];
+    const missingImages = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const image of imageUrls(html, url)) {
       const known = manifest.assets.find((asset) => asset.url === image);
       if (!known || !existsSync(resolve(folder, known.file)) || (refresh && !refreshed.has(image))) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          const answer = await get(image, login());
+          const answer = await request(image, true);
           const type = answer.headers.get('content-type')?.split(';')[0].trim();
           if (!IMAGE_TYPES[type]) throw new Error(`not an image (${type})`);
           const file = `assets/${imageName(image, answer, IMAGE_TYPES[type])}`;
@@ -169,6 +177,7 @@ export async function downloadPages(inputs, {
           refreshed.add(image);
         } catch (error) {
           if (error instanceof Refused) throw error;
+          if (error.missing) missingImages.push(image);
           problems.push(`image ${image}: ${error.message}`);
         }
       }
@@ -192,6 +201,8 @@ export async function downloadPages(inputs, {
     };
     // (a page with something missing isn't reused: the next run asks for it again)
     if (problems.length) entry.incomplete = true;
+    // (images the site itself doesn't have: the page is imported without them)
+    if (missingImages.length) entry.missingImages = missingImages;
     manifest.pages = [...manifest.pages.filter((p) => p.url !== url && p.file !== file), entry];
     writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
     return { entry, selected: menu.selected, problems };
@@ -252,10 +263,10 @@ function edsAddress(value) {
 }
 
 /**
- * The pages in a CSV file with the columns Live Page URL and EDS Reference Page URL (others are
- * ignored). Every mistake in it is reported at once, by its row, before anything is requested.
+ * The pages in a CSV file with the column Live Page URL and, where a page's reference isn't found by
+ * itself (import-pages.mjs), EDS Reference Page URL (others are ignored). Every mistake in it is reported at once, by its row, before anything is requested.
  * @param {string} file
- * @returns {Array<{ live: string, reference: string }>}
+ * @returns {Array<{ live: string, reference?: string }>}
  */
 export function readPageList(file) {
   if (!existsSync(file)) throw new Error(`There's no file ${resolve(file)}`);
@@ -263,8 +274,8 @@ export function readPageList(file) {
   const top = rows.findIndex((row) => row.some(Boolean));
   const header = (rows[top] || []).map((name) => name.toLowerCase().replace(/\s+/g, ' '));
   const [liveAt, referenceAt] = [LIVE_COLUMN, REFERENCE_COLUMN].map((name) => header.indexOf(name.toLowerCase()));
-  if (liveAt < 0 || referenceAt < 0) {
-    throw new Error(`${file} must be a CSV file whose first row has the columns "${LIVE_COLUMN}" and "${REFERENCE_COLUMN}"`);
+  if (liveAt < 0) {
+    throw new Error(`${file} must be a CSV file whose first row has the column "${LIVE_COLUMN}" (and, if needed, "${REFERENCE_COLUMN}")`);
   }
   const problems = [];
   const pages = new Map();
@@ -275,8 +286,8 @@ export function readPageList(file) {
     const problem = (text) => problems.push(`Row ${i + 1}: ${text}`);
     const isLive = URL.canParse(live) && SITE_ORIGINS.includes(new URL(live).origin);
     if (!isLive) problem(live ? `"${live}" isn't a page of the live site` : `no ${LIVE_COLUMN}`);
-    if (!reference) problem(given ? `"${given}" isn't an EDS page address (https://….aem.page/… or .aem.live/…)` : `no ${REFERENCE_COLUMN}`);
-    if (!isLive || !reference) return;
+    if (given && !reference) problem(`"${given}" isn't an EDS page address (https://….aem.page/… or .aem.live/…)`);
+    if (!isLive || (given && !reference)) return;
     const key = contentUrl(live);
     const before = pages.get(key);
     if (before && before.reference !== reference) problem(`${live} is already in row ${before.row}, with another reference page`);
@@ -284,7 +295,7 @@ export function readPageList(file) {
   });
   if (problems.length) throw new Error(`${file} has mistakes, nothing was imported:\n${problems.join('\n')}`);
   if (!pages.size) throw new Error(`${file} has no pages`);
-  return [...pages.values()].map(({ live, reference }) => ({ live, reference }));
+  return [...pages.values()].map(({ live, reference }) => ({ live, ...(reference && { reference }) }));
 }
 
 /**
@@ -305,7 +316,7 @@ export function readArguments(argv) {
     if (!value || value.startsWith('--')) throw new Error(`--${name} needs a ${name === 'set' ? 'name' : 'file'}${name === 'list' ? ', e.g. npm run import:list ../pages.csv' : ''}`);
     return value;
   };
-  const refresh = flag('refresh');
+  const [refresh, check, includeIncomplete, approve] = ['refresh', 'check', 'include-incomplete', 'approve'].map(flag);
   const [set, headers, list] = ['set', 'headers', 'list'].map(option);
   const unknown = args.find((arg) => arg.startsWith('--'));
   if (unknown) throw new Error(`Unknown option ${unknown}`);
@@ -321,10 +332,13 @@ export function readArguments(argv) {
   if (lives.length > 1 || references.length > lives.length) {
     throw new Error('Give one live page address and, if needed, its EDS reference page address (https://….aem.page/… or .aem.live/…):\nnpm run import <live page URL> <EDS reference page URL>\nFor several pages: npm run import:list ../pages.csv');
   }
+  if (approve && (list || check)) throw new Error('--approve is for one page: npm run import <live page URL> -- --approve');
   const [reference] = references;
   return {
     pages: list ? readPageList(list) : lives.map((live) => ({ live, ...(reference && { reference }) })),
-    options: { refresh, ...(set && { set }), ...(headers && { headersFile: resolve(headers) }) },
+    options: {
+      refresh, ...(check && { check }), ...(includeIncomplete && { includeIncomplete }), ...(approve && { approve }), ...(set && { set }), ...(headers && { headersFile: resolve(headers) }),
+    },
   };
 }
 

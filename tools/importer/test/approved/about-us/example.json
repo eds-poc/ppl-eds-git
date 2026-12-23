@@ -1,0 +1,11 @@
+{
+  "live": "https://www.plazapremiumlounge.com/pt-br/about-us",
+  "reference": "https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/about-us",
+  "pages": [
+    {
+      "path": "/pt-br/about-us",
+      "file": "live.html"
+    }
+  ],
+  "status": "Needs Review"
+}

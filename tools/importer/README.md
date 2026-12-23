@@ -8,7 +8,7 @@ Both workflows use the same transform. Neither installs the package or publishes
 | Input or setting | What it controls |
 | --- | --- |
 | Localized source page | Text, images, links, and metadata. The importer does not translate or fill gaps with text from the reference. |
-| EDS reference page | Section order and settings (such as style and Section Id), blocks, and variants. The default is the corresponding `/en-uk/<page>` on EDS preview. |
+| EDS reference page | Section order and settings (such as style and Section Id), blocks, and variants. Found by itself unless you give one: see [Page types and reference pages](#page-types-and-reference-pages). |
 | AEM destination | The Sites and DAM roots in the package. Changing the reference URL does not change those roots. |
 
 ## Files
@@ -27,6 +27,8 @@ Both workflows use the same transform. Neither installs the package or publishes
 | `csv.mjs` | Reads and writes the CSV files |
 | `aem-content.mjs` | Keeps what the AEM conversion would lose, and reads its result back to check it |
 | `capture-snapshot.js` | Human-run browser capture helper for public rendered pages and images |
+| `multilingual/page-types.js` | The page types: which pages, what they have, and where their layout comes from |
+| `check.mjs`, `approved.mjs` | The check before an import; the approved example of each page type |
 | `multilingual/mappers.js` | Block Mapper: one function per block (Title, Dropdown, Accordion, Columns, Cards, Featured Carousel and text outside blocks so far) |
 | `multilingual/authoring.js` | The block tables, section breaks, Section Metadata and Metadata |
 | `multilingual/validate.js` | Validator: structure, content, authoring |
@@ -58,11 +60,77 @@ npm run import:list ../pages.csv
 | Column | Value |
 | --- | --- |
 | Live Page URL | The live page to import: its content |
-| EDS Reference Page URL | The EDS page (`.aem.page` or `.aem.live`) it takes its sections, blocks and variants from. Any page, in any language; several live pages can share one |
+| EDS Reference Page URL | Optional. The EDS page (`.aem.page` or `.aem.live`) it takes its sections, blocks and variants from. Any page, in any language; several live pages can share one. Left empty: see below |
 
-Both are needed in every row; other columns are ignored. Mistakes in the file are listed by row and
+Other columns are ignored. Mistakes in the file are listed by row and
 nothing is imported until they're fixed. A reference page that is missing or empty leaves only its
 own pages out.
+
+### Check first, for new sets of pages
+
+```
+npm run import:list ../pages.csv -- --check
+```
+
+Makes no package: it says what an import would need. The pages are downloaded as for an import, which
+then reuses them (pages without a layout: three of each folder). The groups:
+
+| Group | Meaning |
+| --- | --- |
+| Ready | Everything has a place. Some may still need a review |
+| Known type, but something is different | The live page lacks a part its type has, or content has no place |
+| Known type, but no English page to take the layout from | Preview that page on EDS, or give a reference URL |
+| New type | No page type or layout fits, or a block has no rule yet: the blocks, what the live page has, and the type it looks like |
+| Can't be imported | Not on the live site, already on EDS, or a download failed |
+
+The list is also in `output/check/report.csv`.
+
+### Page types and reference pages
+
+[`multilingual/page-types.js`](./multilingual/page-types.js) has the page types the importer knows,
+with their reusable rules:
+
+```js
+offer: {
+  url: '/offers/*', // the live pages, in every language
+  livePage: ['section.offer', '.fr-view'], // what such a page has: one without it is reported
+  reference: '/offers/*', // the layout for pages without an English page of their own
+  pages: { '/offers/welcome-to-the-art-of-travel': '/offers/art-of-travel' },
+},
+```
+
+A page without a reference URL gets the first of these:
+
+1. the English page its type's `pages` has for it
+2. the English EDS page with the same path
+3. when EDS has no such page (or it's empty), its type's `reference`
+
+Paths have no language folder. `/*` covers everything below the folder, and the longest folder that
+fits counts. From an EDS folder, the importer takes its most common layout, from the first page by
+name that has it; its pages are read on each run, so new English pages count too. To use one certain
+page, name it: `reference: '/offers/st-benefits'`.
+
+The report's **Reference Source** says which of these it was. When nothing fits, or EDS can't be
+read, the page isn't imported.
+
+### Incomplete pages
+
+A page is **Incomplete** when the importer has no rule for one of its blocks, when more than 10% of
+the live page's text has no place, or when the conversion to AEM lost something. It isn't in the
+package, unless you add `-- --include-incomplete`.
+
+### Examples of each page type
+
+`test/approved/` has one page of each type, with its live page, layout and AEM content. After any
+change to the importer:
+
+```
+node --test tools/importer/test/approved.test.mjs
+```
+
+imports them again, without contacting any site, and compares. When a page of a new type is right in
+AEM, or a difference is what you want, keep it as the type's example:
+`npm run import <live page URL> -- --approve`.
 
 Run these commands from the repository root after installing the project's npm dependencies.
 `--refresh` re-downloads the source pages and images. Pass it after npm's `--`, for example
@@ -264,14 +332,17 @@ it builds and shows pages it cannot build as failures.
 | --- | --- |
 | Language | e.g. `zh-cn` |
 | EDS Reference Page URL | The EDS page its structure comes from |
+| Reference Source | CLI only: `Given`, `Same path`, or the page type it came from |
 | Live Page URL | The public URL identifying the source page in the CLI; the original source URL in the screen's transform report |
 | EDS Page URL | The destination path, such as `/pt-br/about-us` |
-| Import Status | **Imported**: no issue detected. **Needs Review**: the page was built and can be included in the package, but check Remarks. **Not Imported**: the CLI excluded the page. |
+| Import Status | **Imported**: no issue detected. **Needs Review**: the page is in the package, but check Remarks. **Incomplete**: content is missing, so it's left out of the package (see above). **Not Imported**: the page couldn't be made. |
+| Page Type | The page's type in `page-types.js`, if any |
+| Missing Blocks | Blocks of the layout the importer has no rule for |
 | Structural Validation | Pass / Fail: the reference blocks were mapped using known blocks and variants |
 | Content Validation | Pass / Fail: the transform checks for unmapped source content and reference text that should not appear |
 | Remarks | Problems and notes, such as conversion issues, changed links, different item counts, and capture times |
 
-The CLI exits nonzero if any page is **Not Imported**, even if it created a ZIP for other pages.
+The CLI exits nonzero if any page is **Not Imported** or **Incomplete**, even if it created a ZIP for other pages.
 An exit code of zero can still include **Needs Review** rows. Check both the status and the remarks;
 for example, a conversion issue can require review even when the transform's validation columns pass.
 
@@ -302,11 +373,14 @@ path are skipped. Keep a separate sheet per target site if their destination pat
 - **Text-only sections** (e.g. the policy pages): where a section of the reference page has no
   blocks, all of the live section's text comes in, in its order, however many paragraphs the
   reference has. Tables aren't supported there: they are reported.
-- **Offers' text (Embed Code):** the live offer's own HTML goes in as code, as on the English
+- **Offers' and news stories' text (Embed Code):** the page's own HTML goes in as code, as on the English
   pages, with its styles, frames and scripts; links change as above. The site shows this code as it
   is, so the site's images in it need to be published in AEM Assets too (the page is Needs Review
   and names them). Scripts are only kept by `npm run import`, not by browser snapshots, which also
   leave out styles and frames.
+- **Missing images:** an image the source site itself doesn't have (404), or without an address, is
+  left out and listed in Remarks; the first also makes the page Needs Review. One that can't be
+  downloaded for another reason leaves the page out, and the next run asks for it again.
 - **Product Passes:** the product codes are the reference page's, as the live page's HTML has none.
   Its Empty message stays empty: write it in AEM.
 - **Lettered lists:** AEM's text only has lists numbered 1, 2, 3, so the items of a list counting
@@ -322,17 +396,20 @@ path are skipped. Keep a separate sheet per target site if their destination pat
 - **A language's own variant:** `variants: { 'columns boxed': 'columns text-large' }` (English
   block and variants → that language's). The validator checks the variant exists in the block's
   model.
-- **A page with a different path in another language:** `PAGE_MAP` (`config.js`), live path →
-  English path, both without the language folder.
-- **A block the mappers don't know yet:** the page is marked Needs Review ("no mapper"). Add a
-  function to `mappers.js` under the block's class name, reading the live site's markup for it.
-  It's shared by every language.
+- **A page type, or a page with a different path in another language:** `page-types.js`, see
+  [Page types and reference pages](#page-types-and-reference-pages).
+- **A block without a rule:** the page is Incomplete ("no rule yet for"). Add a function to
+  `mappers.js` under the block's class name, reading the live site's markup for it. It's shared by
+  every language and page type. Then run the examples' test, and approve a page of the new type.
+- **Simple blocks need none:** empty blocks (Divider) are kept as they are; in blocks that are a list
+  of settings (Property Filter), codes, numbers and links come from the reference page, and texts stay
+  empty and are listed to write in AEM.
 
 ## Known limits
 
 - **Blocks:** mappers exist for Title, Dropdown, Accordion, Columns, Cards (a listing), Featured
   Carousel (one slide), Image (a banner), Embed Code, Product Passes and text outside blocks (the
-  FAQ, About us, Entertainment, policy and offer pages). Other page types need their blocks' mappers
+  FAQ, About us, Entertainment, policy, offer and news pages). Other page types need their blocks' mappers
   first: until then their blocks are reported.
 - **Variants:** the language-specific overrides are currently empty, so imports use the
   reference page's variants.

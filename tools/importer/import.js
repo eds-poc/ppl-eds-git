@@ -16,9 +16,9 @@ import {
   LANGUAGES, EDS_PREVIEW_ORIGIN,
 } from './multilingual/config.js';
 import savedReferences from './multilingual/references.js';
-import { resolvePage } from './multilingual/resolver.js';
+import { missingParts, pageType, resolvePage } from './multilingual/resolver.js';
 import { fetchLiveDocument, liveContent, text } from './multilingual/live.js';
-import MAPPERS from './multilingual/mappers.js';
+import MAPPERS, { simpleBlock } from './multilingual/mappers.js';
 import {
   blockTable, metadataTable, sectionMetadata,
 } from './multilingual/authoring.js';
@@ -27,6 +27,8 @@ import { openSnapshot } from './multilingual/snapshots.js';
 
 // the live site's default share image: the English EDS pages set no image for it
 const DEFAULT_SHARE_IMAGE = /\/meta_image_default\.[a-z]+$/i;
+// with more of the live text than this without a place, a page is incomplete
+const MOST_LEFT_OUT = 0.1;
 
 /**
  * The block and variants a language uses for an English block (config.js LANGUAGES variants).
@@ -100,6 +102,12 @@ export default {
     const review = [];
     // the blocks' settings taken from the reference page (they aren't text)
     const settings = [];
+    // why the page is incomplete: content is missing because the importer can't place it
+    const incomplete = [];
+    const unsupported = new Set();
+    const kind = pageType(liveUrl);
+    const absent = kind ? missingParts(kind.type, base) : [];
+    if (absent.length) review.push(`Page type ${kind.name}: the live page has no ${absent.join(' and no ')}: its layout may be another one`);
 
     // eslint-disable-next-line no-restricted-syntax
     for (const [s, section] of reference.sections.entries()) {
@@ -113,6 +121,7 @@ export default {
         } catch (error) {
           remarks.push(`Section ${s + 1}: the live page ${sourceUrl} couldn't be read (${error.message})`);
           sources.set(sourceUrl, null);
+          incomplete.push(`the live page ${sourceUrl} couldn't be read`);
         }
       }
       const source = sourceUrl ? sources.get(sourceUrl) : null;
@@ -131,6 +140,7 @@ export default {
           const result = source ? MAPPERS.default({
             document, ref, live: source.root, taken: source.taken, context,
           }) : { missing: 'its live page has no content' };
+          if (result.unsupported) unsupported.add(`text <${ref.tag}>`);
           if (result.missing) remarks.push(`Section ${s + 1}: reference text <${ref.tag}> ("${ref.text.slice(0, 40)}"): not written, ${result.missing}`);
           else main.append(...result.nodes);
           written.push({
@@ -140,16 +150,17 @@ export default {
         }
         const block = languageBlock(page.language, ref);
         if (block.remark) remarks.push(block.remark);
-        const mapper = MAPPERS[ref.class];
+        const mapper = MAPPERS[ref.class] || simpleBlock(ref);
         let result;
         if (!sourceUrl) result = { missing: `the live dropdown has no option ${section.data['section-id']}` };
         else if (!source) result = { missing: 'its live page couldn\'t be read' };
-        else if (!mapper) result = { missing: `the importer has no mapper for "${ref.class}" yet` };
+        else if (!mapper) result = { missing: `the importer has no mapper for "${ref.class}" yet`, unsupported: true };
         else {
           result = mapper({
             document, ref, live: source.root, taken: source.taken, context,
           });
         }
+        if (result.unsupported) unsupported.add(ref.class);
         if (result.missing) {
           remarks.push(`Section ${s + 1} ${[ref.class, ...ref.variants].join(' ')}: not written, ${result.missing}`);
           written.push({ ref, block, rows: null });
@@ -194,12 +205,17 @@ export default {
     const used = [...sources.values()].filter(Boolean);
     // Category snapshots repeat the main page's title, filter and help cards.
     const sharedText = [...used[0].taken].map((node) => text(node));
-    const unplaced = (snapshot ? used : [used[0]]).flatMap((source, i) => (
-      leftovers(source.root, source.taken)
+    const ownTexts = (taken) => (snapshot ? used : [used[0]]).flatMap((source, i) => (
+      leftovers(source.root, taken || source.taken)
         .filter((value) => i === 0 || !sharedText.some((shared) => shared.includes(value)))
-        // (a category's page repeats the main page's images too)
-        .concat(i === 0 ? mediaLeftovers(source.root, source.taken) : [])
     ));
+    const leftOut = ownTexts();
+    // (a category's page repeats the main page's images too)
+    const unplaced = [...leftOut, ...mediaLeftovers(used[0].root, used[0].taken)];
+    const size = (texts) => texts.join('').replace(/\s/g, '').length;
+    const share = size(leftOut) / (size(ownTexts(new Set())) || 1);
+    if (unsupported.size) incomplete.unshift(`no rule yet for: ${[...unsupported].join(', ')}`);
+    if (share > MOST_LEFT_OUT) incomplete.push(`${Math.round(share * 100)}% of the live page's text has no place`);
     main.querySelectorAll('img').forEach(({ alt }) => {
       if (/^[a-z]+\d*-[a-z0-9]{8}$/i.test(alt)) remarks.push(`Image description "${alt}" looks like a file name: write a real one in AEM`);
     });
@@ -227,10 +243,13 @@ export default {
         'EDS Reference Page URL': reference.url || `${EDS_PREVIEW_ORIGIN}${page.referencePath}`,
         'Live Page URL': liveUrl,
         'EDS Page URL': page.edsPath,
-        'Import Status': all.length ? 'Needs Review' : 'Imported',
+        'Page Type': kind?.name || '',
+        // (Incomplete: content is missing; Needs Review: something to look at)
+        'Import Status': (incomplete.length && 'Incomplete') || (all.length ? 'Needs Review' : 'Imported'),
+        'Missing Blocks': [...unsupported].join(', '),
         'Structural Validation': structureOk ? 'Pass' : 'Fail',
         'Content Validation': contentOk ? 'Pass' : 'Fail',
-        Remarks: [...all, ...remarks, ...(snapshot?.remarks || [])].join(' • '),
+        Remarks: [...incomplete.map((reason) => `Incomplete: ${reason}`), ...all, ...remarks, ...(snapshot?.remarks || [])].join(' • '),
       },
     }];
   },

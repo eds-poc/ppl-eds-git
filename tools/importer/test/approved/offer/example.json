@@ -1,0 +1,11 @@
+{
+  "live": "https://www.plazapremiumlounge.com/pt-br/offers/ppl-pass-canada",
+  "reference": "https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/offers/ppl-pass-canada",
+  "pages": [
+    {
+      "path": "/pt-br/offers/ppl-pass-canada",
+      "file": "live.html"
+    }
+  ],
+  "status": "Needs Review"
+}

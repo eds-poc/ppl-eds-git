@@ -11,8 +11,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readCsv, writeCsv } from './csv.mjs';
 
-const COLUMNS = ['Language', 'EDS Reference Page URL', 'Live Page URL', 'EDS Page URL', 'Import Status',
-  'Structural Validation', 'Content Validation', 'Remarks'];
+const COLUMNS = ['Language', 'EDS Reference Page URL', 'Reference Source', 'Live Page URL', 'EDS Page URL',
+  'Page Type', 'Import Status', 'Missing Blocks', 'Structural Validation', 'Content Validation', 'Remarks'];
 
 const read = (file) => (file.endsWith('.json') ? JSON.parse(readFileSync(file, 'utf8')) : readCsv(readFileSync(file, 'utf8')));
 

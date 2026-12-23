@@ -127,7 +127,12 @@ export async function openSnapshot(document, input) {
     // (the content's images only: a downloaded page has the site's header and footer too)
     await Promise.all([...liveContent(doc).querySelectorAll('img')].map(async (img) => {
       const src = img.getAttribute('data-src') || img.getAttribute('src');
-      if (!src) throw new Error(`Captured image has no src: ${page.url}`);
+      const missing = src && (page.missingImages || []).includes(new URL(src, page.url).href);
+      if (!src || missing) {
+        remarks.push(`Image left out, ${missing ? `the source site doesn't have it: ${src}` : `it has no address on the source page (${img.getAttribute('alt') || 'no description'})`}`);
+        img.remove();
+        return;
+      }
       const local = new URL(src, page.file).href;
       img.setAttribute('data-original', new URL(src, page.url).href);
       img.src = await assetUrl([...assets.values()].includes(local) ? local : src, page);
@@ -135,6 +140,7 @@ export async function openSnapshot(document, input) {
       img.removeAttribute('data-src');
     }));
     const share = doc.querySelector('meta[property="og:image"]');
+    if (share?.content && (page.missingImages || []).includes(new URL(share.content, page.url).href)) share.content = '';
     if (share?.content && !/\/meta_image_default\.[a-z]+$/i.test(share.content)) {
       share.content = await assetUrl(share.content, page);
     }

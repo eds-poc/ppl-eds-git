@@ -82,7 +82,8 @@ export function validate({
     if (!rows.length) content.push(`${where}: no content`);
     if (ref.keyValue) {
       const keys = (r) => r.map((row) => words(typeof row[0] === 'string' ? row[0] : text(row[0])).toLowerCase()).join(',');
-      if (keys(rows) !== keys(ref.rows.map((r) => [r[0].text]))) authoring.push(`${where}: rows ${keys(rows)}, the model's ${keys(ref.rows.map((r) => [r[0].text]))}`);
+      const all = (ref.fields || []).map((name) => [name]);
+      if (keys(rows) !== keys(ref.rows.map((r) => [r[0].text])) && keys(rows) !== keys(all)) authoring.push(`${where}: rows ${keys(rows)}, the model's ${keys(ref.rows.map((r) => [r[0].text]))}`);
     }
     const widths = [...new Set(ref.rows.map((r) => r.length))];
     rows.forEach((row, r) => {

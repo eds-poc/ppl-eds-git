@@ -16,6 +16,7 @@ import {
   fetchJson, getApiLanguage, propertyDetailUrl,
 } from '../../scripts/properties.js';
 import { hideLoader, holdLoader, showLoader } from '../../scripts/scripts.js';
+import { isAuthorInstance } from '../../scripts/utility.js';
 
 /*
  * Book Your Visit: the source's /{lang}/book-your-visit, the cart's lounge visit to check and
@@ -161,9 +162,11 @@ function inLibrary() {
 }
 
 /**
- * Leaves for the homepage (an empty cart, or one without a lounge), as the source's.
+ * Leaves for the homepage (an empty cart, or one without a lounge), as the source's. Not on the AEM
+ * author instance, where authors edit the page itself.
  */
 function leave() {
+  if (isAuthorInstance()) return;
   window.location.replace(`/${getSiteFolder() || DEFAULT_SITE}/`);
 }
 

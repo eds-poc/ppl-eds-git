@@ -2,16 +2,12 @@
  * The find locations build: Content Fragments in, one sheet of rows per language out. No network:
  * the same functions run in the POC script (sync.mjs) and, later, in an App Builder action.
  *
- * Two kinds of fragments can sit under the find folder (see ../README.md):
- * - one tree per region (`find/<region>/…`, location-* models): one fragment per location, with
- *   the shared values and every language's text and Show switch in its own fields;
- * - the older master + language copies (`find/<language>/<region>/…`, find-* models): an English
- *   master and a copy per language with the same folders; shared values from the master, text and
- *   each language's Active from the copies.
- * A region may be in one kind only: in both, the build reports an error and the sync stops.
- * In both kinds there is one folder per region, country, city and airport, holding that item's
- * fragment; an airport folder also holds its lounges. Active off hides an item in every language,
- * a language's Show (or a copy's Active) in that language; a hidden item hides everything under it.
+ * The fragments (see ../README.md): one tree per region under the find folder
+ * (`find/<region>/…`, location-* models), one fragment per location with the shared values and
+ * every language's text and Show switch in its own fields. One folder per region, country, city
+ * and airport holds that item's fragment; an airport folder also holds its lounges. Active off
+ * hides an item in every language, a language's Show in that language; a hidden item hides
+ * everything under it.
  */
 import { fieldName, SHOW_FIELD } from './models.mjs';
 
@@ -56,72 +52,35 @@ export function levelOf(model) {
  */
 
 /**
- * Sorts the fragments by kind and keys each by its path below its tree, the same in both kinds
- * (e.g. `/china-regions/mainland-china/beijing/beijing`):
- * - `tree`: the region trees (location-* models), each item one fragment;
- * - `master` and `copies`: the master + language copies (find-* models), by language root.
- * `items` joins the two for the structure: every master fragment and every tree fragment (marked
- * `tabbed`). Errors (a region in both kinds, a fragment of the wrong kind of model) stop the sync.
+ * The fragments keyed by their path below the find folder (e.g.
+ * `/china-regions/mainland-china/beijing/beijing`). A fragment of another model (e.g. one of the
+ * older find-* models) is an error, which stops the sync.
  * @param {Fragment[]} fragments
- * @param {{root: string, master: string, languages: Object[], modelPrefix?: string,
- *   legacyModelPrefix?: string}} settings languages.json
- * @returns {{items: Map<string, Fragment>, master: Map<string, Fragment>,
- *   tree: Map<string, Fragment>, copies: Map<string, Map<string, Fragment>>, skipped: string[],
- *   errors: string[], tabbedRegions: string[], copyRegions: string[]}}
+ * @param {{root: string, modelPrefix?: string}} settings languages.json
+ * @returns {{items: Map<string, Fragment>, skipped: string[], errors: string[],
+ *   regions: string[]}}
  */
-export function byKind(fragments, settings) {
+export function byPath(fragments, settings) {
   const modelPrefix = settings.modelPrefix || 'location-';
-  const legacyPrefix = settings.legacyModelPrefix || 'find-';
-  const roots = new Set(settings.languages.map((l) => l.dam));
-  const master = new Map();
-  const tree = new Map();
-  const copies = new Map();
+  const items = new Map();
   const skipped = [];
   const errors = [];
   const prefix = `${settings.root.replace(/\/+$/, '')}/`;
-  const modelName = (fragment) => slug(basename(String(fragment.model || '')));
   fragments.forEach((fragment) => {
     if (!fragment.path.startsWith(prefix) || !levelOf(fragment.model)) {
       skipped.push(fragment.path);
       return;
     }
-    const rest = fragment.path.slice(prefix.length);
-    const top = rest.split('/')[0];
-    if (roots.has(top)) {
-      // master + language copies
-      const key = rest.slice(top.length);
-      if (!key) {
-        skipped.push(fragment.path);
-        return;
-      }
-      if (!modelName(fragment).startsWith(legacyPrefix)) {
-        errors.push(`${fragment.path}: in a language folder, so it needs a ${legacyPrefix}* model, not ${modelName(fragment)}`);
-        return;
-      }
-      if (top === settings.master) master.set(key, fragment);
-      else {
-        if (!copies.has(top)) copies.set(top, new Map());
-        copies.get(top).set(key, fragment);
-      }
+    const model = slug(basename(String(fragment.model || '')));
+    if (!model.startsWith(modelPrefix)) {
+      errors.push(`${fragment.path}: needs a ${modelPrefix}* model, not ${model}`);
       return;
     }
-    // a region tree: one fragment per location
-    if (!modelName(fragment).startsWith(modelPrefix)) {
-      errors.push(`${fragment.path}: in a region tree, so it needs a ${modelPrefix}* model, not ${modelName(fragment)}`);
-      return;
-    }
-    tree.set(`/${rest}`, { ...fragment, tabbed: true });
+    items.set(`/${fragment.path.slice(prefix.length)}`, fragment);
   });
-  const regionOf = (key) => key.split('/')[1];
-  const tabbedRegions = [...new Set([...tree.keys()].map(regionOf))].sort();
-  const copyKeys = [master, ...copies.values()].flatMap((m) => [...m.keys()]);
-  const copyRegions = [...new Set(copyKeys.map(regionOf))].sort();
-  tabbedRegions.filter((r) => copyRegions.includes(r)).forEach((region) => {
-    errors.push(`${region}: in both a region tree (${prefix}${region}) and language folders (${prefix}<language>/${region}); remove one before syncing`);
-  });
-  const items = new Map([...master, ...tree]);
+  const regions = [...new Set([...items.keys()].map((key) => key.split('/')[1]))].sort();
   return {
-    items, master, tree, copies, skipped, errors, tabbedRegions, copyRegions,
+    items, skipped, errors, regions,
   };
 }
 
@@ -140,18 +99,17 @@ export function languageFields(fields, language) {
 }
 
 /**
- * The tree of items (the masters and the region trees' fragments, see byKind): each item has its
- * level, its folder (the folder that stands for it in the address; a lounge's is its own key), its
- * URL part, its parent and children. Fragments in the wrong place (e.g. a city right under a
- * region) are reported, not used.
- * @param {Map<string, Fragment>} master
+ * The tree of items (see byPath): each item has its level, its folder (the folder that stands
+ * for it in the address; a lounge's is its own key), its URL part, its parent and children.
+ * Fragments in the wrong place (e.g. a city right under a region) are reported, not used.
+ * @param {Map<string, Fragment>} items
  * @returns {{roots: Object[], problems: string[]}}
  */
-export function buildTree(master) {
+export function buildTree(items) {
   const problems = [];
   const byFolder = new Map();
   const lounges = [];
-  [...master.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([key, fragment]) => {
+  [...items.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([key, fragment]) => {
     const level = levelOf(fragment.model);
     const item = {
       key, level, fragment, children: [], folder: level === 'lounge' ? key : dirname(key),
@@ -203,7 +161,7 @@ export function buildTree(master) {
 }
 
 /**
- * An item's URL part: the folder name for a region, country or city; the master's pageName for
+ * An item's URL part: the folder name for a region, country or city; its pageName for
  * an airport or lounge (else its folder or fragment name).
  * @param {Object} item
  * @returns {string}
@@ -229,68 +187,57 @@ function fill(pattern, name) {
 /**
  * One language's rows: every item shown in that language, top down, regions first.
  * @param {Object[]} roots From buildTree
- * @param {Map<string, Fragment>} copies That language's copies by key (none for the master's own
- *   language; region trees carry every language in their own fields)
- * @param {{site: string, dam: string, fields?: string, missing?: string, cityTitle?: string,
- *   airportTitle?: string, isMaster?: boolean}} language
+ * @param {{site: string, fields?: string, missing?: string, cityTitle?: string,
+ *   airportTitle?: string}} language English has no `fields` suffix
  * @param {string} [findFolder] The address folder, `find`
  * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[]}}
  */
-export function languageRows(roots, copies, language, findFolder = 'find') {
+export function languageRows(roots, language, findFolder = 'find') {
   const rows = [];
   const hidden = [];
   const fallbacks = [];
   const visit = (item, parentRow, parentPath, cityCode) => {
-    const master = item.fragment.fields;
+    const { fields } = item.fragment;
     const path = `${parentPath}/${urlPart(item)}`;
-    let show = !isOff(master.active);
-    let copy;
-    if (item.fragment.tabbed) {
-      // one fragment: this language's fields; none of its text filled in counts as missing
-      copy = { fields: languageFields(master, language) };
-      if (show) show = !isOff(copy.fields[SHOW_FIELD]);
-      const untranslated = ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords']
-        .every((name) => !text(copy.fields[name]));
-      if (show && !language.isMaster && untranslated) {
-        if (language.missing === 'hide') show = false;
-        else fallbacks.push(item.key);
-      }
-    } else {
-      copy = language.isMaster ? item.fragment : copies?.get(item.key);
-      if (show && !language.isMaster) {
-        if (copy) show = !isOff(copy.fields.active);
-        else if (language.missing === 'hide') show = false;
-        else fallbacks.push(item.key);
-      }
+    let show = !isOff(fields.active);
+    const isEnglish = !language.fields;
+    // this language's fields; none of its text filled in counts as untranslated
+    const lang = languageFields(fields, language);
+    if (show) show = !isOff(lang[SHOW_FIELD]);
+    const untranslated = ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords']
+      .every((name) => !text(lang[name]));
+    if (show && !isEnglish && untranslated) {
+      if (language.missing === 'hide') show = false;
+      else fallbacks.push(item.key);
     }
     if (!show) {
       hidden.push(item.key);
       return;
     }
-    // text from the copy, else the master's English (an empty field in a copy falls back too)
-    const own = (name) => text(copy?.fields[name]) || text(master[name]);
-    // (shared values, below, are read from `master` only: codes, pageName, icon, order)
+    // text in this language, else the English (an empty field falls back by itself)
+    const own = (name) => text(lang[name]) || text(fields[name]);
+    // (shared values, below, come from the Details tab: codes, pageName, icon, order)
     // (an SEO title loses its " | Plaza Premium Lounge" style suffix when used as the name)
     const name = own('displayName') || own('seoTitle').replace(/\s+\|[^|]*$/, '')
-      || text(master.propertyCode) || urlPart(item);
+      || text(fields.propertyCode) || urlPart(item);
     const row = {
       type: item.level,
       path,
       parent: parentRow ? parentRow.path : '',
       name,
-      code: text(master.regionCode || master.countryCode),
-      iataCode: item.level === 'airport' ? text(master.iataCode).toUpperCase() : '',
+      code: text(fields.regionCode || fields.countryCode),
+      iataCode: item.level === 'airport' ? text(fields.iataCode).toUpperCase() : '',
       cityCode: '',
-      propertyCode: item.level === 'lounge' ? text(master.propertyCode).toUpperCase() : '',
-      icon: item.level === 'city' ? text(master.icon).replace(/^none$/i, '') : '',
+      propertyCode: item.level === 'lounge' ? text(fields.propertyCode).toUpperCase() : '',
+      icon: item.level === 'city' ? text(fields.icon).replace(/^none$/i, '') : '',
       title: own('seoTitle'),
       description: own('seoDescription'),
       keywords: item.level === 'lounge' ? own('seoKeywords') : '',
-      order: master.order === undefined || master.order === null || master.order === '' ? '' : String(master.order),
+      order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
     };
     let ownCity = cityCode;
     if (item.level === 'city') {
-      ownCity = text(master.cityCode).toUpperCase();
+      ownCity = text(fields.cityCode).toUpperCase();
       row.cityCode = ownCity;
       row.title = row.title || fill(language.cityTitle, name);
     } else if (item.level === 'airport') {
@@ -308,23 +255,21 @@ export function languageRows(roots, copies, language, findFolder = 'find') {
 /**
  * Builds every language's rows from the fragments.
  * @param {Fragment[]} fragments
- * @param {{root: string, master: string, findFolder?: string, languages: Object[]}} settings
+ * @param {{root: string, modelPrefix?: string, findFolder?: string, languages: Object[]}} settings
  *   From languages.json
  * @returns {{sheets: Map<string, Object[]>, report: Object}}
  */
 export function buildSheets(fragments, settings) {
   const {
-    items, copies, skipped, errors, tabbedRegions, copyRegions,
-  } = byKind(fragments, settings);
+    items, skipped, errors, regions,
+  } = byPath(fragments, settings);
   const { roots, problems } = buildTree(items);
   const sheets = new Map();
   const report = {
-    skipped, problems, errors, tabbedRegions, copyRegions, languages: {},
+    skipped, problems, errors, regions, languages: {},
   };
   settings.languages.forEach((language) => {
-    const isMaster = language.dam === settings.master;
-    const own = { ...language, isMaster };
-    const result = languageRows(roots, copies.get(language.dam), own, settings.findFolder);
+    const result = languageRows(roots, language, settings.findFolder);
     sheets.set(language.site, result.rows);
     report.languages[language.site] = {
       rows: result.rows.length,

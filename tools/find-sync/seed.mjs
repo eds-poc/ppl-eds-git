@@ -1,17 +1,14 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
 /*
- * Creates the location fragments on AEM Author from a seed file (POC): the models (if missing),
- * the find folder's link to them (cq:conf), the folders and the fragments. Fragments already there
- * are left alone. Writes to AEM Author: run it only when asked. See README.md.
+ * Creates the location fragments on AEM Author from a seed file (POC): the five location-* models
+ * if missing (then their tabs: Details and one per language), the find folder's link to them
+ * (cq:conf), the folders (English titles) and one fragment per item. Fragments already there are
+ * left alone. Writes to AEM Author: run it only when asked. See README.md.
  *
- *   node tools/find-sync/seed.mjs --dry-run                       what it would create
- *   node tools/find-sync/seed.mjs --tabs --region china-regions   one region as a region tree:
- *                                                                 location-* models (with their
- *                                                                 tabs), one fragment per item
- *   node tools/find-sync/seed.mjs --region china-regions          one region as master + language
- *                                                                 copies (find-* models; rollback)
- *   node tools/find-sync/seed.mjs                                 every region, master + copies
+ *   node tools/find-sync/seed.mjs --dry-run                  what it would create
+ *   node tools/find-sync/seed.mjs --region china-regions     one region
+ *   node tools/find-sync/seed.mjs                            every region (seed/trial.json)
  *   node tools/find-sync/seed.mjs --seed seed/other.json
  */
 import { readFileSync } from 'node:fs';
@@ -25,14 +22,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 function args(argv) {
   const out = {
-    dryRun: false, tabs: false, region: '', seed: join(here, 'seed/trial.json'),
+    dryRun: false, region: '', seed: join(here, 'seed/trial.json'),
   };
   // anything unknown (e.g. --help) stops here, before any call to Author
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dry-run') out.dryRun = true;
-    else if (a === '--tabs') out.tabs = true;
-    else if (a === '--region' && argv[i + 1]) { out.region = argv[i + 1]; i += 1; } else if (a === '--seed' && argv[i + 1]) { out.seed = resolve(argv[i + 1]); i += 1; } else throw new Error(`Unknown option ${a}. Options: --dry-run, --tabs, --region <folder>, --seed <file>`);
+    else if (a === '--region' && argv[i + 1]) { out.region = argv[i + 1]; i += 1; } else if (a === '--seed' && argv[i + 1]) { out.seed = resolve(argv[i + 1]); i += 1; } else throw new Error(`Unknown option ${a}. Options: --dry-run, --region <folder>, --seed <file>`);
   }
   return out;
 }
@@ -45,9 +41,9 @@ async function main() {
   if (opts.region && !seedItems(seed, opts.region).length) throw new Error(`No region ${opts.region} in the seed`);
   const author = authorClient(settings.author, { log: (m) => console.log(`  ${m}`) });
 
-  // 1. the models of this kind: found by technical name in the configuration folder, else created
-  const prefix = opts.tabs ? settings.modelPrefix : settings.legacyModelPrefix;
-  const kind = definitions.models.filter((m) => m.technicalName.startsWith(prefix));
+  // 1. the location models: found by technical name in the configuration folder, else created
+  const prefix = settings.modelPrefix;
+  const kind = definitions.models;
   const wanted = kind.map((m) => m.technicalName);
   const found = {};
   const listModels = async () => {
@@ -76,16 +72,14 @@ async function main() {
     if (lost.length) throw new Error(`Models not found after creating them: ${lost.join(', ')}`);
     console.log(`Models created: ${missing.map((m) => m.technicalName).join(', ')}`);
   }
-  if (opts.tabs) {
-    // the tabs (Details, then one per language), on every location model; updated if there
-    const tabs = kind.reduce((n, m) => n + m.tabs.length, 0);
-    console.log(`Tabs: ${tabs} in ${kind.length} models (${kind[0].tabs.map((t) => t.label).join(', ')})`);
-    if (!opts.dryRun) {
-      // eslint-disable-next-line no-restricted-syntax
-      for (const model of kind) {
-        // eslint-disable-next-line no-await-in-loop
-        await author.addTabs(found[model.technicalName].path, model.tabs);
-      }
+  // the tabs (Details, then one per language), on every location model; updated if there
+  const tabs = kind.reduce((n, m) => n + m.tabs.length, 0);
+  console.log(`Tabs: ${tabs} in ${kind.length} models (${kind[0].tabs.map((t) => t.label).join(', ')})`);
+  if (!opts.dryRun) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const model of kind) {
+      // eslint-disable-next-line no-await-in-loop
+      await author.addTabs(found[model.technicalName].path, model.tabs);
     }
   }
   const models = {};
@@ -97,7 +91,7 @@ async function main() {
   // 2. the folders (the find folder linked to the models' configuration) and the fragments
   const { folders, fragments } = seedRequests(seed, settings, models, opts);
   const items = seedItems(seed, opts.region).length;
-  console.log(`Folders: ${folders.length}; fragments: ${fragments.length} (${items} items${opts.tabs ? ', one fragment each' : `, ${settings.languages.length} languages`})`);
+  console.log(`Folders: ${folders.length}; fragments: ${fragments.length} (${items} items, one fragment each)`);
   if (opts.dryRun) {
     folders.slice(0, 8).forEach((f) => console.log(`  folder ${f.path} (${f.title})`));
     fragments.slice(0, 5).forEach((f) => console.log(`  fragment /content/dam${f.parentPath}/${f.name}: ${f.fields.map((x) => `${x.name}=${x.values[0]}`).join(', ')}`));

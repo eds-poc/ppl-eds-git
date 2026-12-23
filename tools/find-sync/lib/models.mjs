@@ -1,8 +1,7 @@
 /*
  * The location models: one fragment per location, with a Details tab (the shared values) and one
  * tab per language (that language's text and its Show switch). Generated from languages.json, so
- * a new language is one settings line plus a model update (see ../README.md). The older find-*
- * models (master + language copies) stay in models.json until every region has moved.
+ * a new language is one settings line plus a model update (see ../README.md).
  */
 
 // the text fields of each level, in every language tab (after the Show switch)
@@ -63,39 +62,60 @@ const TEXT = {
 };
 
 const DETAIL = {
-  regionCode: { label: 'Region code', description: 'e.g. AP.', required: true },
-  countryCode: { label: 'Country code', description: 'e.g. TH.', required: true },
-  cityCode: { label: 'City code', description: 'The properties service city code, e.g. THBKK.', required: true },
-  iataCode: { label: 'IATA code', description: 'e.g. BKK.', required: true },
-  propertyCode: { label: 'Property code', description: 'The properties service property code, e.g. PRPRTY976.', required: true },
-  pageName: { label: 'pageName', description: 'The last part of the page address: lower-case letters, digits and hyphens.', required: true },
-  icon: { label: 'Icon', description: 'The badge after the city in the Locations menu.' },
+  regionCode: {
+    type: 'text', label: 'Region code', description: 'e.g. AP.', required: true,
+  },
+  countryCode: {
+    type: 'text', label: 'Country code', description: 'e.g. TH.', required: true,
+  },
+  cityCode: {
+    type: 'text', label: 'City code', description: 'The properties service city code, e.g. THBKK.', required: true,
+  },
+  iataCode: {
+    type: 'text', label: 'IATA code', description: 'e.g. BKK.', required: true,
+  },
+  propertyCode: {
+    type: 'text', label: 'Property code', description: 'The properties service property code, e.g. PRPRTY976.', required: true,
+  },
+  pageName: {
+    type: 'text',
+    label: 'pageName',
+    required: true,
+    validationType: 'custom',
+    customValidationRegex: '^[a-z0-9]+(-[a-z0-9]+)*$',
+    customErrorMessage: 'Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport',
+    description: 'The last part of the page address: lower-case letters, digits and hyphens.',
+  },
+  icon: {
+    type: 'enumeration',
+    label: 'Icon',
+    hint: 'select',
+    defaultValue: 'none',
+    values: [
+      { key: 'None', value: 'none' },
+      { key: 'Railway lounge', value: 'railway-lounge' },
+      { key: 'Airport dining', value: 'airport-dining' },
+    ],
+    description: 'The badge after the city in the Locations menu.',
+  },
+  order: {
+    type: 'number', label: 'Order', description: 'Optional. Lower numbers come first; without one, items sort by name in each language.',
+  },
+  active: {
+    type: 'boolean', label: 'Active', defaultValue: true, description: 'Off hides this item and everything under it in every language.',
+  },
 };
 
 /**
  * The five location models (Sites API model definitions) and the tab placeholders each needs.
- * @param {Object[]} legacy The find-* model definitions (models.json), for the field types and
- *   the Icon choices
  * @param {{languages: Object[], modelPrefix: string}} settings languages.json
  * @returns {Object[]} models, each with `tabs`: [{node, label, before}] (not part of the API
  *   request: added to the model's form afterwards, see aem.mjs addTabs)
  */
-export function locationModels(legacy, settings) {
+export function locationModels(settings) {
   const prefix = settings.modelPrefix || 'location-';
   return Object.keys(TEXT_FIELDS).map((level) => {
-    const old = legacy.find((m) => m.technicalName === `find-${level}`) || { fields: [] };
-    const oldField = (name) => old.fields.find((f) => f.name === name) || {};
-    const details = [...DETAIL_FIELDS[level], 'order', 'active'].map((name) => {
-      const { translatable, ...base } = oldField(name);
-      const own = DETAIL[name] || {};
-      const field = { ...base, ...own, name };
-      if (name === 'order') field.description = 'Optional. Lower numbers come first; without one, items sort by name in each language.';
-      if (name === 'active') {
-        Object.assign(field, { label: 'Active', description: 'Off hides this item and everything under it in every language.' });
-      }
-      if (!field.required) delete field.required;
-      return field;
-    });
+    const details = [...DETAIL_FIELDS[level], 'order', 'active'].map((name) => ({ name, ...DETAIL[name] }));
     const tabs = [{ node: 'tab-details', label: 'Details', before: details[0].name }];
     const languageFields = [];
     settings.languages.forEach((language) => {
@@ -121,7 +141,7 @@ export function locationModels(legacy, settings) {
     return {
       name: `Location: ${title}`,
       technicalName: `${prefix}${level}`,
-      description: `One ${level} of the Locations menu: the Details tab for the shared values, one tab per language for its text. Replaces find-${level} (master + language copies).`,
+      description: `One ${level} of the Locations menu: the Details tab for the shared values, one tab per language for its text.`,
       fields: [...details, ...languageFields],
       tabs,
     };

@@ -22,9 +22,7 @@ const settings = JSON.parse(readFileSync(join(here, 'languages.json'), 'utf8'));
 const file = join(here, 'models.json');
 const before = readFileSync(file, 'utf8');
 const definitions = JSON.parse(before);
-const prefix = settings.modelPrefix;
-const legacy = definitions.models.filter((m) => !m.technicalName.startsWith(prefix));
-definitions.models = [...legacy, ...locationModels(legacy, settings)];
+definitions.models = locationModels(settings);
 const after = `${JSON.stringify(definitions, null, 2)}\n`;
 if (argv.includes('--check')) {
   if (after !== before) {
@@ -34,5 +32,5 @@ if (argv.includes('--check')) {
   console.log('models.json is up to date');
 } else {
   writeFileSync(file, after);
-  console.log(`models.json: ${legacy.length} find models, ${definitions.models.length - legacy.length} location models`);
+  console.log(`models.json: ${definitions.models.length} location models`);
 }

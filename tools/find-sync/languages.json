@@ -1,9 +1,7 @@
 {
   "author": "https://author-p243461-e2407510.adobeaemcloud.com",
   "root": "/content/dam/ppl-eds/find",
-  "master": "en",
   "modelPrefix": "location-",
-  "legacyModelPrefix": "find-",
   "findFolder": "find",
   "sheetPrefix": "/data/find-locations-",
   "modelsFolder": "/conf/ppl-eds-git",
@@ -24,7 +22,7 @@
   "languages": [
     {
       "site": "en-uk",
-      "dam": "en",
+      "seedKey": "en",
       "fields": "",
       "tab": "English",
       "missing": "fallback",
@@ -33,7 +31,7 @@
     },
     {
       "site": "zh-cn",
-      "dam": "zh-cn",
+      "seedKey": "zh-cn",
       "fields": "zh_cn",
       "tab": "简体中文",
       "missing": "fallback",
@@ -42,7 +40,7 @@
     },
     {
       "site": "zh-hk",
-      "dam": "zh-hk",
+      "seedKey": "zh-hk",
       "fields": "zh_hk",
       "tab": "繁體中文",
       "missing": "fallback",
@@ -51,7 +49,7 @@
     },
     {
       "site": "ja-jp",
-      "dam": "ja-jp",
+      "seedKey": "ja-jp",
       "fields": "ja_jp",
       "tab": "日本語",
       "missing": "fallback",
@@ -60,7 +58,7 @@
     },
     {
       "site": "pt-br",
-      "dam": "pt-br",
+      "seedKey": "pt-br",
       "fields": "pt_br",
       "tab": "Português",
       "missing": "fallback",

@@ -59,8 +59,8 @@ async function main() {
   const { sheets, report } = buildSheets(fragments, { ...settings, languages });
   report.skipped.forEach((p) => console.log(`  skipped (not a location or find fragment under the find folder): ${p}`));
   report.problems.forEach((p) => console.log(`  problem: ${p}`));
-  console.log(`Region trees: ${report.tabbedRegions.join(', ') || 'none'}; language copies: ${report.copyRegions.join(', ') || 'none'}`);
-  // a region in both kinds, or a fragment of the wrong kind of model: stop before any write
+  console.log(`Regions: ${report.regions.join(', ') || 'none'}`);
+  // a fragment of another model (e.g. the older find-*): stop before any write
   report.errors.forEach((e) => console.log(`  ERROR: ${e}`));
   if (report.errors.length) {
     throw new Error(`Stopped: ${report.errors.length} error(s) in the fragments; nothing was written or published`);

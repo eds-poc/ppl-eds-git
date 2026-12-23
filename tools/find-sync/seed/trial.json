@@ -1,5 +1,5 @@
 {
- "note": "Trial seed (approved 2026-12-22). key = DAM path below each language root; shared = master-only fields; text = per language root.",
+ "note": "Trial seed (approved 2026-12-22). key = fragment path below the find folder; shared = Details tab fields; text = each language's text by its seedKey (languages.json).",
  "items": [
   {
    "level": "region",

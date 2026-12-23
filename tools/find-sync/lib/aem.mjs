@@ -28,6 +28,8 @@ export function authorClient(author, { token, log = () => {} } = {}) {
     }
   }
 
+  // folders already checked or made in this run, so each is looked up once
+  const knownFolders = new Set();
   let csrf;
   async function csrfToken() {
     if (!csrf) csrf = (await call('/libs/granite/csrf/token.json')).token;
@@ -118,8 +120,11 @@ export function authorClient(author, { token, log = () => {} } = {}) {
       let current = '/content/dam';
       for (let i = 0; i < parts.length; i += 1) {
         current = `${current}/${parts[i]}`;
+        // eslint-disable-next-line no-continue
+        if (knownFolders.has(current)) continue;
         // eslint-disable-next-line no-await-in-loop
         const exists = await call(`${current}.json`).then(() => true, (e) => (e.status === 404 ? false : Promise.reject(e)));
+        knownFolders.add(current);
         if (!exists) {
           const form = new FormData();
           form.set('jcr:primaryType', 'sling:OrderedFolder');
@@ -133,6 +138,48 @@ export function authorClient(author, { token, log = () => {} } = {}) {
     },
 
     /**
+     * Adds tab placeholders to a model's form (the Sites API has no tab field type): each tab
+     * goes right before the first field it holds. A tab already there is updated in place.
+     * @param {string} modelPath e.g. /conf/ppl-eds-git/settings/dam/cfm/models/location-city
+     * @param {{node: string, label: string, before: string}[]} tabs
+     */
+    async addTabs(modelPath, tabs) {
+      const items = `${modelPath}/jcr:content/model/cq:dialog/content/items`;
+      const existing = await call(`${items}.1.json`);
+      const missing = tabs.filter((t) => !existing[t.before]).map((t) => t.before);
+      if (missing.length) throw new Error(`${modelPath}: no field ${missing.join(', ')} for the tabs`);
+      // eslint-disable-next-line no-restricted-syntax
+      for (const tab of tabs) {
+        const form = new FormData();
+        form.set('jcr:primaryType', 'nt:unstructured');
+        form.set('sling:resourceType', 'dam/cfm/models/editor/components/tabplaceholder');
+        form.set('metaType', 'tab-placeholder');
+        form.set('valueType', 'string/tab');
+        form.set('fieldLabel', tab.label);
+        form.set('name', 'placeholder');
+        form.set('listOrder', '14');
+        form.set('renderReadOnly', 'false');
+        form.set('showEmptyInReadOnly', 'true');
+        form.set(':order', `before ${tab.before}`);
+        // eslint-disable-next-line no-await-in-loop
+        await call(`${items}/${tab.node}`, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+        log(`tab ${tab.label} in ${modelPath.split('/').pop()}`);
+      }
+    },
+
+    /**
+     * Deletes a DAM folder or fragment with everything under it.
+     * @param {string} path below /content/dam
+     */
+    async deletePath(path) {
+      if (!/^\/content\/dam\/.+/.test(path)) throw new Error(`Not a DAM path: ${path}`);
+      const form = new FormData();
+      form.set(':operation', 'delete');
+      await call(path, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+      log(`deleted ${path}`);
+    },
+
+    /**
      * Creates a fragment (Sites API) unless one is already at that path.
      * @param {{parentPath: string, name: string, title: string, modelId: string,
      *   fields: Object[]}} fragment parentPath below /content/dam
@@ -140,8 +187,11 @@ export function authorClient(author, { token, log = () => {} } = {}) {
      */
     async createFragment(fragment) {
       const path = `/content/dam${fragment.parentPath}/${fragment.name}`;
-      const exists = await call(`${path}.json`).then(() => true, (e) => (e.status === 404 ? false : Promise.reject(e)));
-      if (exists) return false;
+      const found = await call(`${path}.json`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+      if (found && found['jcr:primaryType'] !== 'dam:Asset') {
+        throw new Error(`${path} is a ${found['jcr:primaryType']}, not a fragment: pick another name`);
+      }
+      if (found) return false;
       await call('/adobe/sites/cf/fragments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

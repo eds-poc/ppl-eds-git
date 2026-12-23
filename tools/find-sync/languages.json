@@ -2,6 +2,8 @@
   "author": "https://author-p243461-e2407510.adobeaemcloud.com",
   "root": "/content/dam/ppl-eds/find",
   "master": "en",
+  "modelPrefix": "location-",
+  "legacyModelPrefix": "find-",
   "findFolder": "find",
   "sheetPrefix": "/data/find-locations-",
   "modelsFolder": "/conf/ppl-eds-git",
@@ -23,6 +25,8 @@
     {
       "site": "en-uk",
       "dam": "en",
+      "fields": "",
+      "tab": "English",
       "missing": "fallback",
       "cityTitle": "Lounges in {name}",
       "airportTitle": "{name}"
@@ -30,6 +34,8 @@
     {
       "site": "zh-cn",
       "dam": "zh-cn",
+      "fields": "zh_cn",
+      "tab": "简体中文",
       "missing": "fallback",
       "cityTitle": "{name}机场贵宾室",
       "airportTitle": "{name}"
@@ -37,6 +43,8 @@
     {
       "site": "zh-hk",
       "dam": "zh-hk",
+      "fields": "zh_hk",
+      "tab": "繁體中文",
       "missing": "fallback",
       "cityTitle": "{name}機場貴賓室",
       "airportTitle": "{name}"
@@ -44,6 +52,8 @@
     {
       "site": "ja-jp",
       "dam": "ja-jp",
+      "fields": "ja_jp",
+      "tab": "日本語",
       "missing": "fallback",
       "cityTitle": "{name}のラウンジ",
       "airportTitle": "{name}"
@@ -51,6 +61,8 @@
     {
       "site": "pt-br",
       "dam": "pt-br",
+      "fields": "pt_br",
+      "tab": "Português",
       "missing": "fallback",
       "cityTitle": "Salas VIP em {name}",
       "airportTitle": "{name}"

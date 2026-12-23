@@ -87,9 +87,13 @@ export function edgeClient({ org, site, ref }, { token, log = () => {} } = {}) {
       log(`previewed and published ${path}`);
     },
 
-    /** Previews then publishes pages in bulk; the failures are reported, not thrown. */
-    async publishPages(paths) {
+    /**
+     * Previews then publishes pages in bulk (`goLive: false`: preview only); the failures are
+     * reported, not thrown.
+     */
+    async publishPages(paths, { goLive = true } = {}) {
       const preview = await bulk('preview', paths);
+      if (!goLive) return preview;
       const published = await bulk('live', preview.ok);
       return { ok: published.ok, failed: [...preview.failed, ...published.failed] };
     },

@@ -150,7 +150,8 @@ export function csvToItems(rows, settings) {
     const code = get('code');
     if (code) shared[CODE_FIELDS[level]] = code;
     else bad(`code (the ${CODE_FIELDS[level].replace(/Code$/, '')} code) is empty`);
-    if (level === 'airport' || level === 'lounge') shared.pageName = parts[depth - 1];
+    // the place column is the folder name and the page name
+    shared.pageName = parts[depth - 1];
     const icon = get('icon').toLowerCase();
     if (icon && level !== 'city') bad('icon is only for city rows');
     else if (icon && !ICONS.includes(icon)) bad(`icon "${icon}" must be one of ${ICONS.join(', ')}`);
@@ -249,7 +250,7 @@ export function fragmentsToItems(fragments, settings) {
     const shared = {};
     const code = text(fields[CODE_FIELDS[level]]);
     if (code) shared[CODE_FIELDS[level]] = code;
-    if ((level === 'airport' || level === 'lounge') && text(fields.pageName)) shared.pageName = text(fields.pageName);
+    if (text(fields.pageName)) shared.pageName = text(fields.pageName);
     if (level === 'city') shared.icon = text(fields.icon) || 'none';
     if (text(fields.order)) shared.order = Number(fields.order);
     const item = {

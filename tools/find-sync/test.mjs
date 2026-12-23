@@ -137,6 +137,15 @@ test('an empty display name falls back per field (SEO title kept)', () => {
   assert.equal(row.title, 'Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge');
 });
 
+test('a region, country or city pageName is its part of the address (and its children\'s)', () => {
+  const result = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, pageName: 'peking' })));
+  const rows = result.sheets.get('en-uk');
+  const city = rows.find((r) => r.type === 'city' && r.code === '' && r.cityCode === 'CNPEK');
+  assert.equal(city.path, '/en-uk/find/china-regions/mainland-china/peking');
+  assert.ok(rows.filter((r) => r.parent === city.path).length > 0);
+  assert.equal(rows.filter((r) => /\/beijing(\/|$)/.test(r.path)).length, 0);
+});
+
 // the CSV tests: the trial as a CSV (parsed back from its text, as a file would be)
 const trialCsv = parseCsv(toCsv(itemsToCsv(seed.items, settings)));
 const header = trialCsv[0];

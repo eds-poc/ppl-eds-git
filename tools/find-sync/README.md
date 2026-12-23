@@ -63,9 +63,10 @@ shared values and **one tab per language**:
       hong-kong/ …
 ```
 
-- **Folder names are the address** for regions, countries and cities. Airports and lounges use
-  their `pageName`. Each item's parent is the folder it is in: an item fragment sits in its own
-  folder, and a lounge sits in its airport's folder.
+- **`pageName` is the address**: each location's part of the page address, at every level (an
+  empty one uses the folder's name). Keep it the same as the folder name. Each item's parent is
+  the folder it is in: an item fragment sits in its own folder, and a lounge sits in its
+  airport's folder.
 - **Fragment names are free** (the build doesn't read them). Where a country and its city share a
   name (Hong Kong, Singapore, Macau), the city's folder takes that name, so the country fragment
   gets the level added: `china-regions/hong-kong/hong-kong-country`. The seed does this itself.
@@ -83,7 +84,7 @@ shared values and **one tab per language**:
 | City code | | | required | | | e.g. `CNPEK` |
 | IATA code | | | | required | | e.g. `PEK` |
 | Property code | | | | | required | e.g. `PRPRTY1073` |
-| pageName | | | | required | required | Lower-case letters, digits and hyphens |
+| pageName | required | required | required | required | required | Its part of the page address: lower-case letters, digits and hyphens |
 | Icon | | | ✓ | | | None, Railway lounge or Airport dining (menu badge) |
 | Order | ✓ | ✓ | ✓ | ✓ | ✓ | Lower numbers first |
 | Active | ✓ | ✓ | ✓ | ✓ | ✓ | Off: hidden in **every** language |
@@ -167,8 +168,8 @@ current list (`export.mjs --csv`), edit it, and import the whole file back.
 | asia | thailand | bangkok | suvarnabhumi-international-airport | | Airport |
 | asia | thailand | bangkok | suvarnabhumi-international-airport | thecoralcosmolouconcoursecintdep | Lounge |
 
-The place values are the page address (lower-case letters, digits and hyphens): for airports and
-lounges they are also the `pageName`. Every row needs a row for its parent, the parent's columns
+The place values are the folder names and the `pageName` (the page address: lower-case letters,
+digits and hyphens). Every row needs a row for its parent, the parent's columns
 filled in the same way, with no gaps.
 
 | Column | Value |
@@ -330,8 +331,9 @@ to the template reaches existing pages only after a sync with `--all`.
    `{ "site": "fr-fr", "seedKey": "fr-fr", "fields": "fr_fr", "tab": "Français", "missing": "fallback", "cityTitle": "Salons à {name}", "airportTitle": "{name}" }`
 2. `node tools/find-sync/models.mjs`: adds the `fr_fr` fields and the Français tab to the five
    `location-*` models in `models.json`.
-3. On request: update the five models on Author with the new fields and tab (model editor, or the
-   Sites API), then authors fill in the Français tab (empty: English text, per the `missing` rule).
+3. On request: `seed.mjs` adds the new fields to the five models on Author (in their place; the
+   fragments keep their values) and the Français tab. Authors then fill in the Français tab
+   (empty: English text, per the `missing` rule).
 4. The site's own setup for a new language, as for any page (site folder, nav, `scripts/i18n.js`).
 5. Org admin: one more JSON2HTML entry for `/fr-fr/find/`.
 6. The `fr-fr` nav's Locations line links to `/data/find-locations-fr-fr`.

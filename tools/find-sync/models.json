@@ -15,6 +15,16 @@
           "required": true
         },
         {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
           "name": "order",
           "type": "number",
           "label": "Order",
@@ -140,6 +150,16 @@
           "required": true
         },
         {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
           "name": "order",
           "type": "number",
           "label": "Order",
@@ -263,6 +283,16 @@
           "label": "City code",
           "description": "The properties service city code, e.g. THBKK.",
           "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
         },
         {
           "name": "icon",
@@ -483,7 +513,7 @@
           "required": true,
           "validationType": "custom",
           "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
           "description": "The last part of the page address: lower-case letters, digits and hyphens."
         },
         {
@@ -683,7 +713,7 @@
           "required": true,
           "validationType": "custom",
           "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
           "description": "The last part of the page address: lower-case letters, digits and hyphens."
         },
         {

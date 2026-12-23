@@ -14,9 +14,9 @@ export const TEXT_FIELDS = {
 };
 // the shared fields of each level, on the Details tab (then Order and Active)
 export const DETAIL_FIELDS = {
-  region: ['regionCode'],
-  country: ['countryCode'],
-  city: ['cityCode', 'icon'],
+  region: ['regionCode', 'pageName'],
+  country: ['countryCode', 'pageName'],
+  city: ['cityCode', 'pageName', 'icon'],
   airport: ['iataCode', 'pageName'],
   lounge: ['propertyCode', 'pageName'],
 };
@@ -83,7 +83,7 @@ const DETAIL = {
     required: true,
     validationType: 'custom',
     customValidationRegex: '^[a-z0-9]+(-[a-z0-9]+)*$',
-    customErrorMessage: 'Lower case letters and digits joined by dashes, e.g. beijing-daxing-international-airport',
+    customErrorMessage: 'Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport',
     description: 'The last part of the page address: lower-case letters, digits and hyphens.',
   },
   icon: {

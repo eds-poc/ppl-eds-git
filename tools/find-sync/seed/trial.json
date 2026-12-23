@@ -7,6 +7,7 @@
    "key": "china-regions/china-regions",
    "shared": {
     "regionCode": "CH",
+    "pageName": "china-regions",
     "order": 1
    },
    "text": {
@@ -33,6 +34,7 @@
    "key": "asia/asia",
    "shared": {
     "regionCode": "AP",
+    "pageName": "asia",
     "order": 2
    },
    "text": {
@@ -58,7 +60,8 @@
    "path": "china-regions/mainland-china",
    "key": "china-regions/mainland-china/mainland-china",
    "shared": {
-    "countryCode": "CN"
+    "countryCode": "CN",
+    "pageName": "mainland-china"
    },
    "text": {
     "en": {
@@ -83,7 +86,8 @@
    "path": "china-regions/hong-kong",
    "key": "china-regions/hong-kong/hong-kong",
    "shared": {
-    "countryCode": "HK"
+    "countryCode": "HK",
+    "pageName": "hong-kong"
    },
    "text": {
     "en": {
@@ -108,7 +112,8 @@
    "path": "asia/south-korea",
    "key": "asia/south-korea/south-korea",
    "shared": {
-    "countryCode": "KR"
+    "countryCode": "KR",
+    "pageName": "south-korea"
    },
    "text": {
     "en": {
@@ -133,7 +138,8 @@
    "path": "asia/thailand",
    "key": "asia/thailand/thailand",
    "shared": {
-    "countryCode": "TH"
+    "countryCode": "TH",
+    "pageName": "thailand"
    },
    "text": {
     "en": {
@@ -159,6 +165,7 @@
    "key": "china-regions/mainland-china/beijing/beijing",
    "shared": {
     "cityCode": "CNPEK",
+    "pageName": "beijing",
     "icon": "railway-lounge"
    },
    "text": {
@@ -195,6 +202,7 @@
    "key": "china-regions/mainland-china/shanghai/shanghai",
    "shared": {
     "cityCode": "CNSGH",
+    "pageName": "shanghai",
     "icon": "railway-lounge"
    },
    "text": {
@@ -231,6 +239,7 @@
    "key": "china-regions/hong-kong/hong-kong/hong-kong",
    "shared": {
     "cityCode": "HKHKG",
+    "pageName": "hong-kong",
     "icon": "none"
    },
    "text": {
@@ -267,6 +276,7 @@
    "key": "asia/south-korea/seoul/seoul",
    "shared": {
     "cityCode": "KRSEL",
+    "pageName": "seoul",
     "icon": "railway-lounge"
    },
    "text": {
@@ -303,6 +313,7 @@
    "key": "asia/south-korea/busan/busan",
    "shared": {
     "cityCode": "KRPUS",
+    "pageName": "busan",
     "icon": "none"
    },
    "text": {
@@ -339,6 +350,7 @@
    "key": "asia/thailand/bangkok/bangkok",
    "shared": {
     "cityCode": "THBKK",
+    "pageName": "bangkok",
     "icon": "none"
    },
    "text": {
@@ -375,6 +387,7 @@
    "key": "asia/thailand/phuket/phuket",
    "shared": {
     "cityCode": "THPHK",
+    "pageName": "phuket",
     "icon": "none"
    },
    "text": {

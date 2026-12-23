@@ -161,17 +161,12 @@ export function buildTree(items) {
 }
 
 /**
- * An item's URL part: the folder name for a region, country or city; its pageName for
- * an airport or lounge (else its folder or fragment name).
+ * An item's URL part: its pageName, else its folder's name (a lounge: its fragment's name).
  * @param {Object} item
  * @returns {string}
  */
 export function urlPart(item) {
-  const { fields } = item.fragment;
-  if (item.level === 'airport' || item.level === 'lounge') {
-    return slug(fields.pageName) || slug(basename(item.folder));
-  }
-  return slug(basename(item.folder));
+  return slug(item.fragment.fields.pageName) || slug(basename(item.folder));
 }
 
 /**

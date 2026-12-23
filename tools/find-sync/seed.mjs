@@ -2,7 +2,8 @@
 /* eslint-disable no-console */
 /*
  * Creates the location fragments on AEM Author from a seed file (POC): the five location-* models
- * if missing (then their tabs: Details and one per language), the find folder's link to them
+ * if missing, or the fields they lack (e.g. after adding a language), then their tabs (Details
+ * and one per language), the find folder's link to them
  * (cq:conf), the folders (English titles) and one fragment per item. Fragments already there are
  * left alone. Writes to AEM Author: run it only when asked. See README.md.
  *
@@ -71,6 +72,34 @@ async function main() {
     const lost = wanted.filter((n) => !found[n]?.id);
     if (lost.length) throw new Error(`Models not found after creating them: ${lost.join(', ')}`);
     console.log(`Models created: ${missing.map((m) => m.technicalName).join(', ')}`);
+  }
+  // fields added to a model since it was created (e.g. pageName, a new language): added in
+  // their place (JSON Patch), so the fragments and their values stay
+  const additions = kind.filter((m) => found[m.technicalName]?.fields).map((m) => {
+    const names = found[m.technicalName].fields.map((f) => f.name);
+    const ops = [];
+    m.fields.forEach((field, i) => {
+      if (names.includes(field.name)) return;
+      // right after the field before it in the definition
+      const at = i ? names.indexOf(m.fields[i - 1].name) + 1 : 0;
+      names.splice(at, 0, field.name);
+      ops.push({ op: 'add', path: `/fields/${at}`, value: field });
+    });
+    return { model: m, ops };
+  }).filter((a) => a.ops.length);
+  console.log(`Model fields to add: ${additions.map((a) => `${a.model.technicalName} (${a.ops.map((o) => o.value.name).join(', ')})`).join('; ') || 'none'}`);
+  if (additions.length && !opts.dryRun) {
+    // eslint-disable-next-line no-restricted-syntax
+    for (const { model, ops } of additions) {
+      const { id, etag } = found[model.technicalName];
+      // eslint-disable-next-line no-await-in-loop
+      await author.call(`/adobe/sites/cf/models/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json-patch+json', Accept: 'application/json', 'If-Match': etag },
+        body: JSON.stringify(ops),
+      });
+      console.log(`  ${model.technicalName}: added ${ops.map((o) => o.value.name).join(', ')}`);
+    }
   }
   // the tabs (Details, then one per language), on every location model; updated if there
   const tabs = kind.reduce((n, m) => n + m.tabs.length, 0);

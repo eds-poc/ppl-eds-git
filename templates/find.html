@@ -5,13 +5,17 @@
   The row's codes choose the variant: propertyCode = a lounge, else iataCode = an airport, else a
   city. A lounge without an SEO title gets its title from the properties service (Property
   Detail sets it). As the source pages: the block alone (Property List or Property Detail), which shows the
-  breadcrumb, names and lounges from the properties service.
+  breadcrumb, names and lounges from the properties service. The page metadata (title,
+  description, keywords, property-code, find-type) is in the head: a metadata block in the body
+  would stay on the page as text, since JSON2HTML pages are markup.
 -->
 <html>
   <head>
     {{#title}}<title>{{title}}</title>{{/title}}
     {{#description}}<meta name="description" content="{{description}}">{{/description}}
     {{#keywords}}<meta name="keywords" content="{{keywords}}">{{/keywords}}
+    {{#propertyCode}}<meta name="property-code" content="{{propertyCode}}">{{/propertyCode}}
+    <meta name="find-type" content="{{type}}">
   </head>
   <body>
     <header></header>
@@ -39,36 +43,6 @@
           {{/iataCode}}
         </div>
         {{/propertyCode}}
-        <div class="metadata">
-          {{#title}}
-          <div>
-            <div>title</div>
-            <div>{{title}}</div>
-          </div>
-          {{/title}}
-          {{#description}}
-          <div>
-            <div>description</div>
-            <div>{{description}}</div>
-          </div>
-          {{/description}}
-          {{#keywords}}
-          <div>
-            <div>keywords</div>
-            <div>{{keywords}}</div>
-          </div>
-          {{/keywords}}
-          {{#propertyCode}}
-          <div>
-            <div>property-code</div>
-            <div>{{propertyCode}}</div>
-          </div>
-          {{/propertyCode}}
-          <div>
-            <div>find-type</div>
-            <div>{{type}}</div>
-          </div>
-        </div>
       </div>
     </main>
     <footer></footer>

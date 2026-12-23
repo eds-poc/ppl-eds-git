@@ -25,12 +25,15 @@ Content Fragments  ──sync──▶  /data/find-locations-<lang> sheet  ─�
 | `seed/trial.json` | The trial data (48 items × 5 languages), from the live properties service, navs and pages |
 | `models.mjs` | Regenerates the `location-*` models in `models.json` from `languages.json` (local) |
 | `seed.mjs` | Creates the models (with their tabs), folders and fragments of a seed file on Author |
-| `export.mjs` | Saves the fragments as they are on Author to a local file (read only) |
+| `export.mjs` | Saves the fragments as they are on Author to a local file, JSON or CSV (read only) |
+| `import.mjs` | Makes the fragments on Author match a locations CSV (see "Locations from a CSV") |
+| `seed/locations-template.csv` | The locations CSV template: header and five example rows |
 | `sync.mjs` | Fragments → sheets → preview and publish (each sync) |
 | `test.mjs`, `test/expected/` | Local tests of the build (no network) and the trial's expected sheets |
 | `lib/build.mjs` | The build: tree, Active and Show rules, rows, diff (no network; reused by App Builder) |
 | `lib/models.mjs` | The `location-*` model definitions (Details tab, one tab per language) |
 | `lib/aem.mjs`, `lib/edge.mjs`, `lib/seed.mjs` | Author calls, Edge Delivery admin calls, seed → fragments |
+| `lib/csv.mjs`, `lib/import.mjs` | Locations CSV: reading, checks, rows ↔ items; the import plan (no network) |
 | `../../templates/find.html` | The JSON2HTML page template (served from the code repo) |
 
 `tools/find-sync/` is in `.hlxignore`, so none of it is served on the site; `templates/` is.
@@ -135,6 +138,76 @@ for example:
 Every sync starts with a dry run that lists, for each language, the pages to add, change and
 remove.
 
+## Locations from a CSV
+
+The locations can also be kept in a sheet (Excel, Google Sheets) and imported as a CSV. **The CSV
+is the full list of locations**: importing it makes the fragments on Author match it exactly.
+
+| On Author | After the import |
+| --- | --- |
+| A fragment at a row's place | **Overwritten** with the row: every field, and an **empty cell clears the field** |
+| No fragment at a row's place | **Created** (folders too, with English titles) |
+| A fragment with no row in the CSV | **Deleted**, then any folder it leaves empty |
+
+So a CSV with only some locations deletes all the others. To change a few things, start from the
+current list (`export.mjs --csv`), edit it, and import the whole file back.
+
+### The template
+
+`seed/locations-template.csv`: the header and five example rows (Asia Pacific → Thailand → Bangkok
+→ Suvarnabhumi International Airport → a lounge), in every language.
+
+**One row per location.** The place columns say where it is; the last one filled in is its level:
+
+| region | country | city | airport | lounge | Level |
+| --- | --- | --- | --- | --- | --- |
+| asia | | | | | Region |
+| asia | thailand | | | | Country |
+| asia | thailand | bangkok | | | City |
+| asia | thailand | bangkok | suvarnabhumi-international-airport | | Airport |
+| asia | thailand | bangkok | suvarnabhumi-international-airport | thecoralcosmolouconcoursecintdep | Lounge |
+
+The place values are the page address (lower-case letters, digits and hyphens): for airports and
+lounges they are also the `pageName`. Every row needs a row for its parent, the parent's columns
+filled in the same way, with no gaps.
+
+| Column | Value |
+| --- | --- |
+| `code` | The level's code: region, country, city, IATA or property code. Required |
+| `icon` | Cities only: `none` (or empty), `railway-lounge`, `airport-dining` |
+| `order` | A number, lower first; empty: sorted by name |
+| `active` | `yes` / `no` (empty is yes). `no` hides it in every language |
+| `<lang> show` | `yes` / `no` (empty is yes). `no` hides it in that language |
+| `<lang> name` | Display name. English (`en-uk name`) is required, except for lounges |
+| `<lang> seo title`, `<lang> seo description` | Cities, airports and lounges only |
+| `<lang> seo keywords` | Lounges only |
+
+`<lang>` is each site language: `en-uk`, `zh-cn`, `zh-hk`, `ja-jp`, `pt-br` (5 columns each, 34
+columns in all). An empty language cell falls back to English, as in the fragments. Column order
+doesn't matter; the names must be as in the template.
+
+**Saving from Excel:** File → Save As → **CSV UTF-8 (Comma delimited)**. Plain "CSV" garbles the
+Chinese and Japanese text, and the import refuses such a file.
+
+### Importing
+
+During the POC, send the CSV in the chat and ask, for example:
+
+> Check this locations CSV against AEM Author (dry run)
+
+The dry run (nothing written) lists the problems in the CSV, with their row numbers, then the
+fragments to create, overwrite (with the fields that change and those that become empty) and
+delete, and what the next sync would do to the find pages in each language. Then:
+
+> Import the locations CSV into the location fragments on AEM Author
+
+The import saves a backup of every fragment first (`migration-work/find-sync/export/before-import-*.json`),
+makes the changes, and reads the fragments back to check they give the same sheets as the CSV. It
+doesn't change the site: a **sync** then updates the sheets and the find pages.
+
+The import stops before writing anything if the CSV has a problem, a fragment to delete is
+published (unpublish it first), two fragments are at one place, or a location changes level.
+
 ## The language sheets
 
 One sheet per language, `/data/find-locations-<lang>` (a spreadsheet page under the site's `data`
@@ -167,7 +240,12 @@ node tools/find-sync/models.mjs [--check]
 node tools/find-sync/test.mjs
 
 # read only: save the fragments on Author to migration-work/find-sync/export/
-node tools/find-sync/export.mjs [--region china-regions]
+node tools/find-sync/export.mjs [--region china-regions] [--csv]
+
+# a locations CSV: the dry run reads Author only; without --dry-run it changes the fragments
+node tools/find-sync/import.mjs --csv locations.csv --dry-run
+node tools/find-sync/import.mjs --csv locations.csv
+node tools/find-sync/import.mjs --csv locations.csv --fragments export.json   # local check
 
 # once: models (with their tabs), folders and fragments from the seed (all, or one region);
 # fragments already there are left alone

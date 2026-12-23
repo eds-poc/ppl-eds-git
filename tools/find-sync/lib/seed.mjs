@@ -3,10 +3,10 @@
  * one fragment per item in its region tree (location-* models), every language's text in that
  * language's fields. A seed item:
  *   { level, key, shared: { …Details tab fields }, text: { <seedKey>: { …its text } },
- *     active?: { <seedKey>: false } }
+ *     active?: false, show?: { <seedKey>: false } }
  * `key` is the fragment's path below the find folder (folders, then the fragment name).
- * `seedKey` is a language's key in languages.json (`en`, `zh-cn` …). `active` of English hides
- * the item everywhere (Active); of another language, in that language (its Show switch).
+ * `seedKey` is a language's key in languages.json (`en`, `zh-cn` …). `active: false` hides the
+ * item everywhere (Active); `show` hides it in those languages (their Show switch).
  */
 import { fieldName, SHOW_FIELD } from './models.mjs';
 
@@ -30,17 +30,27 @@ export function seedItems(seed, region) {
  * @returns {Object<string, *>}
  */
 export function fragmentValues(item, settings) {
-  const english = englishOf(settings);
-  const values = { ...item.shared, active: item.active?.[english.seedKey] ?? true };
+  const values = { ...item.shared, active: item.active !== false };
   settings.languages.forEach((language) => {
     const suffix = language.fields || '';
     Object.entries(item.text[language.seedKey] || {}).forEach(([name, value]) => {
       values[fieldName(name, suffix)] = value;
     });
-    values[fieldName(SHOW_FIELD, suffix)] = language === english
-      ? true : (item.active?.[language.seedKey] ?? true);
+    values[fieldName(SHOW_FIELD, suffix)] = item.show?.[language.seedKey] !== false;
   });
   return values;
+}
+
+/**
+ * A fragment's title: English, like the folder titles (the translated names are in the language
+ * tabs): the display name, else the SEO title, else the property code or the item's name.
+ * @param {Object} item
+ * @param {Object} settings languages.json
+ * @returns {string}
+ */
+export function titleOf(item, settings) {
+  const english = item.text[englishOf(settings).seedKey] || {};
+  return english.displayName || english.seoTitle || item.shared.propertyCode || item.key.split('/').pop();
 }
 
 /**
@@ -89,9 +99,6 @@ export function seedRequests(seed, settings, models, { region = '' } = {}) {
   const keys = fragmentKeys(seed);
   const items = seedItems(seed, region);
   const english = englishOf(settings).seedKey;
-  // fragment and folder titles in English; the translated names are in the language tabs
-  const titleOf = (item) => item.text[english]?.displayName
-    || item.text[english]?.seoTitle || item.shared.propertyCode || item.key.split('/').pop();
   items.forEach((item) => {
     // the folders on the way (a lounge's last folder is its airport's)
     const parts = item.key.split('/');
@@ -110,7 +117,7 @@ export function seedRequests(seed, settings, models, { region = '' } = {}) {
     const values = fragmentValues(item, settings);
     const parts = keys.get(item).split('/');
     return {
-      title: titleOf(item),
+      title: titleOf(item, settings),
       name: parts.pop(),
       modelId: model.id,
       parentPath: `${settings.root}/${parts.join('/')}`.replace(/^\/content\/dam/, ''),

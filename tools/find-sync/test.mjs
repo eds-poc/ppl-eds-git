@@ -2,7 +2,8 @@
 /* eslint-disable no-console */
 /*
  * Local tests of the build (no network): the trial seed gives the expected sheets
- * (test/expected/<language>.json, the published sheets of the trial), and the hide rules work.
+ * (test/expected/<language>.json, the published sheets of the trial), the hide rules work, and a
+ * locations CSV is read, checked and planned against the fragments.
  * Nothing is read from or written to AEM.
  *
  *   node tools/find-sync/test.mjs
@@ -12,8 +13,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSheets, COLUMNS, PAGE_TYPES } from './lib/build.mjs';
-import { seedFragments, seedRequests } from './lib/seed.mjs';
+import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
 import { fieldName } from './lib/models.mjs';
+import {
+  csvColumns, csvToItems, fragmentsToItems, itemsToCsv, parseCsv, toCsv,
+} from './lib/csv.mjs';
+import { importPlan, unneededFolders } from './lib/import.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 if (process.argv.length > 2) throw new Error(`Unknown option ${process.argv[2]}`);
@@ -130,6 +135,137 @@ test('an empty display name falls back per field (SEO title kept)', () => {
   const row = result.sheets.get('pt-br').find((r) => r.type === 'city' && r.path.endsWith('/beijing'));
   assert.equal(row.name, 'Beijing (PEK/PKX)');
   assert.equal(row.title, 'Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge');
+});
+
+// the CSV tests: the trial as a CSV (parsed back from its text, as a file would be)
+const trialCsv = parseCsv(toCsv(itemsToCsv(seed.items, settings)));
+const header = trialCsv[0];
+const at = (name) => header.indexOf(name);
+const withRows = (change) => {
+  const rows = trialCsv.map((r) => [...r]);
+  change(rows);
+  return rows;
+};
+const problemsOf = (rows) => csvToItems(rows, settings).problems;
+const cityRow = (rows, city) => rows.find((r) => r[at('city')] === city && !r[at('airport')]);
+const models = {};
+definitions.models.forEach((m) => {
+  models[m.technicalName.split('-').pop()] = { id: m.technicalName, fields: m.fields };
+});
+// the trial's fragments as Author lists them (id, English title, draft)
+const onAuthor = fragments.map((f, i) => ({
+  ...f, id: `id-${i}`, title: titleOf(seed.items[i], settings), status: 'DRAFT',
+}));
+
+test('the trial as a CSV: 34 columns, 48 rows, and it gives the expected sheets', () => {
+  assert.equal(header.length, 34);
+  assert.deepEqual(header, csvColumns(settings));
+  const { items, problems } = csvToItems(trialCsv, settings);
+  assert.deepEqual(problems, []);
+  assert.equal(items.length, 48);
+  const result = build(seedFragments({ items }, settings));
+  sites.forEach((site) => same(result, site));
+});
+
+test('fragments → CSV → fragments gives the same values', () => {
+  const items = fragmentsToItems(onAuthor, settings);
+  const back = csvToItems(parseCsv(toCsv(itemsToCsv(items, settings))), settings);
+  assert.deepEqual(back.problems, []);
+  // the values that are set, in name order
+  const set = (fields) => Object.keys(fields).sort().filter((k) => fields[k] !== '')
+    .map((k) => `${k}=${fields[k]}`)
+    .join('|');
+  const values = (list) => list.map((f) => `${f.path} ${set(f.fields)}`).sort();
+  assert.deepEqual(values(seedFragments({ items: back.items }, settings)), values(fragments));
+});
+
+test('the CSV reads quotes, commas, line breaks, CRLF and an Excel byte-order mark', () => {
+  const text = '\uFEFFa,b\r\n"x, ""y""","line 1\nline 2"\r\n\r\n';
+  assert.deepEqual(parseCsv(text), [['a', 'b'], ['x, "y"', 'line 1\nline 2']]);
+});
+
+test('CSV checks: columns, places, codes, values and parents', () => {
+  const cases = [
+    [(r) => { r[0] = r[0].filter((c) => c !== 'ja-jp name'); }, /missing columns: ja-jp name/],
+    [(r) => { r[0].push('extra'); r.slice(1).forEach((x) => x.push('')); }, /unknown columns: extra/],
+    [(r) => { cityRow(r, 'bangkok')[at('country')] = ''; }, /country empty, but a later column/],
+    [(r) => { cityRow(r, 'bangkok')[at('city')] = 'Bang Kok'; }, /lower-case letters/],
+    [(r) => { r.push([...cityRow(r, 'bangkok')]); }, /also on row/],
+    [(r) => { cityRow(r, 'bangkok')[at('code')] = ''; }, /code \(the city code\) is empty/],
+    [(r) => { cityRow(r, 'bangkok')[at('icon')] = 'train'; }, /icon "train" must be one of/],
+    [(r) => { r[1][at('icon')] = 'none'; }, /icon is only for city rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('order')] = 'first'; }, /order "first" is not a number/],
+    [(r) => { cityRow(r, 'bangkok')[at('zh-cn show')] = 'maybe'; }, /must be yes, no or empty/],
+    [(r) => { r[1][at('en-uk seo title')] = 'x'; }, /only for city, airport and lounge rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('en-uk seo keywords')] = 'x'; }, /only for lounge rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('en-uk name')] = ''; }, /"en-uk name" is empty/],
+    [(r) => { r.splice(r.indexOf(cityRow(r, 'bangkok')), 1); }, /no row for its city \(asia\/thailand\/bangkok\)/],
+    [(r) => {
+      const lounge = r.slice(1).find((x) => x[at('lounge')]);
+      lounge[at('lounge')] = lounge[at('airport')];
+    }, /has its airport's name/],
+  ];
+  cases.forEach(([change, expect]) => {
+    const problems = problemsOf(withRows(change));
+    assert.ok(problems.some((p) => expect.test(p)), `${expect}: ${problems.join(' | ') || 'no problem'}`);
+  });
+  // yes/no spellings, and an empty cell is yes
+  const { items } = csvToItems(withRows((r) => {
+    cityRow(r, 'bangkok')[at('active')] = 'N';
+    cityRow(r, 'bangkok')[at('ja-jp show')] = 'false';
+    cityRow(r, 'shanghai')[at('active')] = '';
+  }), settings);
+  const bangkok = items.find((i) => i.key === 'asia/thailand/bangkok/bangkok');
+  assert.equal(bangkok.active, false);
+  assert.deepEqual(bangkok.show, { 'ja-jp': false });
+  assert.equal(items.find((i) => i.key.endsWith('/shanghai/shanghai')).active, undefined);
+});
+
+test('import plan: the same CSV changes nothing', () => {
+  const plan = importPlan(csvToItems(trialCsv, settings).items, onAuthor, settings, models);
+  assert.deepEqual([plan.create.length, plan.update.length, plan.remove.length, plan.same,
+    plan.errors.length], [0, 0, 0, 48, 0]);
+});
+
+test('import plan: create, overwrite (empty cells clear fields) and delete', () => {
+  const rows = withRows((r) => {
+    cityRow(r, 'bangkok')[at('en-uk seo description')] = '';
+    // the Don Mueang airport and its lounges go
+    r.filter((x) => x[at('airport')] === 'don-mueang-international-airport')
+      .forEach((x) => r.splice(r.indexOf(x), 1));
+    const row = header.map(() => '');
+    Object.entries({
+      region: 'asia', country: 'thailand', city: 'chiang-mai', code: 'THCNX', 'en-uk name': 'Chiang Mai',
+    }).forEach(([k, v]) => { row[at(k)] = v; });
+    r.push(row);
+  });
+  const { items, problems } = csvToItems(rows, settings);
+  assert.deepEqual(problems, []);
+  const plan = importPlan(items, onAuthor, settings, models);
+  assert.deepEqual(plan.errors, []);
+  assert.deepEqual(plan.create.map((b) => `${b.parentPath}/${b.name}`), ['/ppl-eds/find/asia/thailand/chiang-mai/chiang-mai']);
+  assert.equal(plan.update.length, 1);
+  assert.deepEqual(plan.update[0].emptied, ['seoDescription']);
+  const field = plan.update[0].body.fields.find((f) => f.name === 'seoDescription');
+  assert.deepEqual(field.values, []);
+  assert.equal(plan.update[0].body.fields.length, models.city.fields.length);
+  assert.ok(plan.remove.length >= 2 && plan.remove.every((f) => f.path.includes('/don-mueang-')));
+  assert.deepEqual(
+    unneededFolders(plan.remove, plan.folders, settings.root),
+    [`${settings.root}/asia/thailand/bangkok/don-mueang-international-airport`],
+  );
+});
+
+test('import plan: a published fragment to delete, or two fragments at one place, stop it', () => {
+  const rows = withRows((r) => {
+    r.splice(r.indexOf(r.slice(1).find((x) => x[at('lounge')])), 1);
+  });
+  const { items } = csvToItems(rows, settings);
+  const published = onAuthor.map((f) => ({ ...f, status: 'PUBLISHED' }));
+  assert.ok(importPlan(items, published, settings, models).errors.some((e) => /unpublish it/.test(e)));
+  const twice = [...onAuthor, { ...onAuthor[0], path: `${onAuthor[0].path}-copy`, id: 'x' }];
+  assert.ok(importPlan(csvToItems(trialCsv, settings).items, twice, settings, models)
+    .errors.some((e) => /Two fragments/.test(e)));
 });
 
 console.log(`\n${passed} passed`);

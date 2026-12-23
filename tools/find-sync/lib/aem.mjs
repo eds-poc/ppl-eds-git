@@ -28,6 +28,14 @@ export function authorClient(author, { token, log = () => {} } = {}) {
     }
   }
 
+  // a Sites API resource's current version (ETag), needed to change or delete it
+  async function etagOf(path) {
+    const resp = await fetch(`${base}${path}`, { headers: { ...auth, Accept: 'application/json' } });
+    await resp.text();
+    if (!resp.ok) throw Object.assign(new Error(`GET ${path}: HTTP ${resp.status}`), { status: resp.status });
+    return resp.headers.get('etag');
+  }
+
   // folders already checked or made in this run, so each is looked up once
   const knownFolders = new Set();
   let csrf;
@@ -48,7 +56,7 @@ export function authorClient(author, { token, log = () => {} } = {}) {
     });
     const model = item.model?.path || item.model?.name || item.model?.title || item.model?.id || '';
     return {
-      path: item.path, model, title: item.title, id: item.id, fields,
+      path: item.path, model, title: item.title, id: item.id, status: item.status, fields,
     };
   }
 
@@ -177,6 +185,60 @@ export function authorClient(author, { token, log = () => {} } = {}) {
       form.set(':operation', 'delete');
       await call(path, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
       log(`deleted ${path}`);
+    },
+
+    /**
+     * Overwrites a fragment's title and fields (Sites API full update, against its current
+     * version). Every field listed is replaced; one with no values is cleared.
+     * @param {string} id
+     * @param {{title: string, fields: {name: string, type: string, values: *[]}[]}} body
+     */
+    async updateFragment(id, body) {
+      const path = `/adobe/sites/cf/fragments/${id}`;
+      const etag = await etagOf(path);
+      await call(path, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'If-Match': etag },
+        body: JSON.stringify(body),
+      });
+      log(`updated ${body.title}`);
+    },
+
+    /**
+     * Deletes a fragment (Sites API; only an unpublished one can be deleted).
+     * @param {string} id
+     * @param {string} [label] for the log
+     */
+    async deleteFragment(id, label = id) {
+      const path = `/adobe/sites/cf/fragments/${id}`;
+      const etag = await etagOf(path);
+      await call(path, { method: 'DELETE', headers: { 'If-Match': etag } });
+      log(`deleted ${label}`);
+    },
+
+    /**
+     * A DAM folder's children (names → node), or null if the folder isn't there.
+     * @param {string} path
+     * @returns {Promise<Object|null>}
+     */
+    async folderChildren(path) {
+      const node = await call(`${path}.1.json`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+      if (!node) return null;
+      return Object.fromEntries(Object.entries(node)
+        .filter(([k, v]) => v && typeof v === 'object' && !['jcr:content', 'rep:policy'].includes(k)));
+    },
+
+    /**
+     * Sets a DAM folder's title.
+     * @param {string} path
+     * @param {string} title
+     */
+    async setFolderTitle(path, title) {
+      const form = new FormData();
+      form.set('jcr:content/jcr:primaryType', 'nt:unstructured');
+      form.set('jcr:content/jcr:title', title);
+      await call(path, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+      log(`folder title ${path}: ${title}`);
     },
 
     /**

@@ -200,6 +200,32 @@ new one in a new folder.
 **Saving from Excel:** File → Save As → **CSV UTF-8 (Comma delimited)**. Plain "CSV" garbles the
 Chinese and Japanese text, and the import refuses such a file.
 
+### Page names (the page URL)
+
+Place values and page names are **lower-case words joined by single hyphens**
+(`^[a-z0-9]+(-[a-z0-9]+)*$`): readable, stable addresses that need no URL encoding. To turn a
+source URL part or a name into one: URL-decode it, lower-case it, replace accented letters with
+plain ones, replace every other character (spaces, `( ) , @ & . / ' _`) with a hyphen, collapse
+repeated hyphens and trim them at both ends. Keep every word.
+
+| Source | Page name |
+| --- | --- |
+| `plaza-premium-lounge-(opposite-aerotel-kuala-lumpur,-gateway@klia2)` | `plaza-premium-lounge-opposite-aerotel-kuala-lumpur-gateway-klia2` |
+| `Plaza Premium Lounge (Near Gate 1, Departures)` | `plaza-premium-lounge-near-gate-1-departures` |
+| `São Paulo` | `sao-paulo` |
+| `terminal_2` | `terminal-2` |
+
+Only page names follow this pattern; names and SEO text keep their normal spelling. A source URL
+whose path changes needs a redirect from the old address.
+
+### Filling the CSV with a Copilot tool
+
+`docs/copilot-prompt.md` (local, next to the template) has a ready-to-paste prompt that builds the
+CSV from a list of find page URLs and the `property-all_<language>.json` files (the properties API
+response, one per language). It applies the page name pattern, keeps to the URLs in the list,
+returns one file per region plus a redirects file (old URL → new URL) and a report of everything
+it couldn't fill. Send the files back in the chat for a merge and a dry run before any import.
+
 ### Importing
 
 During the POC, send the CSV in the chat and ask, for example:

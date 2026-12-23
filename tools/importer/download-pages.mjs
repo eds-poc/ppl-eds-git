@@ -5,7 +5,7 @@
  * (tools/importer/bd-snapshots/<set>/, git-ignored). import-pages.mjs runs it; on its own:
  *
  *   node tools/importer/download-pages.mjs [--set staging] [--headers ../ppl-staging-headers.json]
- *     [--list urls.txt] <page URL> …
+ *     <page URL>, or --list pages.csv
  *
  * The pages come from config.js CONTENT_ORIGIN, whichever address of the site is given (staging has
  * the same paths as live). These are plain requests, one at a time: when the site refuses one (401,
@@ -17,6 +17,7 @@ import {
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCsv } from './csv.mjs';
 import { CONTENT_ORIGIN, LIVE_ORIGIN, SITE_ORIGINS } from './multilingual/config.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -232,7 +233,58 @@ export async function downloadPages(inputs, {
   return results;
 }
 
-/** Command line arguments: the named options, and the pages (also from --list <file>). */
+const LIVE_COLUMN = 'Live Page URL';
+const REFERENCE_COLUMN = 'EDS Reference Page URL';
+
+/** An EDS page's address without .html, query or slash at its end ('' when it isn't one). */
+function edsAddress(value) {
+  if (!URL.canParse(value)) return '';
+  const { protocol, host, pathname } = new URL(value);
+  if (protocol !== 'https:' || !/^[a-z0-9-]+\.aem\.(page|live)$/.test(host)) return '';
+  return `https://${host}${pathname.replace(/(\.plain)?\.html$/, '').replace(/\/+$/, '') || '/index'}`;
+}
+
+/**
+ * The pages in a CSV file with the columns Live Page URL and EDS Reference Page URL (others are
+ * ignored). Every mistake in it is reported at once, by its row, before anything is requested.
+ * @param {string} file
+ * @returns {Array<{ live: string, reference: string }>}
+ */
+export function readPageList(file) {
+  if (!existsSync(file)) throw new Error(`There's no file ${resolve(file)}`);
+  const rows = parseCsv(readFileSync(file, 'utf8')).map((row) => row.map((value) => value.trim()));
+  const top = rows.findIndex((row) => row.some(Boolean));
+  const header = (rows[top] || []).map((name) => name.toLowerCase().replace(/\s+/g, ' '));
+  const [liveAt, referenceAt] = [LIVE_COLUMN, REFERENCE_COLUMN].map((name) => header.indexOf(name.toLowerCase()));
+  if (liveAt < 0 || referenceAt < 0) {
+    throw new Error(`${file} must be a CSV file whose first row has the columns "${LIVE_COLUMN}" and "${REFERENCE_COLUMN}"`);
+  }
+  const problems = [];
+  const pages = new Map();
+  rows.forEach((row, i) => {
+    if (i <= top || !row.some(Boolean)) return;
+    const [live = '', given = ''] = [row[liveAt], row[referenceAt]];
+    const reference = edsAddress(given);
+    const problem = (text) => problems.push(`Row ${i + 1}: ${text}`);
+    const isLive = URL.canParse(live) && SITE_ORIGINS.includes(new URL(live).origin);
+    if (!isLive) problem(live ? `"${live}" isn't a page of the live site` : `no ${LIVE_COLUMN}`);
+    if (!reference) problem(given ? `"${given}" isn't an EDS page address (https://….aem.page/… or .aem.live/…)` : `no ${REFERENCE_COLUMN}`);
+    if (!isLive || !reference) return;
+    const key = contentUrl(live);
+    const before = pages.get(key);
+    if (before && before.reference !== reference) problem(`${live} is already in row ${before.row}, with another reference page`);
+    if (!before) pages.set(key, { live, reference, row: i + 1 });
+  });
+  if (problems.length) throw new Error(`${file} has mistakes, nothing was imported:\n${problems.join('\n')}`);
+  if (!pages.size) throw new Error(`${file} has no pages`);
+  return [...pages.values()].map(({ live, reference }) => ({ live, reference }));
+}
+
+/**
+ * Command line arguments: the options, and the pages: a live page address, with its EDS reference
+ * page's after it when that isn't the default one, or --list <file.csv>.
+ * @returns {{ pages: Array<{ live: string, reference?: string }>, options: Object }}
+ */
 export function readArguments(argv) {
   const args = [...argv];
   const flag = (name) => {
@@ -241,27 +293,38 @@ export function readArguments(argv) {
   };
   const option = (name) => {
     const at = args.indexOf(`--${name}`);
-    return at < 0 ? undefined : args.splice(at, 2)[1];
+    if (at < 0) return undefined;
+    const [, value] = args.splice(at, 2);
+    if (!value || value.startsWith('--')) throw new Error(`--${name} needs a ${name === 'set' ? 'name' : 'file'}${name === 'list' ? ', e.g. npm run import:list ../pages.csv' : ''}`);
+    return value;
   };
   const refresh = flag('refresh');
   const [set, headers, list] = ['set', 'headers', 'list'].map(option);
   const unknown = args.find((arg) => arg.startsWith('--'));
   if (unknown) throw new Error(`Unknown option ${unknown}`);
-  if (list && !existsSync(list)) throw new Error(`There's no file ${resolve(list)}`);
-  const listed = list ? readFileSync(list, 'utf8').split(/\s+/) : [];
-  const inputs = [...new Set([...args, ...listed])].filter(Boolean);
-  const other = inputs.find((input) => !/^https?:\/\/\S+$/i.test(input));
-  if (other) throw new Error(`"${other}" isn't a full page address, e.g. ${LIVE_ORIGIN}/pt-br/about-us`);
+  if (list && args.length) throw new Error('Give a page address or a CSV file, not both');
+  const references = args.map(edsAddress).filter(Boolean);
+  const lives = [...new Set(args.filter((arg) => !edsAddress(arg)))];
+  const other = lives.find((arg) => !URL.canParse(arg) || !SITE_ORIGINS.includes(new URL(arg).origin));
+  if (other) {
+    throw new Error(/^https?:\/\//i.test(other)
+      ? `"${other}" is neither a live page address nor an EDS page address (https://….aem.page/… or .aem.live/…)`
+      : `"${other}" isn't a full page address, e.g. ${LIVE_ORIGIN}/pt-br/about-us`);
+  }
+  if (lives.length > 1 || references.length > lives.length) {
+    throw new Error('Give one live page address and, if needed, its EDS reference page address (https://….aem.page/… or .aem.live/…):\nnpm run import <live page URL> <EDS reference page URL>\nFor several pages: npm run import:list ../pages.csv');
+  }
+  const [reference] = references;
   return {
-    inputs,
+    pages: list ? readPageList(list) : lives.map((live) => ({ live, ...(reference && { reference }) })),
     options: { refresh, ...(set && { set }), ...(headers && { headersFile: resolve(headers) }) },
   };
 }
 
 async function main() {
-  const { inputs, options } = readArguments(process.argv.slice(2));
-  if (!inputs.length) throw new Error('Usage: node tools/importer/download-pages.mjs [--set name] [--headers file.json] [--list urls.txt] <page URL> …');
-  const results = await downloadPages(inputs, { ...options, refresh: true });
+  const { pages, options } = readArguments(process.argv.slice(2));
+  if (!pages.length) throw new Error('Usage: node tools/importer/download-pages.mjs [--set name] [--headers file.json] <page URL>, or --list pages.csv');
+  const results = await downloadPages(pages.map(({ live }) => live), { ...options, refresh: true });
   results.forEach((r) => {
     console.log(`${r.error ? 'FAILED' : (r.problems.length && 'INCOMPLETE') || 'OK'} ${r.input}${r.options ? ` + ${r.options} dropdown options` : ''}`);
     [r.error, ...r.problems].filter(Boolean).forEach((problem) => console.log(`   ${problem}`));

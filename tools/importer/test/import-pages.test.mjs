@@ -12,7 +12,9 @@ import { JSDOM } from 'jsdom';
 import { checkContent } from '../aem-content.mjs';
 import { readArguments, snapshotFolder } from '../download-pages.mjs';
 import { importPages } from '../import-pages.mjs';
-import { CONTENT_ORIGIN, EDS_PREVIEW_ORIGIN, LIVE_ORIGIN } from '../multilingual/config.js';
+import {
+  AEM_IMAGES, AEM_SITE, CONTENT_ORIGIN, EDS_PREVIEW_ORIGIN, LIVE_ORIGIN,
+} from '../multilingual/config.js';
 
 const SET = 'automated-test';
 const temp = mkdtempSync(resolve(tmpdir(), 'import-pages-test-'));
@@ -83,14 +85,14 @@ after(() => {
   folders.forEach((folder) => rmSync(folder, { recursive: true, force: true }));
 });
 
-async function run(paths, extra) {
-  const result = await importPages(paths.map((path) => `${LIVE_ORIGIN}${path}`), { ...options, ...extra });
+async function run(paths, extra, pages = paths.map((path) => ({ live: `${LIVE_ORIGIN}${path}` }))) {
+  const result = await importPages(pages, { ...options, ...extra });
   folders.add(result.folder);
   return result;
 }
 
 async function readPage(zip, path) {
-  const xml = await (await JSZip.loadAsync(readFileSync(zip))).file(`jcr_root/content/ppl-eds-git${path}/.content.xml`).async('string');
+  const xml = await (await JSZip.loadAsync(readFileSync(zip))).file(`jcr_root${AEM_SITE}${path}/.content.xml`).async('string');
   return new (new JSDOM('').window.DOMParser)().parseFromString(xml, 'text/xml');
 }
 const byModel = (xml, model) => [...xml.getElementsByTagName('*')].filter((n) => n.getAttribute('model') === model);
@@ -110,14 +112,120 @@ test('a live address becomes a package: English structure and settings, the page
   assert.deepEqual(byModel(xml, 'accordion-item').map((i) => i.getAttribute('answer')), ['<p>全般の答え</p>', '<p>予約の答え</p>']);
 });
 
-test('pages are given by full address, or a file of them', () => {
-  const list = resolve(temp, 'urls.txt');
-  const urls = [`${LIVE_ORIGIN}/pt-br/a`, `${LIVE_ORIGIN}/ja-jp/b`];
-  writeFileSync(list, `${urls.join('\n')}\n\n${urls[0]}\n`);
-  assert.deepEqual(readArguments([urls[0], '--refresh']), { inputs: [urls[0]], options: { refresh: true } });
-  assert.deepEqual(readArguments(['--list', list]).inputs, urls);
+test('a text page: its title, and all of its text in order, however many paragraphs the reference has', async () => {
+  ENGLISH['/en-uk/test-policy'] = `<div data-background="grey">${block('title page-title', row('<h2>Policy</h2>'), row(''), row(''))}</div>
+    <div><p>Updated</p><p><strong>1. One</strong><br>Text</p></div>`;
+  site['/ja-jp/test-policy'] = page('/ja-jp/test-policy', `<section class="pageTitle greyBg"><div><h2 class="title">個人情報</h2></div></section>
+    <section><div class="container-fluid"><p>更新日</p><div><br><strong>1. 概要</strong></div><p>&nbsp;“<strong>関連会社</strong>”とは、<a href="/ja-jp/x"><strong>会社</strong></a>。</p><p>&nbsp;</p>
+    <h3>小見出し</h3><ol style="list-style-type: lower-alpha"><li>一<br><br></li><li value="2"><strong>二</strong>つ</li></ol>
+    <ol><li>甲<br><br></li><li><p>乙</p></li></ol><ul><li>点</li></ul><div>終わり</div><p>最後</p></div></section>`);
+  const { rows, zip } = await run(['/ja-jp/test-policy']);
+  assert.equal(rows[0]['Import Status'], 'Imported', rows[0].Remarks);
+  const xml = await readPage(zip, '/ja-jp/test-policy');
+  assert.equal(byModel(xml, 'title-block')[0].getAttribute('heading_title'), '個人情報');
+  assert.equal(byModel(xml, 'section')[0].getAttribute('background'), 'grey');
+  const written = [...byModel(xml, 'section')[1].getElementsByTagName('*')].map((n) => n.getAttribute('text') || '').join('').replace(/>\s+</g, '><');
+  assert.equal(written, '<p>更新日</p><p><strong>1. 概要</strong></p><p>“<strong>関連会社</strong>”とは、<a href="/ja-jp/x">会社</a>。</p>'
+    + '<h3>小見出し</h3><p>a. 一</p><p>b. <strong>二</strong>つ</p><ol><li>甲</li><li>乙</li></ol><ul><li>点</li></ul><p>終わり</p><p>最後</p>');
+});
+
+test('live text the reference page has no section for is reported', async () => {
+  ENGLISH['/en-uk/test-terms'] = '<div><h2>Terms</h2><p>Text</p></div>';
+  site['/ja-jp/test-terms'] = page('/ja-jp/test-terms', `<section><div class="title-wrapper"><h2>規約</h2></div><p>本文一</p><p>本文二</p>
+    <table><tbody><tr><td>表の中</td></tr></tbody></table></section><section><p>別の節</p></section>`);
+  const { rows, zip } = await run(['/ja-jp/test-terms']);
+  assert.equal(rows[0]['Import Status'], 'Needs Review');
+  ['表の中', '別の節'].forEach((value) => assert.ok(rows[0].Remarks.includes(`no block took: "${value}"`), rows[0].Remarks));
+  assert.doesNotMatch(rows[0].Remarks, /本文/);
+  const xml = await readPage(zip, '/ja-jp/test-terms');
+  assert.ok([...xml.getElementsByTagName('*')].some((n) => n.getAttribute('text') === '<p>本文一</p><p>本文二</p>'));
+});
+
+const EDS = EDS_PREVIEW_ORIGIN;
+const listFile = (text) => {
+  const file = resolve(temp, 'pages.csv');
+  writeFileSync(file, text);
+  return file;
+};
+
+test('one page is given by its full address, several by a CSV file with their reference pages', () => {
+  const [a, b] = [`${LIVE_ORIGIN}/pt-br/a`, `${LIVE_ORIGIN}/ja-jp/b`];
+  assert.deepEqual(readArguments([a, '--refresh']), { pages: [{ live: a }], options: { refresh: true } });
+  // with another reference page than the default one
+  assert.deepEqual(readArguments([a, `${EDS}/en-uk/other.html`, '--refresh']), { pages: [{ live: a, reference: `${EDS}/en-uk/other` }], options: { refresh: true } });
+  assert.throws(() => readArguments([a, 'https://example.com/en-uk/a']), /neither a live page address nor an EDS page address/);
+  [[a, b], [a, `${LIVE_ORIGIN}/en-uk/a`], [a, `${EDS}/en-uk/a`, `${EDS}/en-uk/b`], [`${EDS}/en-uk/a`]]
+    .forEach((args) => assert.throws(() => readArguments(args), /Give one live page address/));
   assert.throws(() => readArguments(['about-us']), /"about-us" isn't a full page address/);
-  assert.throws(() => readArguments(['--list', resolve(temp, 'none.txt')]), /There's no file/);
+  assert.throws(() => readArguments(['--list']), /--list needs a file/);
+  const expected = [{ live: a, reference: `${EDS}/en-uk/a` }, { live: b, reference: 'https://x--y--z.aem.live/en-uk/other' }];
+  // as spreadsheets write it: a mark at the start, other columns, blank and repeated rows
+  const rows = [`1,${a},"${EDS}/en-uk/a"`, ',,', `2, ${b} ,https://x--y--z.aem.live/en-uk/other.html?a=b`, `3,${a}/,${EDS}/en-uk/a/`];
+  const csv = `\uFEFFNo,live page url,EDS Reference Page  URL\r\n${rows.join('\r\n')}\r\n`;
+  assert.deepEqual(readArguments(['--list', listFile(csv)]).pages, expected);
+  assert.deepEqual(readArguments(['--list', listFile(csv.replaceAll(',', ';'))]).pages, expected);
+});
+
+test('mistakes in the CSV file are all reported, by row', () => {
+  const read = (...rows) => () => readArguments(['--list', listFile(['Live Page URL,EDS Reference Page URL', ...rows].join('\n'))]);
+  const [a, reference] = [`${LIVE_ORIGIN}/pt-br/a`, `${EDS}/en-uk/a`];
+  assert.throws(() => readArguments(['--list', resolve(temp, 'none.csv')]), /There's no file/);
+  assert.throws(() => readArguments(['--list', listFile(`${a}\n`)]), /must be a CSV file whose first row has the columns/);
+  assert.throws(read(), /has no pages/);
+  assert.throws(read(`${a},`, '', `https://example.com/a,${reference}`, `${a},https://www.example.com/a`), (error) => {
+    ['Row 2: no EDS Reference Page URL', 'Row 4: "https://example.com/a" isn\'t a page of the live site', 'Row 5: "https://www.example.com/a" isn\'t an EDS page address']
+      .forEach((text) => assert.ok(error.message.includes(text), error.message));
+    return true;
+  });
+  assert.throws(read(`${a},${reference}`, `${a},${EDS}/en-uk/b`), /Row 3: .* already in row 2, with another reference page/);
+});
+
+test('each page takes its blocks and layout from its own reference page', async () => {
+  // the same content on two pages, with different reference pages (neither the English page's name)
+  site['/zh-cn/test-copy'] = about().replace('lang="ja"', 'lang="zh-hans"').replace('/ja-jp/test-about', '/zh-cn/test-copy');
+  ENGLISH['/en-uk/layout-a'] = ENGLISH['/en-uk/test-about'];
+  ENGLISH['/zh-hk/layout-b'] = `<div data-background="grey">${block('title center', row('<h1>T</h1>'), row(''), row(''))}</div>
+    <div>${block('featured-carousel', row('<h3>A</h3>', '<picture><img src="f.png"></picture>'))}</div>`;
+  const { rows, zip } = await run([], {}, [
+    { live: `${LIVE_ORIGIN}/ja-jp/test-about`, reference: `${EDS}/en-uk/layout-a` },
+    { live: `${LIVE_ORIGIN}/zh-cn/test-copy`, reference: `${EDS}/zh-hk/layout-b` },
+  ]);
+  assert.deepEqual(rows.map((r) => r['EDS Reference Page URL']), [`${EDS}/en-uk/layout-a`, `${EDS}/zh-hk/layout-b`]);
+  const [a, b] = await Promise.all(['/ja-jp/test-about', '/zh-cn/test-copy'].map((path) => readPage(zip, path)));
+  const shape = (xml) => [byModel(xml, 'section').length, byModel(xml, 'section')[0].getAttribute('background'),
+    byModel(xml, 'title-block')[0].getAttribute('classes'), byModel(xml, 'featured-carousel')[0].getAttribute('classes')];
+  assert.deepEqual(shape(a), [1, null, 'large-multiline-heading', 'rounded']);
+  assert.deepEqual(shape(b), [2, 'grey', 'center', null]);
+  assert.match(byModel(b, 'featured-carousel-slide')[0].getAttribute('content_text'), /<h3>宋<\/h3>/);
+});
+
+test('one page: the reference is the English page of the same path, unless another is given', async () => {
+  ENGLISH['/en-uk/renamed'] = ENGLISH['/en-uk/test-about'].replace('title large-multiline-heading', 'title center');
+  const live = `${LIVE_ORIGIN}/ja-jp/test-about`;
+  const imported = async (...args) => {
+    const { rows, zip, images } = await run([], {}, readArguments(args).pages);
+    return { row: rows[0], images, classes: byModel(await readPage(zip, '/ja-jp/test-about'), 'title-block')[0].getAttribute('classes') };
+  };
+  const [own, given] = [await imported(live), await imported(live, `${EDS}/en-uk/renamed`)];
+  assert.deepEqual([own.row['EDS Reference Page URL'], own.classes], [`${EDS}/en-uk/test-about`, 'large-multiline-heading']);
+  assert.deepEqual([given.row['EDS Reference Page URL'], given.classes], [`${EDS}/en-uk/renamed`, 'center']);
+  // only the layout differs: the page and its images keep the live page's name
+  assert.equal(given.row['EDS Page URL'], '/ja-jp/test-about');
+  assert.deepEqual(given.images, own.images);
+});
+
+test('a reference page that is missing or empty leaves its page out, without downloading it', async () => {
+  ENGLISH['/en-uk/empty'] = '<div></div>';
+  const { rows, zip } = await run([], {}, [
+    { live: `${LIVE_ORIGIN}/ja-jp/test-about`, reference: `${EDS}/en-uk/none` },
+    { live: `${LIVE_ORIGIN}/ja-jp/test-listing`, reference: `${EDS}/en-uk/empty` },
+    { live: `${LIVE_ORIGIN}/ja-jp/test-faq`, reference: `${EDS}/en-uk/test-faq` },
+  ]);
+  assert.deepEqual(rows.map((r) => r['Import Status']), ['Not Imported', 'Not Imported', 'Imported']);
+  assert.match(rows[0].Remarks, /en-uk\/none can't be read: HTTP 404/);
+  assert.match(rows[1].Remarks, /the page is empty/);
+  assert.ok(!asked.some((path) => /about|listing/.test(path)));
+  await readPage(zip, '/ja-jp/test-faq');
 });
 
 test('downloaded pages are reused; refresh asks for them again', async () => {
@@ -135,7 +243,7 @@ test('the carousel\'s background is the block\'s own, its text and the heading\'
   const xml = await readPage(zip, '/ja-jp/test-about');
   const [carousel] = byModel(xml, 'featured-carousel');
   const slides = byModel(xml, 'featured-carousel-slide');
-  assert.match(carousel.getAttribute('background'), /^\/content\/dam\/ppl-eds-git\/test-about\/bg-\w{8}\.png$/);
+  assert.match(carousel.getAttribute('background'), new RegExp(`^${AEM_IMAGES}/test-about/bg-\\w{8}\\.png$`));
   assert.equal(slides.length, 1);
   assert.equal(slides[0].getAttribute('content_text'), '<p>創業者</p><h2>宋</h2><p>紹介</p>');
   const [title] = byModel(xml, 'title-block');
@@ -144,13 +252,15 @@ test('the carousel\'s background is the block\'s own, its text and the heading\'
   assert.equal(images.length, 2);
 });
 
-test('the package is named after its page and languages, or the number of pages', async () => {
+test('the package is named after its page and language, or the first page and the number of others', async () => {
   const other = '/zh-cn/test-about';
   site[other] = about().replace('lang="ja"', 'lang="zh-hans"').replace('/ja-jp/', '/zh-cn/');
   const name = async (...paths) => basename((await run(paths)).zip);
   assert.equal(await name('/ja-jp/test-about'), 'test-about_ja-jp.zip');
-  assert.equal(await name(other, '/ja-jp/test-about'), 'test-about_ja-jp_zh-cn.zip');
-  assert.match(await name('/ja-jp/test-about', '/ja-jp/test-faq'), /^2-pages_\d{8}-\d{4}\.zip$/);
+  assert.equal(await name(other, '/ja-jp/test-about'), 'test-about_and_other_1_pages.zip');
+  assert.equal(await name('/ja-jp/test-faq', '/ja-jp/test-about', other), 'test-faq_and_other_2_pages.zip');
+  // a page that isn't imported isn't in the package, nor in its name
+  assert.equal(await name('/ja-jp/none', '/ja-jp/test-faq', other), 'test-faq_and_other_1_pages.zip');
 });
 
 test('a listing becomes cards: the background picture, described by the card\'s title, and the text', async () => {
@@ -199,7 +309,7 @@ test('languages share a page\'s images: the same picture is one file, a differen
     slides[i] = byModel(xml, 'featured-carousel-slide')[0].getAttribute('image');
     backgrounds[i] = byModel(xml, 'featured-carousel')[0].getAttribute('background');
   }));
-  assert.match(slides[0], /^\/content\/dam\/ppl-eds-git\/test-about\//);
+  assert.match(slides[0], new RegExp(`^${AEM_IMAGES}/test-about/`));
   assert.equal(slides[0], slides[1]);
   assert.notEqual(backgrounds[0], backgrounds[1]);
   assert.equal(images.length, 3);
@@ -239,16 +349,21 @@ test('a page without an English EDS page is left out; the others are packaged', 
   site['/ja-jp/test-other'] = page('/ja-jp/test-other', '<p>他</p>');
   const { rows, zip } = await run(['/ja-jp/test-other', '/ja-jp/test-faq']);
   assert.deepEqual(rows.map((r) => r['Import Status']), ['Not Imported', 'Imported']);
-  assert.match(rows[0].Remarks, /no English EDS page \/en-uk\/test-other/);
+  assert.match(rows[0].Remarks, /en-uk\/test-other can't be read: HTTP 404.*another address on EDS/);
   await readPage(zip, '/ja-jp/test-faq');
 });
 
-test('an English page is never packaged: it would replace the reference', async () => {
-  const { rows, zip } = await run(['/en-uk/test-faq']);
-  assert.equal(rows[0]['Import Status'], 'Not Imported');
-  assert.match(rows[0].Remarks, /reference/);
-  assert.equal(zip, undefined);
-  assert.deepEqual(asked, []);
+test('a page already on EDS that is a reference, or English, is never packaged', async () => {
+  site['/en-uk/test-new'] = about().replace('lang="ja"', 'lang="en"').replace('/ja-jp/test-about', '/en-uk/test-new');
+  const { rows, zip } = await run([], {}, [
+    { live: `${LIVE_ORIGIN}/en-uk/test-faq` },
+    { live: `${LIVE_ORIGIN}/en-uk/test-faq`, reference: `${EDS}/en-uk/test-about` },
+    { live: `${LIVE_ORIGIN}/en-uk/test-new`, reference: `${EDS}/en-uk/test-about` },
+  ]);
+  assert.deepEqual(rows.map((r) => r['Import Status']), ['Not Imported', 'Not Imported', 'Imported'], rows.map((r) => r.Remarks).join());
+  assert.match(rows[0].Remarks, /its own reference page/);
+  assert.match(rows[1].Remarks, /already on EDS/);
+  await readPage(zip, '/en-uk/test-new');
 });
 
 test('the read-back check finds lost settings, misplaced headings and missing text', () => {

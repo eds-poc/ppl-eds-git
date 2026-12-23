@@ -92,7 +92,7 @@ export function validate({
   // English text in the page that the live page doesn't have (a fallback leaking in)
   englishTexts.map(words)
     .filter((t) => t.length >= 12 && outputText.includes(t) && !liveText.includes(t))
-    .forEach((t) => content.push(`English text not on the live page: "${t.slice(0, 60)}"`));
+    .forEach((t) => content.push(`Reference page text not on the live page: "${t.slice(0, 60)}"`));
   unplaced.forEach((t) => content.push(`Live content no block took: "${t.slice(0, 80)}"`));
   if (!metadata.Title) authoring.push('no page title (the live <title>)');
   return { structure, content, authoring };

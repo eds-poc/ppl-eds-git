@@ -10,6 +10,7 @@ export const LIVE_ORIGIN = 'https://www.plazapremiumlounge.com';
 // where the pages' content is downloaded from (download-pages.mjs): staging, with its login, while
 // Cloudflare refuses downloads from live. Once live allows them: LIVE_ORIGIN
 export const CONTENT_ORIGIN = 'https://www.ppl2-stg.plazapremiumlounge.com';
+// export const CONTENT_ORIGIN = LIVE_ORIGIN;
 
 // every address of the site: pages can come from live or staging, and a link to any of these is a
 // site link (relative on EDS), so no staging address ends up on a page
@@ -21,12 +22,12 @@ export const SITE_ORIGINS = [
 ];
 
 // the EDS preview the English reference pages are read from (tools/importer/build-references.mjs)
-export const EDS_PREVIEW_ORIGIN = 'https://main--ppl-eds-git--eds-poc.aem.page';
+export const EDS_PREVIEW_ORIGIN = 'https://main--ppl-eds--eds-poc.aem.page';
 
 // where the pages and their images go in AEM (paths.json): a page's images in a folder of its path
 // without the language (e.g. /content/dam/ppl-eds-git/about-us), which its languages share
-export const AEM_SITE = '/content/ppl-eds-git';
-export const AEM_IMAGES = '/content/dam/ppl-eds-git';
+export const AEM_SITE = '/content/ppl-eds';
+export const AEM_IMAGES = '/content/dam/ppl-eds';
 
 // the language every page takes its structure from
 export const REFERENCE_LANGUAGE = 'en-uk';

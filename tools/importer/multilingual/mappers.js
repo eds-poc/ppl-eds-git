@@ -14,8 +14,10 @@
 import { fieldHint } from './authoring.js';
 import { backgroundImage, cleanFragment, text } from './live.js';
 
+// a live section's title; text-only pages (e.g. the policies) have theirs in a .pageTitle
+const LIVE_TITLE = '.title-wrapper, .pageTitle';
 // live elements that are a block's: text and rows inside them belong to it
-const LIVE_BLOCKS = '.title-wrapper, .filter, .accordion, .card-wrapper, .partners-wrapper, .featured-card, .newsListing';
+const LIVE_BLOCKS = '.title-wrapper, .pageTitle, .filter, .accordion, .card-wrapper, .partners-wrapper, .featured-card, .newsListing';
 
 /**
  * The next live element matching the selector that no block took yet (marked as taken).
@@ -54,6 +56,44 @@ function cell(document, nodes, context) {
   return [...div.childNodes].filter((n) => n.nodeType === 1 || n.textContent.trim());
 }
 
+const BLOCK_TAGS = 'p, h1, h2, h3, h4, h5, h6, ul, ol, div, section, article, blockquote, hr';
+
+/** Removes the spaces and line breaks at the start and end of an element. */
+function trim(element) {
+  ['firstChild', 'lastChild'].forEach((end) => {
+    const blank = (n) => n && (n.nodeName === 'BR' || (!n.textContent.trim() && n.nodeName !== 'IMG' && !n.querySelector?.('img')));
+    while (blank(element[end])) element[end].remove();
+    const node = element[end];
+    if (node?.nodeType === 3) node.textContent = end === 'firstChild' ? node.textContent.trimStart() : node.textContent.trimEnd();
+  });
+  return element;
+}
+
+/** Cleaned nodes as paragraphs, headings and lists only, without the live layout and spacers. */
+function flow(document, nodes) {
+  const out = [];
+  let line = null;
+  nodes.forEach((n) => {
+    if (n.nodeType === 8) return;
+    if (n.nodeType === 3 || !(n.matches(BLOCK_TAGS) || n.querySelector(BLOCK_TAGS))) {
+      if (!line) {
+        line = document.createElement('p');
+        out.push(line);
+      }
+      line.append(n);
+      return;
+    }
+    line = null;
+    if (n.matches('ul, ol')) {
+      n.querySelectorAll('li p, li div').forEach((p) => p.replaceWith(...p.childNodes, document.createElement('br')));
+      n.querySelectorAll('li').forEach(trim);
+      out.push(n);
+    } else if (n.matches('p, h1, h2, h3, h4, h5, h6')) out.push(n);
+    else out.push(...flow(document, [...n.childNodes]));
+  });
+  return out.map(trim).filter((n) => n.textContent.trim() || n.querySelector('img'));
+}
+
 const hasHeading = (refCell) => /<h[1-6]\b/i.test(refCell?.html || '');
 
 /** The heading level the English block uses in a cell (h1–h6), else h2. */
@@ -84,15 +124,15 @@ function readHeading(document, live, tag) {
 const MAPPERS = {
   /*
    * Text outside blocks (the English page's default content): a heading is the live section's title
-   * (`.title-wrapper`), at the English level; a paragraph is the next live text that is in no
+   * (LIVE_TITLE), at the English level; a paragraph is the next live text that is in no
    * block, after what earlier blocks took. Returns `nodes`, not rows.
    */
   default({
     document, ref, live, taken, context,
   }) {
     if (/^h[1-6]$/.test(ref.tag)) {
-      const title = take(live, '.title-wrapper', taken)?.querySelector('h1, h2, h3, h4, h5, h6');
-      if (!text(title)) return { missing: 'no live title (.title-wrapper heading)' };
+      const title = take(live, LIVE_TITLE, taken)?.querySelector('h1, h2, h3, h4, h5, h6');
+      if (!text(title)) return { missing: 'no live title (.title-wrapper or .pageTitle heading)' };
       const { eyebrow, heading } = readHeading(document, title, ref.tag);
       return { nodes: [...(eyebrow ? [Object.assign(document.createElement('p'), { textContent: eyebrow })] : []), heading] };
     }
@@ -112,16 +152,60 @@ const MAPPERS = {
   },
 
   /*
-   * Title: the live page title (`.title-wrapper` heading), at the English block's heading level;
+   * A section of the English page that is only text: all of the next live section's text, in its
+   * order (a translation needn't have as many paragraphs as the English page), up to the next live
+   * block. Returns `nodes`, not rows. Tables aren't taken, so they are reported.
+   */
+  text({
+    document, refs, live, taken, context,
+  }) {
+    const nodes = [];
+    if (/^h[1-6]$/.test(refs[0].tag)) {
+      const title = MAPPERS.default({
+        document, ref: refs[0], live, taken, context,
+      });
+      nodes.push(...(title.nodes || []));
+      if (refs.length === 1) return title;
+    }
+    const follows = (n) => [...taken].every((t) => t.compareDocumentPosition(n) % 8 >= 4);
+    const other = `${LIVE_BLOCKS}, table`;
+    const free = (n) => text(n) && follows(n) && !n.parentElement.closest(other);
+    const walker = document.createTreeWalker(live, 4);
+    let first = walker.nextNode();
+    while (first && !free(first)) first = walker.nextNode();
+    if (!first) return nodes.length ? { nodes } : { missing: 'no live text here' };
+    const section = first.parentElement.closest('section');
+    const found = [];
+    // (false: at the next live block)
+    const collect = (parent) => [...parent.childNodes].every((n) => {
+      if (n.nodeType === 1 && n.matches(other)) return !found.length || !n.matches(LIVE_BLOCKS);
+      if (n.nodeType === 1 && (n.querySelector(other) || [...taken].some((t) => n.contains(t)))) {
+        return collect(n);
+      }
+      if (follows(n)) found.push(n);
+      return true;
+    });
+    collect(section && live.contains(section) ? section : live);
+    found.forEach((n) => taken.add(n));
+    const div = document.createElement('div');
+    div.append(...found.map((n) => n.cloneNode(true)));
+    cleanFragment(div, context);
+    div.querySelectorAll('span').forEach((n) => n.replaceWith(...n.childNodes));
+    nodes.push(...flow(document, [...div.childNodes]));
+    return { nodes };
+  },
+
+  /*
+   * Title: the live page title (LIVE_TITLE's heading), at the English block's heading level;
    * its intro and link rows from the live wrapper's text and link, when it has them. Where the
    * English block has its small line in the first row and the heading in the second, so has this.
    */
   title({
     document, ref, live, taken, context,
   }) {
-    const wrapper = take(live, '.title-wrapper', taken);
+    const wrapper = take(live, LIVE_TITLE, taken);
     const title = wrapper?.querySelector('h1, h2, h3, h4, h5, h6');
-    if (!title || !text(title)) return { missing: 'no live page title (.title-wrapper heading)' };
+    if (!title || !text(title)) return { missing: 'no live page title (.title-wrapper or .pageTitle heading)' };
     const second = !hasHeading(ref.rows[0]?.[0]) && hasHeading(ref.rows[1]?.[0]);
     const tag = headingTag(ref.rows[second ? 1 : 0]?.[0]);
     const { eyebrow, heading } = readHeading(document, title, tag);
@@ -195,7 +279,7 @@ const MAPPERS = {
       return [q, cell(document, body ? [...body.childNodes] : [], context)];
     }).filter(([q]) => q);
     const remarks = rows.length !== ref.rows.length
-      ? [`Accordion: ${rows.length} live questions, ${ref.rows.length} in English`] : [];
+      ? [`Accordion: ${rows.length} live questions, ${ref.rows.length} on the reference page`] : [];
     return { rows, remarks };
   },
 
@@ -239,7 +323,7 @@ const MAPPERS = {
     }
     const cells = parts.map((nodes) => cell(document, nodes, context));
     const width = Math.max(...ref.rows.map((r) => r.length));
-    const remarks = cells.length !== width ? [`Columns: ${cells.length} live ${what}, ${width} columns in English`] : [];
+    const remarks = cells.length !== width ? [`Columns: ${cells.length} live ${what}, ${width} columns on the reference page`] : [];
     return { rows: [cells], remarks, review };
   },
 
@@ -270,7 +354,7 @@ const MAPPERS = {
         cell(document, [...copy.childNodes], context),
       ];
     });
-    const remarks = rows.length !== ref.rows.length ? [`Cards: ${rows.length} live cards, ${ref.rows.length} in English`] : [];
+    const remarks = rows.length !== ref.rows.length ? [`Cards: ${rows.length} live cards, ${ref.rows.length} on the reference page`] : [];
     return { rows, remarks, review };
   },
 
@@ -288,7 +372,7 @@ const MAPPERS = {
     const remarks = [];
     const review = [];
     const slides = ref.rows.filter((row) => row.length > 1);
-    if (slides.length !== 1) remarks.push(`Featured Carousel: 1 live slide, ${slides.length} in English`);
+    if (slides.length !== 1) remarks.push(`Featured Carousel: 1 live slide, ${slides.length} on the reference page`);
     const content = title.parentElement.cloneNode(true);
     const { heading } = readHeading(document, title, headingTag(slides[0]?.[0]));
     content.querySelector('h1, h2, h3, h4, h5, h6').replaceWith(heading);

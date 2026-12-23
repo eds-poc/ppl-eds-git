@@ -60,8 +60,9 @@ function sectionSource(section, liveUrl, options) {
 export default {
   /**
    * @param {{ document: Document, url: string,
-   *   params: { originalURL?: string, references?: Object } }} source `references`: the English
-   *   pages' structures, read just now (import-pages.mjs), instead of references.js
+   *   params: { originalURL?: string, references?: Object, reference?: Object } }} source
+   *   From import-pages.mjs: `references`, the site's blocks as they are now, and `reference`, the
+   *   EDS page this one takes its structure from ({ url, sections }), instead of references.js
    * @returns {Promise<Array<{ element: HTMLElement, path: string, report: Object }>>}
    */
   transform: async ({ document, url, params = {} }) => {
@@ -70,7 +71,7 @@ export default {
     const snapshot = await openSnapshot(document, input);
     const liveUrl = snapshot?.liveUrl || input.replace(/[?&]host=[^&]*/, '');
     const page = resolvePage(liveUrl, document);
-    const reference = references.pages[page.referencePath];
+    const reference = params.reference || references.pages[page.referencePath];
     if (!page.issues.length && !reference) {
       page.issues.push(`no English reference ${page.referencePath} in references.js (run tools/importer/build-references.mjs ${page.referencePath})`);
     }
@@ -111,13 +112,22 @@ export default {
         }
       }
       const source = sourceUrl ? sources.get(sourceUrl) : null;
+      const onlyText = section.items.length > 0 && section.items.every((ref) => ref.type !== 'block');
+      if (onlyText) {
+        const result = source ? MAPPERS.text({
+          document, refs: section.items, live: source.root, taken: source.taken, context,
+        }) : { missing: 'its live page has no content' };
+        if (result.missing) remarks.push(`Section ${s + 1}: its text: not written, ${result.missing}`);
+        else main.append(...result.nodes);
+        written.push({ ref: { class: 'default', variants: ['text'] }, block: result.missing ? null : {}, rows: result.nodes });
+      }
       // eslint-disable-next-line no-loop-func
-      section.items.forEach((ref) => {
+      (onlyText ? [] : section.items).forEach((ref) => {
         if (ref.type !== 'block') {
           const result = source ? MAPPERS.default({
             document, ref, live: source.root, taken: source.taken, context,
           }) : { missing: 'its live page has no content' };
-          if (result.missing) remarks.push(`Section ${s + 1}: English text <${ref.tag}> ("${ref.text.slice(0, 40)}"): not written, ${result.missing}`);
+          if (result.missing) remarks.push(`Section ${s + 1}: reference text <${ref.tag}> ("${ref.text.slice(0, 40)}"): not written, ${result.missing}`);
           else main.append(...result.nodes);
           written.push({
             ref: { class: 'default', variants: [ref.tag] }, block: result.missing ? null : {}, rows: result.nodes,
@@ -164,7 +174,7 @@ export default {
       const extra = options.ids.filter((id) => !english.includes(id));
       if (missing.length) remarks.push(`Dropdown: the live page has no option for section(s) ${missing.join(', ')}: they're written empty`);
       if (extra.length) {
-        dropdownMismatch = `Dropdown: live option(s) ${extra.join(', ')} have no English section: not written`;
+        dropdownMismatch = `Dropdown: live option(s) ${extra.join(', ')} have no section on the reference page: not written`;
         remarks.push(dropdownMismatch);
       }
     }
@@ -208,7 +218,7 @@ export default {
       path: page.edsPath,
       report: {
         Language: page.language,
-        'English EDS URL': `${EDS_PREVIEW_ORIGIN}${page.referencePath}`,
+        'EDS Reference Page URL': reference.url || `${EDS_PREVIEW_ORIGIN}${page.referencePath}`,
         'Live Page URL': liveUrl,
         'EDS Page URL': page.edsPath,
         'Import Status': all.length ? 'Needs Review' : 'Imported',

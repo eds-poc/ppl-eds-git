@@ -138,29 +138,32 @@ const siteBlocks = (definitions) => Object.fromEntries(Object.entries(definition
     name: d.name, definition: d.id, keyValue: d.keyValue, variants: d.variants,
   }]));
 
-/** An English page's structure, read from the EDS preview now. */
-async function readPage(path, definitions) {
-  const response = await fetch(`${ORIGIN}${path}.plain.html`);
+/** An EDS page's structure, read now from its address (without .plain.html). */
+async function readPage(address, definitions) {
+  const response = await fetch(`${address}.plain.html`);
   if (!response.ok) throw new Error(`HTTP ${response.status} on the EDS preview (the page must be previewed to be a reference)`);
-  return { read: new Date().toISOString(), sections: readStructure(await response.text(), definitions, path) };
+  const sections = readStructure(await response.text(), definitions, address);
+  if (!sections.some((section) => section.items.length)) throw new Error('the page is empty');
+  return { read: new Date().toISOString(), sections };
 }
 
 /**
- * The references for the import script (as references.js), read now, for some English pages; a page
- * that can't be read is in `errors`.
- * @param {string[]} paths e.g. /en-uk/about-us
+ * The structures of EDS pages, read now, and the site's blocks; a page that can't be read is in
+ * `errors`.
+ * @param {string[]} addresses e.g. https://main--ppl-eds-git--eds-poc.aem.page/en-uk/about-us
+ * @returns {Promise<{ references: Object, errors: Object<string, string> }>} Both by address
  */
-export async function readReferences(paths) {
+export async function readReferences(addresses) {
   const definitions = readDefinitions();
   const pages = {};
   const errors = {};
   // eslint-disable-next-line no-restricted-syntax
-  for (const path of new Set(paths)) {
+  for (const address of new Set(addresses)) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      pages[path] = await readPage(path, definitions);
+      pages[address] = await readPage(address, definitions);
     } catch (error) {
-      errors[path] = error.message;
+      errors[address] = error.message;
     }
   }
   return { references: { source: ORIGIN, blocks: siteBlocks(definitions), pages }, errors };
@@ -185,7 +188,7 @@ async function main() {
     const path = raw.replace(/\.plain\.html$|\/+$/g, '');
     try {
       // eslint-disable-next-line no-await-in-loop
-      pages[path] = await readPage(path, definitions);
+      pages[path] = await readPage(`${ORIGIN}${path}`, definitions);
     } catch (error) {
       console.error(`${path}: ${error.message}; skipped`);
       // eslint-disable-next-line no-continue

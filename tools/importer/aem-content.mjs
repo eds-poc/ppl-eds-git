@@ -6,11 +6,29 @@
 
 // stands for a line break in a heading while it goes through markdown, which has none there
 const LINE_BREAK = '\uE000';
-const HEADING = /^h[1-6]$/;
 
 /** Marks the headings' line breaks, before the conversion. */
 export function keepLineBreaks(element) {
   element.querySelectorAll('h1 br, h2 br, h3 br, h4 br, h5 br, h6 br').forEach((br) => br.replaceWith(LINE_BREAK));
+}
+
+/**
+ * A line of a longer text that is all bold (or italic) loses its paragraph in the conversion: this
+ * puts it back.
+ */
+function wrapBoldLines(value) {
+  const [open, close] = ['(?:&lt;|&#x3C;|<)', '(?:&gt;|&#x3E;|>)'];
+  const block = '(?:p|h[1-6]|ul|ol)';
+  const parts = value.split(new RegExp(`(${open}(${block})${close}.*?${open}/\\2${close})`, 'gis'));
+  if (parts.length < 4) return value; // (nothing else than this text)
+  const tags = parts[1].match(/^(&[^;]+;|<)[a-z0-9]+(&[^;]+;|>)/i);
+  const bold = new RegExp(`${open}(strong|em)${close}.*?${open}/\\1${close}`, 'gis');
+  // (split: the text between blocks, a block, its tag, and so on)
+  return parts.map((part, i) => {
+    if (i % 3 === 2) return '';
+    if (i % 3 === 1 || part.replace(bold, '').trim()) return part;
+    return part.replace(bold, `${tags[1]}p${tags[2]}$&${tags[1]}/p${tags[2]}`);
+  }).join('');
 }
 
 /**
@@ -26,7 +44,7 @@ export function tidyContent(jcr) {
     const unwrapped = value
       // (a heading; or a list: up to the end of the paragraph around it, which has no other)
       .replace(/(?:&lt;|&#x3C;|<)p(?:&gt;|&#x3E;|>)\s*((?:&lt;|&#x3C;|<)(?:h[1-6]|ul|ol)(?:&gt;|&#x3E;|>)(?:(?!(?:&lt;|&#x3C;|<)\/?p(?:&gt;|&#x3E;|>)).)*)(?:&lt;|&#x3C;|<)\/p(?:&gt;|&#x3E;|>)/gis, '$1');
-    return `="${unwrapped.replaceAll(LINE_BREAK, br)}"`;
+    return `="${wrapBoldLines(unwrapped).replaceAll(LINE_BREAK, br)}"`;
   });
 }
 
@@ -140,7 +158,8 @@ export function checkContent(content, element, reference) {
     wanted.forEach((value, i) => {
       if (squash(value) !== squash(columns[i])) problems.push(`${where}: text differs: "${columns[i].trim().slice(0, 50)}", not "${value.trim().slice(0, 50)}"`);
     });
-    const headings = written[s].filter((n) => HEADING.test(n.localName)).length;
+    // (smaller headings stay in the text)
+    const headings = written[s].filter((n) => /^h[12]$/.test(n.localName)).length;
     const titles = parts.filter((n) => n.getAttribute('titleType')).length;
     if (headings !== titles) problems.push(`${where}: ${titles} headings, ${headings} expected`);
   });

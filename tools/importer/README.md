@@ -1,21 +1,22 @@
 # Multilingual import script (AEM Importer)
 
-One import script for every language of the site. You run it in the **AEM Importer**
-(`aem import`); the importer builds the pages. For each live page
-`https://www.plazapremiumlounge.com/<lang>/<page>` it makes the EDS page `/<lang>/<page>` from:
+Use the [command line](#importing-pages) for routine imports: it creates an AEM package with the
+pages and their images, plus a CSV report. Use the [AEM Importer screen](#importing-with-the-aem-importer-screen)
+to preview the transformation or import a [browser snapshot](#browser-snapshot-fallback).
+Both workflows use the same transform. Neither installs the package or publishes pages.
 
-| Reference | Gives |
+| Input or setting | What it controls |
 | --- | --- |
-| The English EDS page `/en-uk/<page>` | **The structure:** sections and their settings (style, Section Id), blocks and variants, in order |
-| The live page in that language | **The content:** text, images, links and metadata, in the live page's order. Nothing is translated and no English text is used |
-| The language's own block variants (`multilingual/config.js` `LANGUAGES[…].variants`) | **A different variant** where a language authors a block differently. Empty for now: no translated EDS pages exist yet |
+| Localized source page | Text, images, links, and metadata. The importer does not translate or fill gaps with text from the reference. |
+| EDS reference page | Section order and settings (such as style and Section Id), blocks, and variants. The default is the corresponding `/en-uk/<page>` on EDS preview. |
+| AEM destination | The Sites and DAM roots in the package. Changing the reference URL does not change those roots. |
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `import.js` | The import script (the importer's `transform`) |
-| `multilingual/config.js` | The live site, the languages, the page map, the English pages' link conventions, what isn't content on live pages |
+| `multilingual/config.js` | Source and reference origins, AEM destination roots, languages, and site conventions |
 | `multilingual/references.js` | **Generated:** the English pages' structures. Don't edit by hand |
 | `multilingual/resolver.js` | Page Resolver: the language, the EDS path, the English reference; refuses a live 404 or the home page shown in its place |
 | `multilingual/live.js` | The live pages: content area, link and image clean-up, other live pages through the importer's proxy |
@@ -23,6 +24,7 @@ One import script for every language of the site. You run it in the **AEM Import
 | `import-pages.mjs` | **The command:** live page addresses in, an AEM package out (below) |
 | `download-pages.mjs` | Downloads pages with their dropdown options and images; `import-pages.mjs` runs it |
 | `aem-package.mjs` | Completes the package: the pages' images, as finished AEM assets, and its version |
+| `csv.mjs` | Reads and writes the CSV files |
 | `aem-content.mjs` | Keeps what the AEM conversion would lose, and reads its result back to check it |
 | `capture-snapshot.js` | Human-run browser capture helper for public rendered pages and images |
 | `multilingual/mappers.js` | Block Mapper: one function per block (Title, Dropdown, Accordion, Columns, Cards, Featured Carousel and text outside blocks so far) |
@@ -33,64 +35,110 @@ One import script for every language of the site. You run it in the **AEM Import
 
 ## Importing pages
 
-One page, by its full address:
+One page, by its full address. Its layout comes from the English EDS page with the same path
+(`/en-uk/about-us` here):
 
 ```
 npm run import https://www.plazapremiumlounge.com/pt-br/about-us
 ```
 
-Several pages in one package, from a text file with one address a line:
+To use a different reference, give its full HTTPS `.aem.page` or `.aem.live` URL after the source URL.
+It can be on another EDS site. The new page still uses the source page's path (`/pt-br/about-us`).
 
 ```
-npm run import:list ../urls.txt
+npm run import https://www.plazapremiumlounge.com/pt-br/about-us https://main--ppl-eds-git--eds-poc.aem.page/en-uk/about-plaza
 ```
 
-Add `-- --refresh` at the end to download the pages again. For each page it:
+Several pages in one package, from a CSV file (example: `pages.example.csv`):
 
-1. **Downloads** the page, its dropdown options and its images to `bd-snapshots/staging/`. A page
-   downloaded before is reused, without `--refresh`.
-2. **Reads the structure** from the English EDS page (`/en-uk/<page>` on `EDS_PREVIEW_ORIGIN`), now.
-3. **Fills it** with the downloaded page's content (`import.js`) and converts it to AEM content, then
-   reads that back: a setting, text, heading or image that is lost or misplaced is reported.
-4. **Writes** `output/<package>/`: the package (`.zip`), with the pages and their images, and `report.csv`
-   (columns below).
-   It's named after the page and its languages (`about-us_pt-br_zh-cn`), and replaces the earlier one
-   of that name; different pages together are `<number>-pages_<UTC time>`.
+```
+npm run import:list ../pages.csv
+```
 
-Then, in AEM:
+| Column | Value |
+| --- | --- |
+| Live Page URL | The live page to import: its content |
+| EDS Reference Page URL | The EDS page (`.aem.page` or `.aem.live`) it takes its sections, blocks and variants from. Any page, in any language; several live pages can share one |
 
-1. Install the package. **It replaces the pages in it**, with any changes made to them in AEM. Its
-   images are added to `/content/dam/ppl-eds-git/<page>`, which the page's languages share; other images
-   there aren't touched. Each package has a version of its own (printed, as is its size): check that
-   Package Manager shows that one.
-2. **Preview or publish the pages again after installing**: AEM adds an image to a page on the site
-   only when the image is in Assets at that moment. Until then the site shows a broken one or a link.
-3. The images come as finished assets (id, thumbnails, details, processed state), as AEM doesn't
-   process images that arrive in a package. If one still doesn't show in Assets or in the editor,
-   select its folder in Assets and choose **Reprocess Assets**.
-4. Check the pages in Universal Editor and preview before publishing, first the ones marked
-   **Needs Review**. A page **Not Imported** isn't in the package. English pages never are: they're
-   the reference, and the package would replace them.
+Both are needed in every row; other columns are ignored. Mistakes in the file are listed by row and
+nothing is imported until they're fixed. A reference page that is missing or empty leaves only its
+own pages out.
 
-**The image folder must be in `includes` in `paths.json`** (on the site's `main` branch): AEM sends
-only those paths to the site.
+Run these commands from the repository root after installing the project's npm dependencies.
+`--refresh` re-downloads the source pages and images. Pass it after npm's `--`, for example
+`npm run import:list ../pages.csv -- --refresh`. Use `--set <name>` to select a different local
+download folder under `bd-snapshots/` (default: `staging`).
 
-**Where the content comes from:** `CONTENT_ORIGIN` (`multilingual/config.js`), staging for now:
-Cloudflare refuses downloads from the live site (HTTP 403). The page's path is the same there, but
-its content can differ from live: compare before publishing. Each page's source and time are in its
-Remarks. Once live allows the downloads, set `CONTENT_ORIGIN` to `LIVE_ORIGIN`.
+1. **Checks the destinations and reads the reference layouts.** The CLI refuses an existing English
+   page on the configured EDS preview and any destination with the same path as its reference.
+   It reads each reference's `.plain.html` before downloading the source content.
+2. **Downloads the localized pages, dropdown options, and images.** Complete downloads are reused
+   unless you pass `--refresh`. Reference layouts are read again on every run.
+3. **Builds the AEM pages.** The transform fills the reference layout with localized content. The CLI
+   converts it using the local component definitions, models, and filters, then checks the result
+   for lost or misplaced settings, text, headings, and images.
+4. **Writes the results** to `tools/importer/output/<package>/`: a ZIP with the pages and their
+   images, and `report.csv`. The folder and ZIP are named after the page and its language
+   (`about-us_pt-br`), or, for several pages, the first one in the package and the number of others
+   (`about-us_and_other_3_pages`). A run with the same name replaces the previous local output. If no
+   pages were built, only the report is written.
 
-**Staging's login** (Basic) is read from `../ppl-staging-headers.json`, outside the repository
-(`--headers <file>` for another): `{ "Authorization": "Basic <base64 of user:password>" }`. It's sent
-to staging only. Requests go one at a time, and stop when the site refuses one. Agree scripted
-downloads with the staging team.
+### Source downloads
 
-Tests, on made-up pages: `node --test tools/importer/test/import-pages.test.mjs`
+The CLI downloads from `CONTENT_ORIGIN` in [`multilingual/config.js`](./multilingual/config.js),
+currently staging. The public URL identifies the page, but staging content can differ from live.
+Compare before publishing. The actual source URL and capture time are recorded in **Remarks**.
 
-## Importing with the AEM Importer's own screen
+Staging uses Basic authentication from `../ppl-staging-headers.json`, outside the repository.
+To use a different file, pass `--headers <file>` after npm's `--`. The file needs an `Authorization`
+key with a `Basic …` value. The header is sent only to the configured content origin. Requests run
+one at a time and stop if that origin refuses access. Agree scripted downloads with the staging team.
 
-Not needed for the command above. The screen (`aem import`) can't load live or staging addresses:
-Cloudflare answers its requests with HTTP 403. Use the command.
+### Package destination and installation
+
+By default, the CLI package targets `/content/ppl-eds-git` for pages and
+`/content/dam/ppl-eds-git` for images. To build for a different AEM site, such as `ppl-eds`:
+
+1. If you want that site's layout, give its reference URL on the command line or in the CSV.
+2. Set `AEM_SITE` and `AEM_IMAGES` in [`multilingual/config.js`](./multilingual/config.js) to the
+   target's actual roots, for example `/content/ppl-eds` and `/content/dam/ppl-eds` if those are
+   the configured paths. Set `EDS_PREVIEW_ORIGIN` to the target's preview origin so that default
+   references and the existing-English-page check use that site. There is no `--target` option.
+3. Verify that the local component definitions, models, and filters match the target site. The
+   reference URL supplies only the layout, not the component configuration. Before installing,
+   check the ZIP's `META-INF/vault/filter.xml` for the expected page and asset paths.
+
+Then, in the intended AEM environment:
+
+1. Install the ZIP. **It replaces the included pages, including any edits made in AEM.** The CLI
+   prints the package version and size so you can identify the right ZIP in Package Manager.
+2. Check the pages in Universal Editor, starting with **Needs Review**. If an image doesn't appear
+   in Assets or the editor, use **Reprocess Assets** on its folder. The CLI includes originals, asset
+   metadata, and thumbnails where it can generate them.
+3. Preview again after the images are in DAM, then publish only after reviewing the pages. Make
+   sure the DAM root is listed in `includes` in the target site's deployed `paths.json` so EDS can
+   deliver the images.
+
+### Shared images
+
+The CLI uses one DAM folder for the language versions of a page (for example,
+`/content/dam/ppl-eds-git/about-us`). Within the same download set, identical image bytes get the
+same name even if the source URLs differ. Different bytes get different names. This is not
+deduplication across all DAM folders.
+
+The CLI does not look up existing assets in AEM, so it can include an image again in a later ZIP.
+If the generated path is the same, the page references that path and installation merges into
+that asset path rather than deleting the asset first or creating another copy. Other assets in
+the folder are not touched.
+
+CLI tests use synthetic pages: `node --test tools/importer/test/import-pages.test.mjs`.
+
+## Importing with the AEM Importer screen
+
+The command-line workflow does not need the screen. Direct imports in the screen depend on the
+source allowing its proxy to load the page. If the preview shows a challenge or HTTP 403, use the
+CLI with approved staging access, or use the local snapshot workflow below for authorized public
+content.
 
 1. **The English reference** must be in `multilingual/references.js`. It holds
    `/en-uk/frequently-asked-questions` and `/en-uk/about-us` now. For another page, preview it on EDS, then:
@@ -99,26 +147,21 @@ Cloudflare answers its requests with HTTP 403. Use the command.
    ```
    (Without `--add`, the file holds only the pages given.) Run it again whenever the English page's
    structure changes.
-2. Start the importer from the project: `aem import` (it opens the AEM Importer on
-   `http://localhost:3001`). Use the import script `tools/importer/import.js` (the default).
+2. From the repository root, run `aem import` with the AEM CLI. Open the URL it prints
+   (`http://localhost:3001` by default), select **XWalk**, and use `tools/importer/import.js`.
 3. Give it the live URLs, any language, e.g.
    `https://www.plazapremiumlounge.com/zh-cn/frequently-asked-questions`.
    - Import each page **once, by its own URL**. Pages whose sections come from a dropdown's
      options (the FAQ's `?faqId=158`, …) read those live pages themselves.
-4. Check the importer's report (below), then let the importer write the pages as you normally
-   would for this project (it's a Universal Editor/XWalk project: the block tables follow
-   `component-models.json`).
-
-**First run: check the live site lets the importer in.** The live site blocks requests that don't
-come from a browser (Cloudflare, HTTP 403). The importer loads pages through its own proxy, so try
-one URL first. If its preview shows "Just a moment…" or a 403, the site can't be imported
-directly: use the command above, or the browser-snapshot fallback below.
+4. Check the preview and report. Use **Save as JCR Package** and enter the intended Sites and DAM
+   roots. The screen's export provides DAM references and an `asset-mapping.json` file, not bundled
+   DAM assets. Upload the images to the mapped paths separately.
 
 ## Browser-snapshot fallback
 
 Use this explicit mode when the source rejects the importer's proxy. It does not solve or bypass
 Cloudflare challenges: an authorized human first opens the public content normally in their browser.
-Live imports continue to work as before. Snapshot imports never fall back to live document requests.
+Snapshot imports never fall back to live document requests.
 
 ### Capture the pages
 
@@ -165,12 +208,13 @@ asset archive. A failed capture does not add a successful manifest entry.
 
 ### Import the capture set
 
-1. Run `aem import` from the repository root.
+1. Prepare the English reference and start `aem import` as described in the
+   [screen workflow](#importing-with-the-aem-importer-screen).
 2. In the importer, select **XWalk**, use `tools/importer/import.js`, and disable **Enable JavaScript**.
    Scripts, event handlers and external styles are removed during capture; a restrictive policy also
    prevents source scripts from running when the saved page is opened.
-3. Enter the **local snapshot URL printed for the default page**. Replace `<set>` with the capture-set
-   folder name, for example:
+3. Enter the **local snapshot URL printed for the default page**. Use the port of your running
+   importer if it differs from the default, for example:
 
    ```text
    http://localhost:3001/tools/importer/bd-snapshots/faq-zh-cn/pages/<default-page-id>.html
@@ -183,16 +227,13 @@ asset archive. A failed capture does not add a successful manifest entry.
    Missing category captures produce **Needs Review**; missing main-page assets, invalid manifests,
    wrong-language pages and challenge snapshots stop the import. Additional unmapped category text
    is reported, excluding repeated title/filter/help content already taken from the main page.
-5. Select **Save as JCR Package**, with content path `/content/ppl-eds-git` and asset path
-   `/content/dam/ppl-eds-git`. The package refers to the images in DAM but doesn't hold them: upload them
-   to the paths in `asset-mapping.json`.
+5. Export the JCR package and upload the images separately as described in the screen workflow.
 6. Install the package through the approved AEM workflow, review in Universal Editor, then preview
    and publish through EDS. Check all dropdown categories, links and images. Package generation
    does not itself install or publish content.
 
-An unrecognized category, a missing capture, or an inaccessible image must be resolved rather than
-treating **Needs Review** as a successful complete migration. Original live import reports are
-unchanged. Snapshot provenance uses the existing Remarks column and works with `merge-reports.mjs`.
+Resolve missing categories, captures, or images before publishing. Snapshot reports can be merged
+with other reports using the command below.
 
 ### Snapshot tests
 
@@ -215,48 +256,56 @@ npx --no-install eslint tools/importer/import.js tools/importer/multilingual/sna
 
 ## The report: the mapping sheet
 
-Each imported page has one report row, in the importer's report:
+The CLI writes one report row per requested page. The screen returns a report row for each page
+it builds and shows pages it cannot build as failures.
 
 | Column | Value |
 | --- | --- |
 | Language | e.g. `zh-cn` |
-| English EDS URL | The structural reference used |
-| Live Page URL | The page imported |
-| EDS Page URL | The page it becomes |
-| Import Status | **Imported**: every check passed. **Needs Review**: the page was built, but something in Remarks needs a look |
-| Structural Validation | Pass / Fail: the English blocks, in order, with the site's own blocks and variants only |
-| Content Validation | Pass / Fail: all content from the live page, no English text it doesn't have, nothing on it left out |
-| Remarks | Each problem, then each change: URL changes, link changes, item counts that differ from English, links to another language, variants a language uses |
+| EDS Reference Page URL | The EDS page its structure comes from |
+| Live Page URL | The public URL identifying the source page in the CLI; the original source URL in the screen's transform report |
+| EDS Page URL | The destination path, such as `/pt-br/about-us` |
+| Import Status | **Imported**: no issue detected. **Needs Review**: the page was built and can be included in the package, but check Remarks. **Not Imported**: the CLI excluded the page. |
+| Structural Validation | Pass / Fail: the reference blocks were mapped using known blocks and variants |
+| Content Validation | Pass / Fail: the transform checks for unmapped source content and reference text that should not appear |
+| Remarks | Problems and notes, such as conversion issues, changed links, different item counts, and capture times |
 
-**Pages that aren't imported** appear in the importer as failed, with the reason (they have no
-row): not one of the site's languages, no English reference in `references.js`, the live page is a
-"not found" page, or the live site shows another page in its place (e.g. `/pt-br/about-us` shows
-the pt-br home page: its canonical is `/pt-br`).
+The CLI exits nonzero if any page is **Not Imported**, even if it created a ZIP for other pages.
+An exit code of zero can still include **Needs Review** rows. Check both the status and the remarks;
+for example, a conversion issue can require review even when the transform's validation columns pass.
 
-To keep one sheet across runs, save each report as CSV and merge it:
+To keep one sheet across runs, merge CSV or JSON reports:
 ```
-node tools/importer/merge-reports.mjs migration-work/import-mapping.csv <report.csv> [<report.csv> …]
+node tools/importer/merge-reports.mjs migration-work/import-mapping.csv <report.csv-or-json> [<more-reports> …]
 ```
-A page imported again replaces its earlier row.
+A later row replaces an earlier one with the same EDS destination path. Rows without a destination
+path are skipped. Keep a separate sheet per target site if their destination paths overlap.
 
 ## What the script does with the content
 
 - **Links:** site links become relative, and get the page's language folder when the live link
   has none (`/contact-us/` → `/zh-cn/contact-us`); the live booking pop-up becomes `#book-now`;
-  `<strong>`, `target`, classes and styles go. These are the English EDS pages' own conventions.
+  bold inside links, `target`, classes and styles go. These are the English EDS pages' own conventions.
   A link to another language (e.g. a zh-cn answer linking to `/en-uk/…`) stays, as the live page
   has it, and is listed in Remarks.
 - **Email addresses** Cloudflare hides in the page (`[email protected]`) are put back.
-- **Images** keep their live address: the importer downloads them.
+- **Images** use local files during a snapshot import. The exported AEM pages reference DAM paths,
+  not those local files.
 - **Metadata:** Title and Description from the live page, as the English pages have them. Image
   from the live page's share image, except the site's default one.
 - **Dropdown sections:** a section whose Section Id is one of the dropdown's options takes its
   content from the live page that option links to (`?faqId=158`); `default` from the page itself.
   An option the live page doesn't have leaves its section without content (Needs Review).
-- **Different numbers of items** (e.g. 3 live questions where English has 8): the live page's
+- **Different numbers of items** (e.g. 3 source questions where the reference has 8): the source page's
   items, all of them, in its order; noted in Remarks.
-- **Live content with no place** in the English structure: listed in Remarks (Needs Review),
-  never dropped silently or squeezed into another block.
+- **Text-only sections** (e.g. the policy pages): where a section of the reference page has no
+  blocks, all of the live section's text comes in, in its order, however many paragraphs the
+  reference has. Tables aren't supported there: they are reported.
+- **Lettered lists:** AEM's text only has lists numbered 1, 2, 3, so the items of a list counting
+  a, b, c become paragraphs starting with "a. ", "b. ", as the live page shows them.
+- **Unmapped content:** the importer reports significant source text or media it detects outside
+  the mapped blocks instead of guessing where to put it. Check the source against the preview
+  before publishing.
 
 ## Adding to it
 
@@ -274,10 +323,7 @@ A page imported again replaces its earlier row.
 ## Known limits
 
 - **Blocks:** mappers exist for Title, Dropdown, Accordion, Columns, Cards (a listing), Featured
-  Carousel (one slide) and text outside blocks (the FAQ, About us and Entertainment pages). Other page types need their blocks' mappers
+  Carousel (one slide) and text outside blocks (the FAQ, About us, Entertainment and policy pages). Other page types need their blocks' mappers
   first: until then their blocks are reported.
-- **References:** only English pages on the EDS preview can be references
-  (`build-references.mjs` reports the others).
-- **Cloudflare:** see "First run" above.
-- **No translated EDS pages** exist yet, so every language follows English's variants until its
-  `variants` are set.
+- **Variants:** the language-specific overrides are currently empty, so imports use the
+  reference page's variants.

@@ -61,6 +61,63 @@ function restoreEmails(root) {
   });
 }
 
+// how an <ol> counts, by its CSS list style
+const LIST_TYPES = {
+  'lower-alpha': 'a', 'lower-latin': 'a', 'upper-alpha': 'A', 'upper-latin': 'A', 'lower-roman': 'i', 'upper-roman': 'I',
+};
+
+/** Keeps how a list counts (a, b, c) in its type attribute: styles are removed from the page. */
+function keepListTypes(root) {
+  root.querySelectorAll('ol[style]').forEach((ol) => {
+    const type = LIST_TYPES[ol.getAttribute('style').match(/list-style(?:-type)?\s*:[^;]*?((?:lower|upper)-(?:alpha|latin|roman))/i)?.[1].toLowerCase()];
+    if (type) ol.setAttribute('type', type);
+  });
+}
+
+/** A list item's number as the list shows it: 3, c, C, iii or III. */
+function listMarker(number, type) {
+  let marker = '';
+  let rest = number;
+  if (/^a$/i.test(type)) {
+    for (; rest > 0; rest = Math.floor((rest - 1) / 26)) {
+      marker = String.fromCharCode(97 + ((rest - 1) % 26)) + marker;
+    }
+  } else if (/^i$/i.test(type)) {
+    [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].forEach(([value, letters]) => {
+      for (; rest >= value; rest -= value) marker += letters;
+    });
+  } else return `${number}`;
+  return type === type.toUpperCase() ? marker.toUpperCase() : marker;
+}
+
+/**
+ * AEM's text only has lists counting 1, 2, 3: the items of any other (a, b, c, or not starting at
+ * 1) become paragraphs that start with what the live page shows before them ("a. ").
+ */
+function writeListMarkers(fragment) {
+  [...fragment.querySelectorAll('ol')].reverse().forEach((ol) => {
+    const type = ol.getAttribute('type') || '1';
+    let next = Number.parseInt(ol.getAttribute('start'), 10) || 1;
+    const items = [...ol.children].filter((n) => n.tagName === 'LI').map((li) => {
+      const number = Number.parseInt(li.getAttribute('value'), 10) || next;
+      next = number + 1;
+      return { li, number };
+    });
+    if (type === '1' && items.every(({ number }, i) => number === i + 1)) return;
+    ol.replaceWith(...items.flatMap(({ li, number }) => {
+      const p = fragment.ownerDocument.createElement('p');
+      const first = li.firstElementChild?.tagName === 'P' ? li.firstElementChild : li;
+      p.append(`${listMarker(number, type)}. `);
+      const nodes = [...first.childNodes];
+      const split = nodes.findIndex((n) => /^(P|DIV|UL|OL)$/.test(n.nodeName));
+      p.append(...(split < 0 ? nodes : nodes.slice(0, split)));
+      if (first !== li) first.remove();
+      while (p.lastChild.nodeName === 'BR' || !p.lastChild.textContent.trim()) p.lastChild.remove();
+      return [p, ...li.childNodes];
+    }));
+  });
+}
+
 /**
  * The live page's content area, without the site's header, footer and widgets.
  * @param {Document} document
@@ -70,6 +127,7 @@ export function liveContent(document) {
   const root = document.querySelector('.contentWrapper') || document.body;
   root.querySelectorAll(LIVE_CHROME.join(',')).forEach((n) => n.remove());
   restoreEmails(root);
+  keepListTypes(root);
   return root;
 }
 
@@ -110,6 +168,7 @@ export function cleanFragment(fragment, { folder, liveUrl, remarks }) {
     if (src) img.setAttribute('src', new URL(src, liveUrl).href);
     [...img.attributes].forEach(({ name }) => { if (!['src', 'alt'].includes(name)) img.removeAttribute(name); });
   });
+  writeListMarkers(fragment);
   fragment.querySelectorAll('*').forEach((n) => {
     if (n.tagName === 'A' || n.tagName === 'IMG') return;
     [...n.attributes].forEach(({ name }) => n.removeAttribute(name));

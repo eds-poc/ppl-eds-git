@@ -150,7 +150,7 @@ async function readPage(address, definitions) {
 /**
  * The structures of EDS pages, read now, and the site's blocks; a page that can't be read is in
  * `errors`.
- * @param {string[]} addresses e.g. https://main--ppl-eds-git--eds-poc.aem.page/en-uk/about-us
+ * @param {string[]} addresses e.g. https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/about-us
  * @returns {Promise<{ references: Object, errors: Object<string, string> }>} Both by address
  */
 export async function readReferences(addresses) {

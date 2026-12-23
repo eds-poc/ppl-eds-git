@@ -111,6 +111,8 @@ function imageName(url, response, extension) {
   return `${slug}-${createHash('sha256').update(url).digest('hex').slice(0, 8)}.${extension}`;
 }
 
+const SCRIPT = /<script\b[\s\S]*?<\/script\s*>/gi;
+
 /**
  * Downloads pages (the ones not downloaded yet, or all with `refresh`).
  * @param {string[]} inputs The pages' addresses
@@ -146,7 +148,8 @@ export async function downloadPages(inputs, {
     const response = await get(url, login());
     if (!response.headers.get('content-type')?.includes('text/html')) throw new Error('not an HTML page');
     // (as data: without its scripts, whose templates also look like images and links)
-    const html = (await response.text()).replace(/<script\b[\s\S]*?<\/script\s*>/gi, '');
+    const source = await response.text();
+    const html = source.replace(SCRIPT, '');
     const menu = dropdown(html, url);
     if (defaultOption && menu.selected === defaultOption) throw new Error('the site answered with the default option\'s content');
     const problems = [];
@@ -174,7 +177,11 @@ export async function downloadPages(inputs, {
     const head = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'">
 <meta name="eds-snapshot-url" content="${escape(url)}">
 <meta name="eds-snapshot-manifest" content="../manifest.json">`;
-    const page = html.replace(/<head\b[^>]*>/i, (tag) => `${tag}\n${head}`);
+    // (an offer's own scripts are part of its content: kept as text, see live.js keepEmbedded)
+    const start = source.search(/class="fr-view\b/);
+    const end = source.search(/class="newsletter-wrapper|<footer\b/);
+    const page = source.replace(SCRIPT, (script, offset) => (start >= 0 && offset > start && offset < end
+      ? `<template data-embedded="${escape(script)}"></template>` : '')).replace(/<head\b[^>]*>/i, (tag) => `${tag}\n${head}`);
     if (!page.includes('eds-snapshot-url')) throw new Error('the page has no <head>');
     const { pathname, search } = new URL(url);
     const name = `${pathname}${search}`.replace(/[^a-zA-Z0-9-]+/g, '_').replace(/^_|_$/g, '') || 'index';

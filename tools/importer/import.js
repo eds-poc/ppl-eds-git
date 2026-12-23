@@ -80,7 +80,9 @@ export default {
     }
 
     const remarks = [...page.remarks];
-    const context = { folder: LANGUAGES[page.language].folder, liveUrl, remarks };
+    const context = {
+      folder: LANGUAGES[page.language].folder, liveUrl, remarks, asset: snapshot?.asset,
+    };
     const meta = {
       Title: document.title.trim(),
       Description: document.querySelector('meta[name="description"]')?.content?.trim() || '',
@@ -96,6 +98,8 @@ export default {
     let options = null;
     let dropdownMismatch = '';
     const review = [];
+    // the blocks' settings taken from the reference page (they aren't text)
+    const settings = [];
 
     // eslint-disable-next-line no-restricted-syntax
     for (const [s, section] of reference.sections.entries()) {
@@ -152,6 +156,7 @@ export default {
           return;
         }
         (result.remarks || []).forEach((r) => remarks.push(`Section ${s + 1}: ${r}`));
+        settings.push(...(result.settings || []));
         (result.review || []).forEach((r) => review.push(`Section ${s + 1}: ${r}`));
         if (result.options) {
           options = result.options;
@@ -202,7 +207,8 @@ export default {
       blocks: written,
       known: references.blocks,
       englishTexts: reference.sections
-        .flatMap((sec) => sec.items.flatMap((i) => (i.rows || []).flat().map((c) => c.text))),
+        .flatMap((sec) => sec.items.flatMap((i) => (i.rows || []).flat().map((c) => c.text)))
+        .filter((value) => !settings.includes(value)),
       liveText: `${used.map((u) => text(u.root)).join(' ')} ${metaText}`,
       outputText: text(main),
       unplaced,

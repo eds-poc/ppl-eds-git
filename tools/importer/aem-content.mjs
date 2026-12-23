@@ -6,10 +6,15 @@
 
 // stands for a line break in a heading while it goes through markdown, which has none there
 const LINE_BREAK = '\uE000';
+// and for one in code, which the conversion would indent
+const CODE_BREAK = '\uE001';
 
-/** Marks the headings' line breaks, before the conversion. */
+/** Marks the headings' and the code's line breaks, before the conversion. */
 export function keepLineBreaks(element) {
   element.querySelectorAll('h1 br, h2 br, h3 br, h4 br, h5 br, h6 br').forEach((br) => br.replaceWith(LINE_BREAK));
+  element.querySelectorAll('pre code').forEach((code) => {
+    code.textContent = code.textContent.replace(/\r?\n/g, CODE_BREAK);
+  });
 }
 
 /**
@@ -44,15 +49,16 @@ export function tidyContent(jcr) {
     const unwrapped = value
       // (a heading; or a list: up to the end of the paragraph around it, which has no other)
       .replace(/(?:&lt;|&#x3C;|<)p(?:&gt;|&#x3E;|>)\s*((?:&lt;|&#x3C;|<)(?:h[1-6]|ul|ol)(?:&gt;|&#x3E;|>)(?:(?!(?:&lt;|&#x3C;|<)\/?p(?:&gt;|&#x3E;|>)).)*)(?:&lt;|&#x3C;|<)\/p(?:&gt;|&#x3E;|>)/gis, '$1');
-    return `="${wrapBoldLines(unwrapped).replaceAll(LINE_BREAK, br)}"`;
+    return `="${wrapBoldLines(unwrapped).replaceAll(LINE_BREAK, br).replaceAll(CODE_BREAK, '&#xA;')}"`;
   });
 }
 
 const squash = (value) => value.replace(/\s+/g, '');
-const decode = (value) => value.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-  .replace(/&nbsp;|&#xA0;/gi, '\u00A0')
-  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/&amp;/g, '&');
+const ENTITIES = {
+  lt: '<', gt: '>', quot: '"', nbsp: '\u00A0', amp: '&',
+};
+const decode = (value) => value.replace(/&(?:(lt|gt|quot|nbsp|amp)|#x([0-9a-f]+));/gi, (_, name, hex) => (
+  name ? ENTITIES[name.toLowerCase()] : String.fromCodePoint(parseInt(hex, 16))));
 /** A field's text, without its tags. */
 const plain = (value) => decode(value.replace(/<\/?[a-z][^>]*>/gi, ''));
 

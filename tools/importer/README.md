@@ -46,7 +46,7 @@ To use a different reference, give its full HTTPS `.aem.page` or `.aem.live` URL
 It can be on another EDS site. The new page still uses the source page's path (`/pt-br/about-us`).
 
 ```
-npm run import https://www.plazapremiumlounge.com/pt-br/about-us https://main--ppl-eds-git--eds-poc.aem.page/en-uk/about-plaza
+npm run import https://www.plazapremiumlounge.com/pt-br/about-us https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/en-uk/about-plaza
 ```
 
 Several pages in one package, from a CSV file (example: `pages.example.csv`):
@@ -96,12 +96,13 @@ one at a time and stop if that origin refuses access. Agree scripted downloads w
 
 ### Package destination and installation
 
-By default, the CLI package targets `/content/ppl-eds-git` for pages and
-`/content/dam/ppl-eds-git` for images. To build for a different AEM site, such as `ppl-eds`:
+By default, the CLI package targets `/content/ppl-eds` for pages and `/content/dam/ppl-eds` for
+images: the `ppl-eds` site of `aem-plazapremiumloungemanagementli`, which the default reference
+pages come from too. To build for a different AEM site, such as `ppl-eds-git`:
 
 1. If you want that site's layout, give its reference URL on the command line or in the CSV.
 2. Set `AEM_SITE` and `AEM_IMAGES` in [`multilingual/config.js`](./multilingual/config.js) to the
-   target's actual roots, for example `/content/ppl-eds` and `/content/dam/ppl-eds` if those are
+   target's actual roots, for example `/content/ppl-eds-git` and `/content/dam/ppl-eds-git` if those are
    the configured paths. Set `EDS_PREVIEW_ORIGIN` to the target's preview origin so that default
    references and the existing-English-page check use that site. There is no `--target` option.
 3. Verify that the local component definitions, models, and filters match the target site. The
@@ -122,7 +123,7 @@ Then, in the intended AEM environment:
 ### Shared images
 
 The CLI uses one DAM folder for the language versions of a page (for example,
-`/content/dam/ppl-eds-git/about-us`). Within the same download set, identical image bytes get the
+`/content/dam/ppl-eds/about-us`). Within the same download set, identical image bytes get the
 same name even if the source URLs differ. Different bytes get different names. This is not
 deduplication across all DAM folders.
 
@@ -301,6 +302,13 @@ path are skipped. Keep a separate sheet per target site if their destination pat
 - **Text-only sections** (e.g. the policy pages): where a section of the reference page has no
   blocks, all of the live section's text comes in, in its order, however many paragraphs the
   reference has. Tables aren't supported there: they are reported.
+- **Offers' text (Embed Code):** the live offer's own HTML goes in as code, as on the English
+  pages, with its styles, frames and scripts; links change as above. The site shows this code as it
+  is, so the site's images in it need to be published in AEM Assets too (the page is Needs Review
+  and names them). Scripts are only kept by `npm run import`, not by browser snapshots, which also
+  leave out styles and frames.
+- **Product Passes:** the product codes are the reference page's, as the live page's HTML has none.
+  Its Empty message stays empty: write it in AEM.
 - **Lettered lists:** AEM's text only has lists numbered 1, 2, 3, so the items of a list counting
   a, b, c become paragraphs starting with "a. ", "b. ", as the live page shows them.
 - **Unmapped content:** the importer reports significant source text or media it detects outside
@@ -323,7 +331,8 @@ path are skipped. Keep a separate sheet per target site if their destination pat
 ## Known limits
 
 - **Blocks:** mappers exist for Title, Dropdown, Accordion, Columns, Cards (a listing), Featured
-  Carousel (one slide) and text outside blocks (the FAQ, About us, Entertainment and policy pages). Other page types need their blocks' mappers
+  Carousel (one slide), Image (a banner), Embed Code, Product Passes and text outside blocks (the
+  FAQ, About us, Entertainment, policy and offer pages). Other page types need their blocks' mappers
   first: until then their blocks are reported.
 - **Variants:** the language-specific overrides are currently empty, so imports use the
   reference page's variants.

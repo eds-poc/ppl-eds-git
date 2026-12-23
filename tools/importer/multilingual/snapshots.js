@@ -114,6 +114,8 @@ export async function openSnapshot(document, input) {
       const background = backgroundImage(node);
       const local = background && assets.get(new URL(background, page.url).href);
       if (local) node.setAttribute('data-background', local);
+      // (for an Embed Code block, which keeps its styles)
+      if (node.closest('.fr-view')) node.setAttribute('data-style', node.getAttribute('style'));
     });
     // Snapshots are data, never a second execution of the source site's scripts.
     doc.querySelectorAll('script, iframe, object, embed, base, link, style, source, meta[http-equiv]')
@@ -127,6 +129,7 @@ export async function openSnapshot(document, input) {
       const src = img.getAttribute('data-src') || img.getAttribute('src');
       if (!src) throw new Error(`Captured image has no src: ${page.url}`);
       const local = new URL(src, page.file).href;
+      img.setAttribute('data-original', new URL(src, page.url).href);
       img.src = await assetUrl([...assets.values()].includes(local) ? local : src, page);
       img.removeAttribute('srcset');
       img.removeAttribute('data-src');
@@ -144,6 +147,7 @@ export async function openSnapshot(document, input) {
   return {
     liveUrl: entry.url,
     remarks,
+    asset: (url) => assets.get(url),
     async load(url) {
       const key = snapshotKey(url);
       const page = pages.get(key);

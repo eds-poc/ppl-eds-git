@@ -129,6 +129,41 @@ test('a text page: its title, and all of its text in order, however many paragra
     + '<h3>小見出し</h3><p>a. 一</p><p>b. <strong>二</strong>つ</p><ol><li>甲</li><li>乙</li></ol><ul><li>点</li></ul><p>終わり</p><p>最後</p>');
 });
 
+test('an offer: its banner, its own HTML as code, and the reference\'s product codes', async () => {
+  ENGLISH['/en-uk/offers/test'] = `<div>${block('image offer-banner', row('<picture><img src="a.jpg"></picture>', ''))}</div>
+    <div class="inset">${block('title text-lg', row('<h2>Offer</h2>'), row(''), row(''))}${block('embed-code', row('html', '<pre><code>&lt;p>English&lt;/p></code></pre>', '', ''))}</div>
+    <div>${block('product-passes', row('products', 'PRD3684, PRD3677'), row('empty-message', 'No passes right now.'))}</div>`;
+  site['/ja-jp/offers/test'] = page('/ja-jp/offers/test', `<section class="pageBanner"><div class="pagebannerImg" style="background-image: url('/bg.png')">&nbsp;</div></section>
+    <section class="offer"><div class="title-wrapper"><h2>特典</h2></div><div class="accordion"><div class="fr-view"><style>.a{background:url(/getContentAsset/1/b.jpg?x=1)}</style>
+<p class="a" style="color: red">一 &lt;二&gt; &amp;amp; <a class="btn" target="_blank" href="/contact-us/?a=1&amp;b=2">三</a></p>
+<ul>
+  <li>四</li>
+</ul><img src="/founder.png" height="30"><script>if (1 < 2) run();</script><iframe src="https://example.com/v"></iframe></div></div></section>`);
+  const { rows, zip, images } = await run(['/ja-jp/offers/test']);
+  const xml = await readPage(zip, '/ja-jp/offers/test');
+  const [banner] = byModel(xml, 'image-block-item');
+  assert.match(banner.getAttribute('image'), /\/offers\/test\/bg-\w{8}\.png$/);
+  assert.equal(banner.getAttribute('imageAlt'), '特典');
+  assert.equal(byModel(xml, 'image-block')[0].getAttribute('classes'), 'offer-banner');
+  const [item] = byModel(xml, 'embed-code-item');
+  assert.equal(item.getAttribute('type'), 'html');
+  const code = new JSDOM(item.getAttribute('code')).window.document.querySelector('pre code').textContent.trim();
+  const founder = images.find((image) => /founder/.test(image));
+  assert.equal(code, `<style>.a{background:url(${LIVE_ORIGIN}/getContentAsset/1/b.jpg?x=1)}</style>
+<p class="a" style="color: red">一 &lt;二&gt; &amp;amp; <a class="btn" target="_blank" href="/ja-jp/contact-us?a=1&amp;b=2">三</a></p>
+<ul>
+  <li>四</li>
+</ul><img src="${founder}" height="30"><script>if (1 < 2) run();</script><iframe src="https://example.com/v"></iframe>`);
+  const [passes] = byModel(xml, 'product-passes');
+  assert.equal(passes.getAttribute('products'), 'PRD3684, PRD3677');
+  assert.equal(passes.getAttribute('empty-message'), null);
+  // only what needs a person: nothing is missing
+  assert.equal(rows[0]['Import Status'], 'Needs Review');
+  ['a script of its own', 'still shown from the live site', 'product codes are the reference', 'publish them in AEM Assets']
+    .forEach((value) => assert.ok(rows[0].Remarks.includes(value), rows[0].Remarks));
+  assert.doesNotMatch(rows[0].Remarks, /AEM content:|not written|no block took|Reference page text/);
+});
+
 test('live text the reference page has no section for is reported', async () => {
   ENGLISH['/en-uk/test-terms'] = '<div><h2>Terms</h2><p>Text</p></div>';
   site['/ja-jp/test-terms'] = page('/ja-jp/test-terms', `<section><div class="title-wrapper"><h2>規約</h2></div><p>本文一</p><p>本文二</p>

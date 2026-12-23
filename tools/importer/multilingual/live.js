@@ -4,7 +4,7 @@
  * proxy, as the importer reads the page itself (the live site blocks other requests).
  */
 import {
-  LANGUAGES, LIVE_CHROME, MODAL_LINKS, SITE_ORIGINS,
+  LANGUAGES, LIVE_CHROME, LIVE_ORIGIN, MODAL_LINKS, SITE_ORIGINS,
 } from './config.js';
 
 /**
@@ -119,16 +119,57 @@ function writeListMarkers(fragment) {
 }
 
 /**
+ * Styles, scripts and frames in an offer's own HTML (`.fr-view`) are part of it (an Embed Code
+ * block): kept as data, which nothing runs, in place of the elements.
+ */
+function keepEmbedded(root) {
+  root.querySelectorAll('.fr-view :is(style, script, iframe, noscript, link)').forEach((n) => {
+    if (n.parentElement.closest('noscript')) return;
+    const kept = root.ownerDocument.createElement('template');
+    kept.setAttribute('data-embedded', n.outerHTML);
+    n.replaceWith(kept);
+  });
+}
+
+/**
  * The live page's content area, without the site's header, footer and widgets.
  * @param {Document} document
  * @returns {HTMLElement}
  */
 export function liveContent(document) {
   const root = document.querySelector('.contentWrapper') || document.body;
+  keepEmbedded(root);
   root.querySelectorAll(LIVE_CHROME.join(',')).forEach((n) => n.remove());
   restoreEmails(root);
   keepListTypes(root);
   return root;
+}
+
+/**
+ * A live link's address on EDS (see cleanFragment), listed in the remarks when it changes.
+ * @param {HTMLAnchorElement} a
+ * @param {{ folder: string, liveUrl: string, remarks: string[] }} context
+ * @returns {string}
+ */
+function edsHref(a, { folder, liveUrl, remarks }) {
+  const folders = Object.values(LANGUAGES).map((l) => l.folder);
+  const before = a.getAttribute('href') || '';
+  let href = before;
+  const modal = a.getAttribute('data-bs-target');
+  if ((!href || href === '#') && modal && MODAL_LINKS[modal]) href = MODAL_LINKS[modal];
+  else if (href && !href.startsWith('#') && !/^(mailto|tel):/i.test(href)) {
+    const url = new URL(href, liveUrl);
+    if (SITE_ORIGINS.includes(url.origin)) {
+      let path = url.pathname.replace(/\/+$/, '') || '/';
+      const first = path.split('/')[1] || '';
+      if (!folders.includes(first)) path = `/${folder}${path === '/' ? '' : path}`;
+      // (kept as the live page has it, but worth a look)
+      else if (first !== folder) remarks.push(`Link to another language, as on the live page: ${path} ("${a.textContent.trim()}")`);
+      href = `${path}${url.search}${url.hash}`;
+    } else href = url.href;
+  }
+  if (href !== before) remarks.push(`Link: ${before || '(empty)'}${modal ? ` [${modal}]` : ''} → ${href}`);
+  return href;
 }
 
 /**
@@ -140,26 +181,11 @@ export function liveContent(document) {
  * @param {{ folder: string, liveUrl: string, remarks: string[] }} context
  * @returns {Element} the fragment
  */
-export function cleanFragment(fragment, { folder, liveUrl, remarks }) {
-  const folders = Object.values(LANGUAGES).map((l) => l.folder);
+export function cleanFragment(fragment, context) {
+  const { liveUrl } = context;
+  fragment.querySelectorAll('template').forEach((n) => n.remove());
   fragment.querySelectorAll('a').forEach((a) => {
-    const before = a.getAttribute('href') || '';
-    let href = before;
-    const modal = a.getAttribute('data-bs-target');
-    if ((!href || href === '#') && modal && MODAL_LINKS[modal]) href = MODAL_LINKS[modal];
-    else if (href && !href.startsWith('#') && !/^(mailto|tel):/i.test(href)) {
-      const url = new URL(href, liveUrl);
-      if (SITE_ORIGINS.includes(url.origin)) {
-        let path = url.pathname.replace(/\/+$/, '') || '/';
-        const first = path.split('/')[1] || '';
-        if (!folders.includes(first)) path = `/${folder}${path === '/' ? '' : path}`;
-        // (kept as the live page has it, but worth a look)
-        else if (first !== folder) remarks.push(`Link to another language, as on the live page: ${path} ("${a.textContent.trim()}")`);
-        href = `${path}${url.search}${url.hash}`;
-      } else href = url.href;
-    }
-    if (href !== before) remarks.push(`Link: ${before || '(empty)'}${modal ? ` [${modal}]` : ''} → ${href}`);
-    a.setAttribute('href', href);
+    a.setAttribute('href', edsHref(a, context));
     [...a.attributes].forEach(({ name }) => { if (name !== 'href') a.removeAttribute(name); });
     a.querySelectorAll('strong, b').forEach((s) => s.replaceWith(...s.childNodes));
   });
@@ -174,6 +200,51 @@ export function cleanFragment(fragment, { folder, liveUrl, remarks }) {
     [...n.attributes].forEach(({ name }) => n.removeAttribute(name));
   });
   return fragment;
+}
+
+/**
+ * A live element's HTML as code, for an Embed Code block: as it is (its classes, styles and
+ * scripts), but its links as EDS has them (cleanFragment) and its images' addresses usable there:
+ * the site's own as the downloaded copies, the others where they are.
+ * @param {Element} element
+ * @param {{ folder: string, liveUrl: string, remarks: string[], asset: function }} context
+ *   `asset`: a live image's address → its downloaded copy's, if there is one
+ * @returns {{ code: string, review: string[] }}
+ */
+export function embedCode(element, context) {
+  const { liveUrl, asset } = context;
+  const review = [];
+  const copy = element.cloneNode(true);
+  copy.querySelectorAll('a[href], a[data-bs-target]').forEach((a) => a.setAttribute('href', edsHref(a, context)));
+  copy.querySelectorAll('img').forEach((img) => {
+    const original = new URL(img.getAttribute('data-original') || img.getAttribute('data-src') || img.getAttribute('src') || '', liveUrl);
+    if (!SITE_ORIGINS.includes(original.origin)) img.setAttribute('src', original.href);
+    ['data-original', 'data-src'].forEach((name) => img.removeAttribute(name));
+  });
+  copy.querySelectorAll('[data-style]').forEach((n) => {
+    n.setAttribute('style', n.getAttribute('data-style'));
+    n.removeAttribute('data-style');
+  });
+  copy.querySelectorAll('[data-background]').forEach((n) => n.removeAttribute('data-background'));
+  const embedded = [...copy.querySelectorAll('template[data-embedded]')].map((n, i) => {
+    n.replaceWith(`\uE002${i}\uE002`);
+    return n.getAttribute('data-embedded');
+  });
+  if (embedded.some((html) => /^<script/i.test(html))) review.push('Embed Code: the offer has a script of its own, copied as it is: check that it works on EDS');
+  const missing = new Set();
+  const code = copy.innerHTML.replace(/\uE002(\d+)\uE002/g, (_, i) => embedded[i])
+    // (addresses of the site's files anywhere else: styles, videos)
+    .replace(/(?:https?:\/\/[\w.-]+)?\/getContentAsset\/[^\s"'()<>\\]+/g, (address) => {
+      const url = new URL(address.replace(/&(amp|quot);.*$/, (rest) => (rest.startsWith('&amp;') ? rest.replace(/&amp;/g, '&').replace(/&quot;.*/, '') : '')), liveUrl);
+      if (!SITE_ORIGINS.includes(url.origin)) return address;
+      const rest = address.match(/&quot;.*$/)?.[0] || '';
+      const local = asset?.(url.href);
+      if (local) return `${local}${rest}`;
+      missing.add(url.pathname.split('/').pop());
+      return `${LIVE_ORIGIN}${url.pathname}${url.search.replace(/&/g, '&amp;')}${rest}`;
+    });
+  if (missing.size) review.push(`Embed Code: files still shown from the live site, move them to AEM before it is switched off: ${[...missing].join(', ')}`);
+  return { code: code.trim(), review };
 }
 
 /**

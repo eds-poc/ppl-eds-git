@@ -13,7 +13,7 @@
  *    live page's path (/en-uk/<page>).
  * 3. Runs the import script (import.js) on the local copy: that structure, the page's own content.
  * 4. Writes tools/importer/output/<package>/: the package (.zip), with the pages and their images,
- *    and report.csv. A page's languages share its image folder (/content/dam/ppl-eds-git/about-us): the
+ *    and report.csv. A page's languages share its image folder (/content/dam/ppl-eds/about-us): the
  *    same image is one asset, whichever language it comes from.
  *
  * A page that can't be imported is left out, with the reason; one that needs review is in the
@@ -60,6 +60,19 @@ async function localFetch(address) {
   return new Response(readFileSync(file), { headers: { 'content-type': TYPES[extname(file)] || 'text/plain' } });
 }
 
+/**
+ * The components for the conversion, which finds a block by its component's title and takes the first
+ * of that title: the blocks first, titled as they are named. (The block "Image" is titled Image
+ * Banner, and Image is also a default component.)
+ */
+function blocksFirst(definition) {
+  const isBlock = (c) => /\/block\/v1\/block$/.test(c.plugins?.xwalk?.page?.resourceType || '');
+  const components = definition.groups.flatMap((group) => group.components);
+  const blocks = components.filter(isBlock)
+    .map((c) => ({ ...c, title: c.plugins.xwalk.page.template?.name || c.title }));
+  return { ...definition, groups: [{ components: [...blocks, ...components.filter((c) => !isBlock(c))] }] };
+}
+
 /** Runs the import script on a downloaded page, and converts its result to AEM content. */
 async function convert(page, set, references, reference) {
   const url = `${LOCAL}/tools/importer/bd-snapshots/${set}/${page.file}`;
@@ -71,7 +84,7 @@ async function convert(page, set, references, reference) {
     const html = readFileSync(resolve(snapshotFolder(set), page.file), 'utf8');
     const parse = () => new window.DOMParser().parseFromString(html, 'text/html');
     const json = (name) => JSON.parse(readFileSync(resolve(ROOT, `component-${name}.json`), 'utf8'));
-    const components = { models: json('models'), definition: json('definition'), filters: json('filters') };
+    const components = { models: json('models'), definition: blocksFirst(json('definition')), filters: json('filters') };
     let element;
     const script = {
       transform: async (source) => {
@@ -201,11 +214,19 @@ export async function importPages(inputs, options = {}) {
       const local = `${LOCAL}/tools/importer/bd-snapshots/${set}/assets/`;
       const target = (file) => `${imageFolder(download.url)}/${imageName(file)}`;
       const place = (value) => value.replace(new RegExp(`${local}([\\w.-]+)`, 'g'), (_, file) => `${LOCAL}/${target(file)}`);
-      getAssetUrlsFromMarkdown(md).filter((url) => url.startsWith(local)).forEach((url) => {
+      // (images in an Embed Code's code: by their AEM address there, for the site shows it as it is)
+      const placed = place(jcr).replace(/ code="[^"]*"/g, (code) => code.replaceAll(`${LOCAL}/`, `${AEM_IMAGES}/`));
+      const inCode = (jcr.match(/ code="[^"]*"/g) || []).join('').match(new RegExp(`${local}[\\w.-]+`, 'g')) || [];
+      if (inCode.length) {
+        const names = [...new Set(inCode)].map((url) => imageName(basename(url)));
+        result.report['Import Status'] = 'Needs Review';
+        result.report.Remarks = [`Images in the Embed Code: publish them in AEM Assets too, or they don't show on the site: ${names.join(', ')}`, result.report.Remarks].filter(Boolean).join(' • ');
+      }
+      [...getAssetUrlsFromMarkdown(md), ...inCode].filter((url) => url.startsWith(local)).forEach((url) => {
         images.set(place(url), { file: basename(new URL(url).pathname), target: target(basename(new URL(url).pathname)) });
       });
       pages.push({
-        type: 'jcr', path, data: imageTypes(place(jcr)), url: `${LOCAL}${path}`,
+        type: 'jcr', path, data: imageTypes(placed), url: `${LOCAL}${path}`,
       });
       const row = { ...result.report, 'Live Page URL': live };
       const problems = [...download.problems.map((p) => `Not downloaded: ${p}`), ...result.problems.map((p) => `AEM content: ${p}`)];

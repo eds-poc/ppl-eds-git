@@ -12,7 +12,9 @@
  * are the live site's (the same in every language).
  */
 import { fieldHint } from './authoring.js';
-import { backgroundImage, cleanFragment, text } from './live.js';
+import {
+  backgroundImage, cleanFragment, embedCode, text,
+} from './live.js';
 
 // a live section's title; text-only pages (e.g. the policies) have theirs in a .pageTitle
 const LIVE_TITLE = '.title-wrapper, .pageTitle';
@@ -356,6 +358,76 @@ const MAPPERS = {
     });
     const remarks = rows.length !== ref.rows.length ? [`Cards: ${rows.length} live cards, ${ref.rows.length} on the reference page`] : [];
     return { rows, remarks, review };
+  },
+
+  /*
+   * Image (a page's banner): the live banner (`.pagebannerImg`), a background image without a
+   * description: the page's title describes it, as on the English pages.
+   */
+  image({
+    document, ref, live, taken, context,
+  }) {
+    const banner = take(live, '.pagebannerImg', taken, (n) => backgroundImage(n) || n.querySelector('img'));
+    if (!banner) return { missing: 'no live banner (.pagebannerImg with an image)' };
+    const src = backgroundImage(banner) || banner.querySelector('img').getAttribute('src');
+    const title = [...live.querySelectorAll(LIVE_TITLE)].map((n) => text(n.querySelector('h1, h2, h3, h4, h5, h6'))).find(Boolean);
+    const image = Object.assign(document.createElement('img'), {
+      src: new URL(src, context.liveUrl).href, alt: banner.querySelector('img')?.alt || title || '',
+    });
+    const link = banner.closest('a[href]') || banner.querySelector('a[href]');
+    const href = link ? cell(document, [Object.assign(link.cloneNode(false), { textContent: link.getAttribute('href') })], context) : '';
+    return {
+      rows: [[image, href].slice(0, Math.max(ref.rows[0]?.length || 0, link ? 2 : 1))],
+      review: image.alt ? [] : ['Image: no title on the live page to describe the banner: write its alt text in AEM'],
+    };
+  },
+
+  /*
+   * Embed Code (an offer's text): the live offer's own HTML (each `.fr-view` of the section), as
+   * code, a row each, as on the English pages.
+   */
+  'embed-code': ({
+    document, ref, live, taken, context,
+  }) => {
+    const types = ref.rows.map((row) => row[0]?.text.toLowerCase());
+    if (types.some((type) => type !== 'html')) return { missing: `only its HTML rows can be imported (the reference has ${types.join(', ')})` };
+    const filled = (n) => text(n) || n.querySelector('img, video, template');
+    const first = take(live, '.fr-view', taken, filled);
+    if (!first) return { missing: 'no live offer text (.fr-view)' };
+    const views = [first];
+    const section = first.closest('section') || live;
+    for (let next = first; next;) {
+      next = take(section, '.fr-view', taken, filled);
+      if (next) views.push(next);
+    }
+    const review = [];
+    const rows = views.map((view) => {
+      const result = embedCode(view, context);
+      review.push(...result.review);
+      const pre = document.createElement('pre');
+      pre.append(Object.assign(document.createElement('code'), { textContent: result.code }));
+      return ['html', pre, '', ''];
+    });
+    return { rows, review };
+  },
+
+  /*
+   * Product Passes: the passes come from the site's service. The live page's HTML has no product
+   * codes, so they are the English block's (`settings`: not text); its message isn't on the live
+   * page and stays empty.
+   */
+  'product-passes': ({ ref }) => {
+    const settings = ref.rows.map(([name]) => name.text);
+    const rows = ref.rows.map(([name, value]) => {
+      if (name.text.toLowerCase() !== 'products') return [name.text, ''];
+      settings.push(value?.text || '');
+      return [name.text, value?.text || ''];
+    });
+    return {
+      rows,
+      settings,
+      review: ['Product Passes: the product codes are the reference page\'s (the live page\'s HTML has none): check they are sold for this language, and write the Empty message in AEM'],
+    };
   },
 
   /*

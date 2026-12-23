@@ -17,15 +17,13 @@ export const CONTENT_ORIGIN = 'https://www.ppl2-stg.plazapremiumlounge.com';
 export const SITE_ORIGINS = [
   LIVE_ORIGIN,
   CONTENT_ORIGIN,
-  'https://plazapremiumlounge.com',
-  'https://ppl2-stg.plazapremiumlounge.com',
 ];
 
 // the EDS preview the English reference pages are read from (tools/importer/build-references.mjs)
-export const EDS_PREVIEW_ORIGIN = 'https://main--ppl-eds--eds-poc.aem.page';
+export const EDS_PREVIEW_ORIGIN = 'https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page';
 
 // where the pages and their images go in AEM (paths.json): a page's images in a folder of its path
-// without the language (e.g. /content/dam/ppl-eds-git/about-us), which its languages share
+// without the language (e.g. /content/dam/ppl-eds/about-us), which its languages share
 export const AEM_SITE = '/content/ppl-eds';
 export const AEM_IMAGES = '/content/dam/ppl-eds';
 

@@ -1,6 +1,6 @@
 import apiUrl from '../../scripts/endpoints.js';
 import { authHeaders } from '../../scripts/auth.js';
-import { getToken } from '../../scripts/utility.js';
+import { getToken, isAuthorInstance } from '../../scripts/utility.js';
 import { translate } from '../../scripts/i18n.js';
 import { openModal } from '../../scripts/modal-dialog.js';
 import { isPreview, toUrl } from '../../scripts/properties.js';
@@ -128,6 +128,8 @@ function postJson(name, body, signal, login = false) {
  * @param {Element} block The Edit Booking block element
  */
 export default function decorate(block) {
+  // not on the AEM author instance: there is no member's booking to edit there
+  if (isAuthorInstance()) return;
   const texts = readTexts(block);
   // a row with nothing in its text (as Universal Editor writes a field left empty) is one left out
   texts.forEach((cell, key) => {

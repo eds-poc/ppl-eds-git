@@ -7,6 +7,7 @@ import { translate } from '../../scripts/i18n.js';
 import { openModal } from '../../scripts/modal-dialog.js';
 import { safeHtml } from '../../scripts/properties.js';
 import { hideLoader, showLoader } from '../../scripts/scripts.js';
+import { isAuthorInstance } from '../../scripts/utility.js';
 
 /*
  * Add-ons: the source's Book Your Visit "Additional Services", what can be added to the cart's
@@ -91,9 +92,10 @@ export default function decorate(block) {
   let start = '';
   let asked = 0;
 
-  // the cart's lounge; in the block library, its sample visit only (the author's own cart is
-  // neither shown nor changed there)
-  const library = window.location.pathname.includes('/docs/library/');
+  // the cart's lounge; in the block library and on the AEM author instance (Universal Editor),
+  // the sample visit only, so the block shows to be edited there (the author's own cart is
+  // neither shown nor changed)
+  const library = isAuthorInstance() || window.location.pathname.includes('/docs/library/');
   let fromPage = null;
   const lounge = () => (library ? fromPage?.line
     : getCart()?.lines.find((l) => l.kind !== 'pass')) || null;
@@ -294,7 +296,8 @@ export default function decorate(block) {
     loaded = true;
     load();
   } else if (library) {
-    // the block library on its own (no Book Your Visit block, no cart): its sample visit
+    // the block library or the author instance (no cart): the sample visit, unless Book Your Visit
+    // already sent it
     fetch(`${window.hlx?.codeBasePath || ''}/blocks/book-your-visit/library-cart.json`)
       .then((resp) => (resp.ok ? resp.json() : null))
       .then((json) => {

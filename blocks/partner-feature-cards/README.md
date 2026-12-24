@@ -19,6 +19,10 @@ Meal"): white rounded cards with the price in a grey box and a list of benefits.
 
 Add or delete rows to change the number of cards. Leave out a cell and its part is left out.
 
+In Universal Editor, **Add** a Partner Feature Card to the block: the new card shows (empty) right
+away, to fill in. Each field (eyebrow, title, description, currency, price, benefits, badge) can be
+selected on the card. A price label starting with a slash ("/ Pass Bundle") shows as typed.
+
 ## Layout
 
 Mobile first: one card per row, the badge above the eyebrow. From 768px two cards side by side,

@@ -20,7 +20,7 @@ import { installVideoLinks } from './video.js';
 import { checkPartnerAccess, checkSession, logout } from './auth.js';
 import { STALE_EVENT, needsRead } from './cart-state.js';
 import apiUrl from './endpoints.js';
-import { fetchJson } from './utility.js';
+import { fetchJson, isAuthorInstance } from './utility.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -588,11 +588,13 @@ function loadConsenTag() {
  * without impacting the user experience.
  */
 function loadDelayed() {
+  // the back to top button, on every page
+  import('./back-to-top.js').then(({ default: initBackToTop }) => initBackToTop());
+  // nothing else on the AEM author instance (Universal Editor)
+  if (isAuthorInstance()) return;
   // the leave-site popup before links to other websites in `leave-site` sections (and the
   // footer's Social column)
   import('./leave-site.js').then(({ installLeaveSitePrompt }) => installLeaveSitePrompt());
-  // the back to top button, on every page
-  import('./back-to-top.js').then(({ default: initBackToTop }) => initBackToTop());
   // Kwanko UniJS (the affiliate tag)
   import('./kwanko.js').then(({ default: initKwanko }) => { initKwanko(); });
   // consenTag (metadata `consentag-id`, the Crimtan pixels): not for visitors in China

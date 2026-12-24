@@ -34,6 +34,63 @@ function toFieldColumns(block) {
   });
 }
 
+// the Text items' rows: the button name and the messages, built into the button and the messages
+const TEXT_ROWS = ['submit', 'success', 'error'];
+
+/**
+ * A Universal Editor item the form shows nothing for yet (a field without a chosen field or a
+ * label, a text without its text): a dashed box in the form, with the item's instrumentation, so
+ * it can be selected and filled in. Only editor rows carry data-aue-*: the live site skips them.
+ * @param {Element} row
+ * @returns {HTMLElement}
+ */
+function buildPlaceholder(row) {
+  const box = document.createElement('div');
+  box.className = 'newsletter-placeholder';
+  moveInstrumentation(row, box);
+  const name = row.firstElementChild?.textContent.trim();
+  if (row.dataset.aueModel === 'newsletter-text') {
+    box.textContent = 'New text: choose the text and write it';
+  } else if (FIELDS[name]) {
+    box.textContent = `New field (${name}): add its label`;
+  } else {
+    box.textContent = 'New field: choose a field and add its label';
+  }
+  return box;
+}
+
+/**
+ * Gives each Universal Editor row its place in the form: a field row's instrumentation goes on
+ * its built field (rows of the same field on its built fields in turn); a row the form shows
+ * nothing for (see buildPlaceholder) becomes a dashed box after the last field before it.
+ * Filled text rows (the button name and messages) have no box of their own, as before.
+ * @param {Element} block
+ * @param {HTMLFormElement} form
+ */
+function placeEditorRows(block, form) {
+  const used = new Set();
+  let last = form.querySelector('.form-status');
+  [...block.children].forEach((row) => {
+    const name = row.firstElementChild?.textContent.trim();
+    const field = FIELDS[name];
+    const built = field && [...form.querySelectorAll(`.form-field[data-key="${field.key}"]`)]
+      .find((wrap) => !used.has(wrap));
+    if (built) {
+      used.add(built);
+      moveInstrumentation(row, built);
+      last = built;
+      return;
+    }
+    if (!row.hasAttribute('data-aue-resource')) return;
+    const filledText = TEXT_ROWS.includes(name) && row.children[1]?.textContent.trim();
+    if (filledText || row.dataset.aueModel === 'newsletter') return;
+    const box = buildPlaceholder(row);
+    if (last) last.after(box);
+    else form.prepend(box);
+    last = box;
+  });
+}
+
 /**
  * Puts the button in the email field, as the source's arrow; its text stays as its name for
  * screen readers.
@@ -84,12 +141,9 @@ export default function decorate(block) {
     defaultWidth: 'half',
     intro: true,
   });
-  // the Universal Editor's instrumentation: each field row's on its built field
-  [...block.children].forEach((row) => {
-    const field = FIELDS[row.firstElementChild?.textContent.trim()];
-    const built = field && form.querySelector(`.form-field[data-key="${field.key}"]`);
-    if (built) moveInstrumentation(row, built);
-  });
+  // the Universal Editor's instrumentation: each field row's on its built field, and a dashed
+  // box for each item with nothing to show yet
+  placeEditorRows(block, form);
   arrowInEmail(form);
   const panel = document.createElement('div');
   panel.className = 'newsletter-panel';

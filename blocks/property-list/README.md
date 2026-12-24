@@ -65,10 +65,15 @@ Give **a city code, an IATA code or both** (at least one).
 
 ## Lounge page links
 
-The **View** button and the lounge's name link to the lounge's **own page** from the **lounge
-index**, else to the lounge template page of the page's language folder (`/en-uk/find/lounge`),
-with the lounge's details added.
+The **View** button and the lounge's name link to the lounge's **own page** from the language's
+**find locations sheet**, else from the **lounge index**, else to the lounge template page of the
+page's language folder (`/en-uk/find/lounge`), with the lounge's details added.
 
+- **The find locations sheet** (first): `/data/find-locations-<language>` (e.g.
+  `/data/find-locations-en-uk`), written by the location sync from the location content fragments
+  (see `tools/find-sync/README.md`). Its `lounge` rows give the lounge's `propertyCode` and the
+  `path` of its page, e.g. `/en-uk/find/china-regions/hong-kong/hong-kong/hong-kong-international-airport/departures-near-gate-one`.
+  A lounge switched off in that language is not in the sheet, so it falls back to the next source.
 - **The lounge index:** one sheet for the site, `/lounge-index` (read as `/lounge-index.json`),
   one row a lounge: `propertycode` (e.g. `PRPRTY816`) and `pagename`, its page's path **without a
   language folder** (e.g.

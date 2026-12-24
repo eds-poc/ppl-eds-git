@@ -1,0 +1,330 @@
+/*
+ * The find locations build: Content Fragments in, one sheet of rows per language out. No network:
+ * the same functions run in the POC script (sync.mjs) and, later, in an App Builder action.
+ *
+ * The fragments (see ../README.md): one tree per region under the find folder
+ * (`find/<region>/…`, location-* models), one fragment per location with the shared values and
+ * every language's text and Show switch in its own fields. One folder per region, country, city
+ * and airport holds that item's fragment; an airport folder also holds its lounges. Active off
+ * hides an item in every language, a language's Show in that language; a hidden item hides
+ * everything under it.
+ */
+import { fieldName, SHOW_FIELD } from './models.mjs';
+
+// the levels, top down; a fragment's model name ends with one of them (find-region …)
+export const LEVELS = ['region', 'country', 'city', 'airport', 'lounge'];
+// the levels that have a page (JSON2HTML builds them from their rows)
+export const PAGE_TYPES = ['city', 'airport', 'lounge'];
+// the sheet's columns, in order
+export const COLUMNS = [
+  'type', 'path', 'parent', 'name', 'code', 'iataCode', 'cityCode', 'propertyCode', 'icon',
+  'title', 'description', 'keywords', 'order',
+];
+const dirname = (path) => path.slice(0, path.lastIndexOf('/')) || '';
+const basename = (path) => path.slice(path.lastIndexOf('/') + 1);
+const text = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(value ?? '').trim());
+
+/**
+ * A URL part: lower case, letters and digits joined by dashes.
+ * @param {string} value
+ * @returns {string}
+ */
+export function slug(value) {
+  return text(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/**
+ * The level of a fragment from its model (`find-city`, `/conf/…/models/find-city`, `Find City`).
+ * @param {string} model
+ * @returns {string} one of LEVELS, or ''
+ */
+export function levelOf(model) {
+  const key = slug(basename(String(model || '')));
+  return LEVELS.find((level) => key === `find-${level}` || key.endsWith(`-${level}`)) || '';
+}
+
+/**
+ * A fragment as the build reads it.
+ * @typedef {{path: string, model: string, fields: Object<string, *>}} Fragment
+ */
+
+/**
+ * The fragments keyed by their path below the find folder (e.g.
+ * `/china-regions/mainland-china/beijing/beijing`). A fragment of another model (e.g. one of the
+ * older find-* models) is an error, which stops the sync.
+ * @param {Fragment[]} fragments
+ * @param {{root: string, modelPrefix?: string}} settings languages.json
+ * @returns {{items: Map<string, Fragment>, skipped: string[], errors: string[],
+ *   regions: string[]}}
+ */
+export function byPath(fragments, settings) {
+  const modelPrefix = settings.modelPrefix || 'location-';
+  const items = new Map();
+  const skipped = [];
+  const errors = [];
+  const prefix = `${settings.root.replace(/\/+$/, '')}/`;
+  fragments.forEach((fragment) => {
+    if (!fragment.path.startsWith(prefix) || !levelOf(fragment.model)) {
+      skipped.push(fragment.path);
+      return;
+    }
+    const model = slug(basename(String(fragment.model || '')));
+    if (!model.startsWith(modelPrefix)) {
+      errors.push(`${fragment.path}: needs a ${modelPrefix}* model, not ${model}`);
+      return;
+    }
+    items.set(`/${fragment.path.slice(prefix.length)}`, fragment);
+  });
+  const regions = [...new Set([...items.keys()].map((key) => key.split('/')[1]))].sort();
+  return {
+    items, skipped, errors, regions,
+  };
+}
+
+/**
+ * One language's view of a tree fragment: its text and Show switch from that language's fields.
+ * @param {Object} fields
+ * @param {{fields?: string}} language
+ * @returns {Object<string, *>}
+ */
+export function languageFields(fields, language) {
+  const out = {};
+  ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords', SHOW_FIELD].forEach((name) => {
+    out[name] = fields[fieldName(name, language.fields || '')];
+  });
+  return out;
+}
+
+/**
+ * The tree of items (see byPath): each item has its level, its folder (the folder that stands
+ * for it in the address; a lounge's is its own key), its URL part, its parent and children.
+ * Fragments in the wrong place (e.g. a city right under a region) are reported, not used.
+ * @param {Map<string, Fragment>} items
+ * @returns {{roots: Object[], problems: string[]}}
+ */
+export function buildTree(items) {
+  const problems = [];
+  const byFolder = new Map();
+  const lounges = [];
+  [...items.entries()].sort(([a], [b]) => a.localeCompare(b)).forEach(([key, fragment]) => {
+    const level = levelOf(fragment.model);
+    const item = {
+      key, level, fragment, children: [], folder: level === 'lounge' ? key : dirname(key),
+    };
+    if (level === 'lounge') {
+      lounges.push(item);
+      return;
+    }
+    if (byFolder.has(item.folder)) {
+      problems.push(`${key}: a second ${level} fragment in ${item.folder}; only ${byFolder.get(item.folder).key} is used`);
+      return;
+    }
+    byFolder.set(item.folder, item);
+  });
+  const roots = [];
+  const attach = (item, parentFolder) => {
+    const wanted = LEVELS[LEVELS.indexOf(item.level) - 1];
+    if (!wanted) {
+      if (dirname(item.folder)) problems.push(`${item.key}: a region must be in a top folder`);
+      else roots.push(item);
+      return;
+    }
+    const parent = byFolder.get(parentFolder);
+    if (!parent || parent.level !== wanted) {
+      problems.push(`${item.key}: no ${wanted} fragment in ${parentFolder || '/'}; left out`);
+      return;
+    }
+    item.parent = parent;
+    parent.children.push(item);
+  };
+  // top down, so a parent left out leaves out its children (they have no parent in the tree)
+  [...byFolder.values()]
+    .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level))
+    .forEach((item) => attach(item, dirname(item.folder)));
+  lounges.forEach((item) => attach(item, dirname(item.key)));
+  // only items that reached a root
+  const inTree = new Set();
+  const walk = (item) => { inTree.add(item); item.children.forEach(walk); };
+  roots.forEach(walk);
+  [...byFolder.values(), ...lounges].forEach((item) => {
+    if (item.parent && !inTree.has(item)) problems.push(`${item.key}: its parent is left out, so it is too`);
+  });
+  const prune = (item) => {
+    item.children = item.children.filter((c) => inTree.has(c));
+    item.children.forEach(prune);
+  };
+  roots.forEach(prune);
+  return { roots, problems };
+}
+
+/**
+ * An item's URL part: its pageName, else its folder's name (a lounge: its fragment's name).
+ * @param {Object} item
+ * @returns {string}
+ */
+export function urlPart(item) {
+  return slug(item.fragment.fields.pageName) || slug(basename(item.folder));
+}
+
+/**
+ * A wording with `{name}` filled in, or ''.
+ * @param {string} pattern
+ * @param {string} name
+ * @returns {string}
+ */
+function fill(pattern, name) {
+  return pattern && name ? pattern.replace(/\{name\}/g, name) : '';
+}
+
+/**
+ * One language's rows: every item shown in that language, top down, regions first.
+ * @param {Object[]} roots From buildTree
+ * @param {{site: string, fields?: string, missing?: string, cityTitle?: string,
+ *   airportTitle?: string}} language English has no `fields` suffix
+ * @param {string} [findFolder] The address folder, `find`
+ * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[]}}
+ */
+export function languageRows(roots, language, findFolder = 'find') {
+  const rows = [];
+  const hidden = [];
+  const fallbacks = [];
+  const visit = (item, parentRow, parentPath, cityCode) => {
+    const { fields } = item.fragment;
+    const path = `${parentPath}/${urlPart(item)}`;
+    let show = !isOff(fields.active);
+    const isEnglish = !language.fields;
+    // this language's fields; none of its text filled in counts as untranslated
+    const lang = languageFields(fields, language);
+    if (show) show = !isOff(lang[SHOW_FIELD]);
+    const untranslated = ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords']
+      .every((name) => !text(lang[name]));
+    if (show && !isEnglish && untranslated) {
+      if (language.missing === 'hide') show = false;
+      else fallbacks.push(item.key);
+    }
+    if (!show) {
+      hidden.push(item.key);
+      return;
+    }
+    // text in this language, else the English (an empty field falls back by itself)
+    const own = (name) => text(lang[name]) || text(fields[name]);
+    // (shared values, below, come from the Details tab: codes, pageName, icon, order)
+    // (an SEO title loses its " | Plaza Premium Lounge" style suffix when used as the name)
+    const name = own('displayName') || own('seoTitle').replace(/\s+\|[^|]*$/, '')
+      || text(fields.propertyCode) || urlPart(item);
+    const row = {
+      type: item.level,
+      path,
+      parent: parentRow ? parentRow.path : '',
+      name,
+      code: text(fields.regionCode || fields.countryCode),
+      iataCode: item.level === 'airport' ? text(fields.iataCode).toUpperCase() : '',
+      cityCode: '',
+      propertyCode: item.level === 'lounge' ? text(fields.propertyCode).toUpperCase() : '',
+      icon: item.level === 'city' ? text(fields.icon).replace(/^none$/i, '') : '',
+      title: own('seoTitle'),
+      description: own('seoDescription'),
+      keywords: item.level === 'lounge' ? own('seoKeywords') : '',
+      order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
+    };
+    let ownCity = cityCode;
+    if (item.level === 'city') {
+      ownCity = text(fields.cityCode).toUpperCase();
+      row.cityCode = ownCity;
+      row.title = row.title || fill(language.cityTitle, name);
+    } else if (item.level === 'airport') {
+      row.cityCode = cityCode;
+      row.title = row.title || fill(language.airportTitle, name);
+    }
+    rows.push(row);
+    item.children.forEach((child) => visit(child, row, path, ownCity));
+  };
+  const top = `/${language.site}/${findFolder}`;
+  roots.forEach((root) => visit(root, null, top, ''));
+  return { rows, hidden, fallbacks };
+}
+
+/**
+ * Locations with the same address: the same pageName under the same parent (a pageName may
+ * repeat under different parents, e.g. one lounge name at two airports). Such a pair would
+ * share one page, so it is an error, whichever languages show them.
+ * @param {Object[]} roots From buildTree
+ * @param {string} root The find folder, to name the fragments
+ * @returns {string[]}
+ */
+export function sameAddress(roots, root) {
+  const errors = [];
+  const visit = (items, parentAddress) => {
+    const byPart = new Map();
+    items.forEach((item) => {
+      const address = `${parentAddress}/${urlPart(item)}`;
+      if (byPart.has(address)) {
+        errors.push(`pageName "${urlPart(item)}" is used twice under ${parentAddress || '/'}: ${root}${byPart.get(address).key} and ${root}${item.key}. Give one of them another pageName`);
+      } else byPart.set(address, item);
+      visit(item.children, address);
+    });
+  };
+  visit(roots, '');
+  return errors;
+}
+
+/**
+ * Builds every language's rows from the fragments.
+ * @param {Fragment[]} fragments
+ * @param {{root: string, modelPrefix?: string, findFolder?: string, languages: Object[]}} settings
+ *   From languages.json
+ * @returns {{sheets: Map<string, Object[]>, report: Object}}
+ */
+export function buildSheets(fragments, settings) {
+  const {
+    items, skipped, errors, regions,
+  } = byPath(fragments, settings);
+  const { roots, problems } = buildTree(items);
+  errors.push(...sameAddress(roots, settings.root));
+  const sheets = new Map();
+  const report = {
+    skipped, problems, errors, regions, languages: {},
+  };
+  settings.languages.forEach((language) => {
+    const result = languageRows(roots, language, settings.findFolder);
+    sheets.set(language.site, result.rows);
+    report.languages[language.site] = {
+      rows: result.rows.length,
+      pages: result.rows.filter((r) => PAGE_TYPES.includes(r.type)).length,
+      hidden: result.hidden,
+      fallbacks: result.fallbacks,
+    };
+  });
+  return { sheets, report };
+}
+
+/**
+ * What changed between the published rows and the new ones: page addresses to preview and
+ * publish (new or changed rows), and page addresses to unpublish (gone). A changed region or
+ * country row has no page, but its pages below don't change either (they don't show its name).
+ * @param {Object[]} before The published sheet's rows (empty the first time)
+ * @param {Object[]} after
+ * @param {boolean} [all] Every page of `after`, changed or not (after a template change)
+ * @returns {{publish: string[], unpublish: string[], added: string[], changed: string[],
+ *   removed: string[]}}
+ */
+export function diffRows(before, after, all = false) {
+  const old = new Map(before.map((row) => [row.path, row]));
+  const now = new Map(after.map((row) => [row.path, row]));
+  const same = (a, b) => COLUMNS.every((c) => text(a[c]) === text(b[c]));
+  const added = after.filter((r) => !old.has(r.path)).map((r) => r.path);
+  const changed = after
+    .filter((r) => old.has(r.path) && !same(old.get(r.path), r))
+    .map((r) => r.path);
+  const removed = before.filter((r) => !now.has(r.path)).map((r) => r.path);
+  const isPage = (path, map) => PAGE_TYPES.includes(map.get(path)?.type);
+  const publish = (all ? after.map((r) => r.path) : [...added, ...changed])
+    .filter((p) => isPage(p, now));
+  const unpublish = removed.filter((p) => isPage(p, old));
+  return {
+    publish, unpublish, added, changed, removed,
+  };
+}

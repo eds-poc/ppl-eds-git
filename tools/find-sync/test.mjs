@@ -1,0 +1,323 @@
+#!/usr/bin/env node
+/* eslint-disable no-console */
+/*
+ * Local tests of the build (no network): the trial seed gives the expected sheets
+ * (test/expected/<language>.json, the published sheets of the trial), the hide rules work, and a
+ * locations CSV is read, checked and planned against the fragments.
+ * Nothing is read from or written to AEM.
+ *
+ *   node tools/find-sync/test.mjs
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildSheets, COLUMNS, PAGE_TYPES } from './lib/build.mjs';
+import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
+import { fieldName } from './lib/models.mjs';
+import {
+  csvColumns, csvToItems, fragmentsToItems, itemsToCsv, parseCsv, toCsv,
+} from './lib/csv.mjs';
+import { importPlan, unneededFolders } from './lib/import.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+if (process.argv.length > 2) throw new Error(`Unknown option ${process.argv[2]}`);
+const read = (file) => JSON.parse(readFileSync(join(here, file), 'utf8'));
+const settings = read('languages.json');
+const definitions = read('models.json');
+const seed = read('seed/trial.json');
+const sites = settings.languages.map((l) => l.site);
+const expected = new Map(sites.map((site) => [site, read(`test/expected/${site}.json`)]));
+
+const fragments = seedFragments(seed, settings);
+const build = (list = fragments, own = settings) => buildSheets(list, own);
+const clean = (rows) => rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, String(r[c] ?? '')])));
+// a copy of the fragments with one fragment's fields changed (found by its path's end)
+const edit = (end, change) => fragments.map((f) => (f.path.endsWith(end)
+  ? { ...f, fields: change({ ...f.fields }) } : f));
+// Beijing: the city, its 2 airports and 4 lounges
+const BEIJING = '/china-regions/mainland-china/beijing';
+const beijing = (rows) => rows.filter((r) => r.path.includes('/beijing/') || r.path.endsWith('/beijing'));
+const same = (result, site) => {
+  assert.deepEqual(clean(result.sheets.get(site)), expected.get(site), site);
+};
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed += 1;
+  console.log(`ok   ${name}`);
+}
+
+test('the trial gives the expected sheets: 48 rows, 42 pages per language', () => {
+  const result = build();
+  assert.deepEqual([...result.report.problems, ...result.report.errors], []);
+  assert.deepEqual(result.report.regions, ['asia', 'china-regions']);
+  sites.forEach((site) => {
+    same(result, site);
+    assert.equal(result.sheets.get(site).filter((r) => PAGE_TYPES.includes(r.type)).length, 42);
+  });
+});
+
+test('the seed creates 48 fragments in 25 folders, every value in a model field', () => {
+  const models = {};
+  definitions.models.forEach((m) => {
+    models[m.technicalName.split('-').pop()] = { id: m.technicalName, fields: m.fields };
+  });
+  const { folders, fragments: requests } = seedRequests(seed, settings, models);
+  assert.equal(requests.length, 48);
+  assert.equal(folders.length, 25);
+  assert.ok(requests.some((r) => r.name === 'hong-kong-country'));
+  const valued = fragments.reduce((n, f) => n + Object.values(f.fields).filter((v) => v !== '').length, 0);
+  assert.equal(requests.reduce((n, r) => n + r.fields.length, 0), valued);
+});
+
+test('a fragment of another model (e.g. the older find-*) is an error', () => {
+  const result = build(fragments.map((f, i) => (i === 3 ? { ...f, model: 'find-city' } : f)));
+  assert.equal(result.report.errors.length, 1);
+  assert.match(result.report.errors[0], /needs a location-\* model/);
+});
+
+test('Active off hides an item and everything under it in every language', () => {
+  const result = build(edit('/beijing/beijing', (f) => ({ ...f, active: false })));
+  sites.forEach((site) => {
+    assert.equal(beijing(result.sheets.get(site)).length, 0, site);
+    assert.equal(result.sheets.get(site).length, 48 - 7, site);
+  });
+});
+
+test('Show off on the English tab hides it in English only', () => {
+  const result = build(edit('/beijing/beijing', (f) => ({ ...f, show: false })));
+  assert.equal(beijing(result.sheets.get('en-uk')).length, 0);
+  assert.equal(result.sheets.get('en-uk').length, 41);
+  sites.filter((s) => s !== 'en-uk').forEach((site) => same(result, site));
+});
+
+test('Show off on one language tab hides it in that language only', () => {
+  const result = build(edit('/beijing/beijing', (f) => ({ ...f, [fieldName('show', 'zh_cn')]: false })));
+  assert.equal(beijing(result.sheets.get('zh-cn')).length, 0);
+  sites.filter((s) => s !== 'zh-cn').forEach((site) => same(result, site));
+});
+
+test('Show off on a lounge hides only that lounge', () => {
+  const result = build(edit('/v2-china-eastern', (f) => ({ ...f, [fieldName('show', 'ja_jp')]: false })));
+  assert.equal(result.sheets.get('ja-jp').length, 47);
+  assert.ok(!result.sheets.get('ja-jp').some((r) => r.path.endsWith('/v2-china-eastern')));
+  same(result, 'en-uk');
+});
+
+const emptyJa = (f) => {
+  const out = { ...f };
+  ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords'].forEach((n) => delete out[fieldName(n, 'ja_jp')]);
+  return out;
+};
+test('an empty translation falls back to the English text', () => {
+  const result = build(edit('/beijing/beijing', emptyJa));
+  const row = result.sheets.get('ja-jp').find((r) => r.type === 'city' && r.path.endsWith('/beijing'));
+  assert.equal(row.name, 'Beijing (PEK/PKX)');
+  assert.equal(row.title, 'Beijing (PEK/PKX) (PKX) | Plaza Premium Lounge');
+  assert.deepEqual(result.report.languages['ja-jp'].fallbacks, [`${BEIJING}/beijing`]);
+  assert.equal(result.sheets.get('ja-jp').length, 48);
+});
+
+test('an empty translation is hidden with the hide rule', () => {
+  const own = {
+    ...settings,
+    languages: settings.languages.map((l) => (l.site === 'ja-jp' ? { ...l, missing: 'hide' } : l)),
+  };
+  const result = build(edit('/beijing/beijing', emptyJa), own);
+  assert.equal(beijing(result.sheets.get('ja-jp')).length, 0);
+  same(result, 'en-uk');
+});
+
+test('an empty display name falls back per field (SEO title kept)', () => {
+  const result = build(edit('/beijing/beijing', (f) => ({ ...f, [fieldName('displayName', 'pt_br')]: '' })));
+  const row = result.sheets.get('pt-br').find((r) => r.type === 'city' && r.path.endsWith('/beijing'));
+  assert.equal(row.name, 'Beijing (PEK/PKX)');
+  assert.equal(row.title, 'Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge');
+});
+
+test('a region, country or city pageName is its part of the address (and its children\'s)', () => {
+  const result = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, pageName: 'peking' })));
+  const rows = result.sheets.get('en-uk');
+  const city = rows.find((r) => r.type === 'city' && r.code === '' && r.cityCode === 'CNPEK');
+  assert.equal(city.path, '/en-uk/find/china-regions/mainland-china/peking');
+  assert.ok(rows.filter((r) => r.parent === city.path).length > 0);
+  assert.equal(rows.filter((r) => /\/beijing(\/|$)/.test(r.path)).length, 0);
+});
+
+test('the same pageName under one parent stops the sync; under different parents it is fine', () => {
+  // two cities in Mainland China with the address of Beijing
+  const twice = edit('/mainland-china/shanghai/shanghai', (f) => ({ ...f, pageName: 'beijing' }));
+  const errors = build(twice).report.errors.join(' | ');
+  assert.match(errors, /pageName "beijing" is used twice under \/china-regions\/mainland-china/);
+  assert.match(errors, /beijing\/beijing and .*shanghai\/shanghai/);
+  // one lounge pageName at two airports, one airport pageName in two cities
+  const lounges = fragments.filter((f) => f.model.endsWith('lounge'));
+  const airports = fragments.filter((f) => f.model.endsWith('airport'));
+  const [a, b] = [lounges[0], lounges.find((f) => dirname(f.path) !== dirname(lounges[0].path))];
+  const otherCity = airports.find((f) => !f.path.startsWith(dirname(dirname(airports[0].path))));
+  const repeats = fragments.map((f) => {
+    if (f === b) return { ...f, fields: { ...f.fields, pageName: a.fields.pageName } };
+    if (f === otherCity) {
+      return { ...f, fields: { ...f.fields, pageName: airports[0].fields.pageName } };
+    }
+    return f;
+  });
+  const result = build(repeats);
+  assert.deepEqual(result.report.errors, []);
+  const paths = result.sheets.get('en-uk').map((r) => r.path);
+  assert.equal(paths.filter((p) => p.endsWith(`/${a.fields.pageName}`)).length, 2);
+  assert.equal(paths.filter((p) => p.endsWith(`/${airports[0].fields.pageName}`)).length, 2);
+});
+
+// the CSV tests: the trial as a CSV (parsed back from its text, as a file would be)
+const trialCsv = parseCsv(toCsv(itemsToCsv(seed.items, settings)));
+const header = trialCsv[0];
+const at = (name) => header.indexOf(name);
+const withRows = (change) => {
+  const rows = trialCsv.map((r) => [...r]);
+  change(rows);
+  return rows;
+};
+const problemsOf = (rows) => csvToItems(rows, settings).problems;
+const cityRow = (rows, city) => rows.find((r) => r[at('city')] === city && !r[at('airport')]);
+const models = {};
+definitions.models.forEach((m) => {
+  models[m.technicalName.split('-').pop()] = { id: m.technicalName, fields: m.fields };
+});
+// the trial's fragments as Author lists them (id, English title, draft)
+const onAuthor = fragments.map((f, i) => ({
+  ...f, id: `id-${i}`, title: titleOf(seed.items[i], settings), status: 'DRAFT',
+}));
+
+test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets', () => {
+  assert.equal(header.length, 35);
+  assert.deepEqual(header, csvColumns(settings));
+  const { items, problems } = csvToItems(trialCsv, settings);
+  assert.deepEqual(problems, []);
+  assert.equal(items.length, 48);
+  const result = build(seedFragments({ items }, settings));
+  sites.forEach((site) => same(result, site));
+});
+
+test('fragments → CSV → fragments gives the same values', () => {
+  const items = fragmentsToItems(onAuthor, settings);
+  const back = csvToItems(parseCsv(toCsv(itemsToCsv(items, settings))), settings);
+  assert.deepEqual(back.problems, []);
+  // the values that are set, in name order
+  const set = (fields) => Object.keys(fields).sort().filter((k) => fields[k] !== '')
+    .map((k) => `${k}=${fields[k]}`)
+    .join('|');
+  const values = (list) => list.map((f) => `${f.path} ${set(f.fields)}`).sort();
+  assert.deepEqual(values(seedFragments({ items: back.items }, settings)), values(fragments));
+});
+
+test('the CSV reads quotes, commas, line breaks, CRLF and an Excel byte-order mark', () => {
+  const text = '\uFEFFa,b\r\n"x, ""y""","line 1\nline 2"\r\n\r\n';
+  assert.deepEqual(parseCsv(text), [['a', 'b'], ['x, "y"', 'line 1\nline 2']]);
+});
+
+test('CSV checks: columns, places, codes, values and parents', () => {
+  const cases = [
+    [(r) => { r[0] = r[0].filter((c) => c !== 'ja-jp name'); }, /missing columns: ja-jp name/],
+    [(r) => { r[0].push('extra'); r.slice(1).forEach((x) => x.push('')); }, /unknown columns: extra/],
+    [(r) => { cityRow(r, 'bangkok')[at('country')] = ''; }, /country empty, but a later column/],
+    [(r) => { cityRow(r, 'bangkok')[at('city')] = 'Bang Kok'; }, /lower-case letters/],
+    [(r) => { r.push([...cityRow(r, 'bangkok')]); }, /also on row/],
+    [(r) => { cityRow(r, 'bangkok')[at('code')] = ''; }, /code \(the city code\) is empty/],
+    [(r) => { cityRow(r, 'bangkok')[at('page name')] = 'Bang Kok'; }, /page name "Bang Kok": use lower-case/],
+    [(r) => { cityRow(r, 'bangkok')[at('page name')] = 'phuket'; }, /page name "phuket" is also on row \d+, under the same parent/],
+    [(r) => { cityRow(r, 'bangkok')[at('icon')] = 'train'; }, /icon "train" must be one of/],
+    [(r) => { r[1][at('icon')] = 'none'; }, /icon is only for city rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('order')] = 'first'; }, /order "first" is not a number/],
+    [(r) => { cityRow(r, 'bangkok')[at('zh-cn show')] = 'maybe'; }, /must be yes, no or empty/],
+    [(r) => { r[1][at('en-uk seo title')] = 'x'; }, /only for city, airport and lounge rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('en-uk seo keywords')] = 'x'; }, /only for lounge rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('en-uk name')] = ''; }, /"en-uk name" is empty/],
+    [(r) => { r.splice(r.indexOf(cityRow(r, 'bangkok')), 1); }, /no row for its city \(asia\/thailand\/bangkok\)/],
+    [(r) => {
+      const lounge = r.slice(1).find((x) => x[at('lounge')]);
+      lounge[at('lounge')] = lounge[at('airport')];
+    }, /has its airport's name/],
+  ];
+  cases.forEach(([change, expect]) => {
+    const problems = problemsOf(withRows(change));
+    assert.ok(problems.some((p) => expect.test(p)), `${expect}: ${problems.join(' | ') || 'no problem'}`);
+  });
+  // a page name of its own; an empty one (or no column, as in older files) is the place value
+  const own = csvToItems(withRows((r) => { cityRow(r, 'bangkok')[at('page name')] = 'bangkok-city'; }), settings);
+  assert.equal(own.items.find((i) => i.key === 'asia/thailand/bangkok/bangkok').shared.pageName, 'bangkok-city');
+  const older = csvToItems(withRows((r) => {
+    const col = at('page name');
+    r.forEach((x) => x.splice(col, 1));
+  }), settings);
+  assert.deepEqual(older.problems, []);
+  assert.equal(older.items.find((i) => i.key === 'asia/thailand/bangkok/bangkok').shared.pageName, 'bangkok');
+  // one lounge page name at two airports is fine
+  const pairs = withRows((r) => {
+    const lounges = r.slice(1).filter((x) => x[at('lounge')]);
+    const other = lounges.find((x) => x[at('airport')] !== lounges[0][at('airport')]);
+    other[at('page name')] = lounges[0][at('page name')];
+  });
+  assert.deepEqual(problemsOf(pairs), []);
+  // yes/no spellings, and an empty cell is yes
+  const { items } = csvToItems(withRows((r) => {
+    cityRow(r, 'bangkok')[at('active')] = 'N';
+    cityRow(r, 'bangkok')[at('ja-jp show')] = 'false';
+    cityRow(r, 'shanghai')[at('active')] = '';
+  }), settings);
+  const bangkok = items.find((i) => i.key === 'asia/thailand/bangkok/bangkok');
+  assert.equal(bangkok.active, false);
+  assert.deepEqual(bangkok.show, { 'ja-jp': false });
+  assert.equal(items.find((i) => i.key.endsWith('/shanghai/shanghai')).active, undefined);
+});
+
+test('import plan: the same CSV changes nothing', () => {
+  const plan = importPlan(csvToItems(trialCsv, settings).items, onAuthor, settings, models);
+  assert.deepEqual([plan.create.length, plan.update.length, plan.remove.length, plan.same,
+    plan.errors.length], [0, 0, 0, 48, 0]);
+});
+
+test('import plan: create, overwrite (empty cells clear fields) and delete', () => {
+  const rows = withRows((r) => {
+    cityRow(r, 'bangkok')[at('en-uk seo description')] = '';
+    // the Don Mueang airport and its lounges go
+    r.filter((x) => x[at('airport')] === 'don-mueang-international-airport')
+      .forEach((x) => r.splice(r.indexOf(x), 1));
+    const row = header.map(() => '');
+    Object.entries({
+      region: 'asia', country: 'thailand', city: 'chiang-mai', code: 'THCNX', 'en-uk name': 'Chiang Mai',
+    }).forEach(([k, v]) => { row[at(k)] = v; });
+    r.push(row);
+  });
+  const { items, problems } = csvToItems(rows, settings);
+  assert.deepEqual(problems, []);
+  const plan = importPlan(items, onAuthor, settings, models);
+  assert.deepEqual(plan.errors, []);
+  assert.deepEqual(plan.create.map((b) => `${b.parentPath}/${b.name}`), ['/ppl-eds/find/asia/thailand/chiang-mai/chiang-mai']);
+  assert.equal(plan.update.length, 1);
+  assert.deepEqual(plan.update[0].emptied, ['seoDescription']);
+  const field = plan.update[0].body.fields.find((f) => f.name === 'seoDescription');
+  assert.deepEqual(field.values, []);
+  assert.equal(plan.update[0].body.fields.length, models.city.fields.length);
+  assert.ok(plan.remove.length >= 2 && plan.remove.every((f) => f.path.includes('/don-mueang-')));
+  assert.deepEqual(
+    unneededFolders(plan.remove, plan.folders, settings.root),
+    [`${settings.root}/asia/thailand/bangkok/don-mueang-international-airport`],
+  );
+});
+
+test('import plan: a published fragment to delete, or two fragments at one place, stop it', () => {
+  const rows = withRows((r) => {
+    r.splice(r.indexOf(r.slice(1).find((x) => x[at('lounge')])), 1);
+  });
+  const { items } = csvToItems(rows, settings);
+  const published = onAuthor.map((f) => ({ ...f, status: 'PUBLISHED' }));
+  assert.ok(importPlan(items, published, settings, models).errors.some((e) => /unpublish it/.test(e)));
+  const twice = [...onAuthor, { ...onAuthor[0], path: `${onAuthor[0].path}-copy`, id: 'x' }];
+  assert.ok(importPlan(csvToItems(trialCsv, settings).items, twice, settings, models)
+    .errors.some((e) => /Two fragments/.test(e)));
+});
+
+console.log(`\n${passed} passed`);

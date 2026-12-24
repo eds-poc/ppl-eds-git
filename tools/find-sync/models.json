@@ -1,0 +1,927 @@
+{
+  "configurationFolder": "/conf/ppl-eds-git",
+  "status": "enabled",
+  "models": [
+    {
+      "name": "Location: Region",
+      "technicalName": "location-region",
+      "description": "One region of the Locations menu: the Details tab for the shared values, one tab per language for its text.",
+      "fields": [
+        {
+          "name": "regionCode",
+          "type": "text",
+          "label": "Region code",
+          "description": "e.g. AP.",
+          "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by name in each language."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in every language."
+        },
+        {
+          "type": "boolean",
+          "name": "show",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in English only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Asia Pacific.",
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_cn",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 简体中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Asia Pacific. Empty: the English text is used.",
+          "name": "displayName_zh_cn"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_hk",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 繁體中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Asia Pacific. Empty: the English text is used.",
+          "name": "displayName_zh_hk"
+        },
+        {
+          "type": "boolean",
+          "name": "show_ja_jp",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 日本語 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Asia Pacific. Empty: the English text is used.",
+          "name": "displayName_ja_jp"
+        },
+        {
+          "type": "boolean",
+          "name": "show_pt_br",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in Português only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Asia Pacific. Empty: the English text is used.",
+          "name": "displayName_pt_br"
+        }
+      ],
+      "tabs": [
+        {
+          "node": "tab-details",
+          "label": "Details",
+          "before": "regionCode"
+        },
+        {
+          "node": "tab-en-uk",
+          "label": "English",
+          "before": "show"
+        },
+        {
+          "node": "tab-zh-cn",
+          "label": "简体中文",
+          "before": "show_zh_cn"
+        },
+        {
+          "node": "tab-zh-hk",
+          "label": "繁體中文",
+          "before": "show_zh_hk"
+        },
+        {
+          "node": "tab-ja-jp",
+          "label": "日本語",
+          "before": "show_ja_jp"
+        },
+        {
+          "node": "tab-pt-br",
+          "label": "Português",
+          "before": "show_pt_br"
+        }
+      ]
+    },
+    {
+      "name": "Location: Country",
+      "technicalName": "location-country",
+      "description": "One country of the Locations menu: the Details tab for the shared values, one tab per language for its text.",
+      "fields": [
+        {
+          "name": "countryCode",
+          "type": "text",
+          "label": "Country code",
+          "description": "e.g. TH.",
+          "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by name in each language."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in every language."
+        },
+        {
+          "type": "boolean",
+          "name": "show",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in English only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Chinese Mainland.",
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_cn",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 简体中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Chinese Mainland. Empty: the English text is used.",
+          "name": "displayName_zh_cn"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_hk",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 繁體中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Chinese Mainland. Empty: the English text is used.",
+          "name": "displayName_zh_hk"
+        },
+        {
+          "type": "boolean",
+          "name": "show_ja_jp",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 日本語 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Chinese Mainland. Empty: the English text is used.",
+          "name": "displayName_ja_jp"
+        },
+        {
+          "type": "boolean",
+          "name": "show_pt_br",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in Português only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the Locations menu, e.g. Chinese Mainland. Empty: the English text is used.",
+          "name": "displayName_pt_br"
+        }
+      ],
+      "tabs": [
+        {
+          "node": "tab-details",
+          "label": "Details",
+          "before": "countryCode"
+        },
+        {
+          "node": "tab-en-uk",
+          "label": "English",
+          "before": "show"
+        },
+        {
+          "node": "tab-zh-cn",
+          "label": "简体中文",
+          "before": "show_zh_cn"
+        },
+        {
+          "node": "tab-zh-hk",
+          "label": "繁體中文",
+          "before": "show_zh_hk"
+        },
+        {
+          "node": "tab-ja-jp",
+          "label": "日本語",
+          "before": "show_ja_jp"
+        },
+        {
+          "node": "tab-pt-br",
+          "label": "Português",
+          "before": "show_pt_br"
+        }
+      ]
+    },
+    {
+      "name": "Location: City",
+      "technicalName": "location-city",
+      "description": "One city of the Locations menu: the Details tab for the shared values, one tab per language for its text.",
+      "fields": [
+        {
+          "name": "cityCode",
+          "type": "text",
+          "label": "City code",
+          "description": "The properties service city code, e.g. THBKK.",
+          "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "icon",
+          "type": "enumeration",
+          "label": "Icon",
+          "hint": "select",
+          "defaultValue": "none",
+          "values": [
+            {
+              "key": "None",
+              "value": "none"
+            },
+            {
+              "key": "Railway lounge",
+              "value": "railway-lounge"
+            },
+            {
+              "key": "Airport dining",
+              "value": "airport-dining"
+            }
+          ],
+          "description": "The badge after the city in the Locations menu."
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by name in each language."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in every language."
+        },
+        {
+          "type": "boolean",
+          "name": "show",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in English only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing (PEK/PKX).",
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "Optional page title; without one, the language's \"Lounges in {name}\" wording.",
+          "name": "seoTitle"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results.",
+          "name": "seoDescription"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_cn",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 简体中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing (PEK/PKX). Empty: the English text is used.",
+          "name": "displayName_zh_cn"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "Optional page title; without one, the language's \"Lounges in {name}\" wording. Empty: the English text is used.",
+          "name": "seoTitle_zh_cn"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_cn"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_hk",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 繁體中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing (PEK/PKX). Empty: the English text is used.",
+          "name": "displayName_zh_hk"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "Optional page title; without one, the language's \"Lounges in {name}\" wording. Empty: the English text is used.",
+          "name": "seoTitle_zh_hk"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_hk"
+        },
+        {
+          "type": "boolean",
+          "name": "show_ja_jp",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 日本語 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing (PEK/PKX). Empty: the English text is used.",
+          "name": "displayName_ja_jp"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "Optional page title; without one, the language's \"Lounges in {name}\" wording. Empty: the English text is used.",
+          "name": "seoTitle_ja_jp"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_ja_jp"
+        },
+        {
+          "type": "boolean",
+          "name": "show_pt_br",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in Português only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing (PEK/PKX). Empty: the English text is used.",
+          "name": "displayName_pt_br"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "Optional page title; without one, the language's \"Lounges in {name}\" wording. Empty: the English text is used.",
+          "name": "seoTitle_pt_br"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_pt_br"
+        }
+      ],
+      "tabs": [
+        {
+          "node": "tab-details",
+          "label": "Details",
+          "before": "cityCode"
+        },
+        {
+          "node": "tab-en-uk",
+          "label": "English",
+          "before": "show"
+        },
+        {
+          "node": "tab-zh-cn",
+          "label": "简体中文",
+          "before": "show_zh_cn"
+        },
+        {
+          "node": "tab-zh-hk",
+          "label": "繁體中文",
+          "before": "show_zh_hk"
+        },
+        {
+          "node": "tab-ja-jp",
+          "label": "日本語",
+          "before": "show_ja_jp"
+        },
+        {
+          "node": "tab-pt-br",
+          "label": "Português",
+          "before": "show_pt_br"
+        }
+      ]
+    },
+    {
+      "name": "Location: Airport",
+      "technicalName": "location-airport",
+      "description": "One airport of the Locations menu: the Details tab for the shared values, one tab per language for its text.",
+      "fields": [
+        {
+          "name": "iataCode",
+          "type": "text",
+          "label": "IATA code",
+          "description": "e.g. BKK.",
+          "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by name in each language."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in every language."
+        },
+        {
+          "type": "boolean",
+          "name": "show",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in English only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing Capital International Airport (PEK).",
+          "name": "displayName",
+          "required": true
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results); without one, the display name.",
+          "name": "seoTitle"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results.",
+          "name": "seoDescription"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_cn",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 简体中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing Capital International Airport (PEK). Empty: the English text is used.",
+          "name": "displayName_zh_cn"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results); without one, the display name. Empty: the English text is used.",
+          "name": "seoTitle_zh_cn"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_cn"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_hk",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 繁體中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing Capital International Airport (PEK). Empty: the English text is used.",
+          "name": "displayName_zh_hk"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results); without one, the display name. Empty: the English text is used.",
+          "name": "seoTitle_zh_hk"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_hk"
+        },
+        {
+          "type": "boolean",
+          "name": "show_ja_jp",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 日本語 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing Capital International Airport (PEK). Empty: the English text is used.",
+          "name": "displayName_ja_jp"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results); without one, the display name. Empty: the English text is used.",
+          "name": "seoTitle_ja_jp"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_ja_jp"
+        },
+        {
+          "type": "boolean",
+          "name": "show_pt_br",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in Português only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "The name in the menu and on the page, e.g. Beijing Capital International Airport (PEK). Empty: the English text is used.",
+          "name": "displayName_pt_br"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results); without one, the display name. Empty: the English text is used.",
+          "name": "seoTitle_pt_br"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_pt_br"
+        }
+      ],
+      "tabs": [
+        {
+          "node": "tab-details",
+          "label": "Details",
+          "before": "iataCode"
+        },
+        {
+          "node": "tab-en-uk",
+          "label": "English",
+          "before": "show"
+        },
+        {
+          "node": "tab-zh-cn",
+          "label": "简体中文",
+          "before": "show_zh_cn"
+        },
+        {
+          "node": "tab-zh-hk",
+          "label": "繁體中文",
+          "before": "show_zh_hk"
+        },
+        {
+          "node": "tab-ja-jp",
+          "label": "日本語",
+          "before": "show_ja_jp"
+        },
+        {
+          "node": "tab-pt-br",
+          "label": "Português",
+          "before": "show_pt_br"
+        }
+      ]
+    },
+    {
+      "name": "Location: Lounge",
+      "technicalName": "location-lounge",
+      "description": "One lounge of the Locations menu: the Details tab for the shared values, one tab per language for its text.",
+      "fields": [
+        {
+          "name": "propertyCode",
+          "type": "text",
+          "label": "Property code",
+          "description": "The properties service property code, e.g. PRPRTY976.",
+          "required": true
+        },
+        {
+          "name": "pageName",
+          "type": "text",
+          "label": "pageName",
+          "required": true,
+          "validationType": "custom",
+          "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
+          "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "order",
+          "type": "number",
+          "label": "Order",
+          "description": "Optional. Lower numbers come first; without one, items sort by name in each language."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Active",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in every language."
+        },
+        {
+          "type": "boolean",
+          "name": "show",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in English only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "Optional: the lounge page shows the name from the properties service.",
+          "name": "displayName"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results).",
+          "name": "seoTitle"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results.",
+          "name": "seoDescription"
+        },
+        {
+          "type": "text",
+          "label": "SEO keywords",
+          "description": "Optional meta keywords.",
+          "name": "seoKeywords"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_cn",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 简体中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "Optional: the lounge page shows the name from the properties service. Empty: the English text is used.",
+          "name": "displayName_zh_cn"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results). Empty: the English text is used.",
+          "name": "seoTitle_zh_cn"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_cn"
+        },
+        {
+          "type": "text",
+          "label": "SEO keywords",
+          "description": "Optional meta keywords. Empty: the English text is used.",
+          "name": "seoKeywords_zh_cn"
+        },
+        {
+          "type": "boolean",
+          "name": "show_zh_hk",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 繁體中文 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "Optional: the lounge page shows the name from the properties service. Empty: the English text is used.",
+          "name": "displayName_zh_hk"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results). Empty: the English text is used.",
+          "name": "seoTitle_zh_hk"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_zh_hk"
+        },
+        {
+          "type": "text",
+          "label": "SEO keywords",
+          "description": "Optional meta keywords. Empty: the English text is used.",
+          "name": "seoKeywords_zh_hk"
+        },
+        {
+          "type": "boolean",
+          "name": "show_ja_jp",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in 日本語 only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "Optional: the lounge page shows the name from the properties service. Empty: the English text is used.",
+          "name": "displayName_ja_jp"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results). Empty: the English text is used.",
+          "name": "seoTitle_ja_jp"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_ja_jp"
+        },
+        {
+          "type": "text",
+          "label": "SEO keywords",
+          "description": "Optional meta keywords. Empty: the English text is used.",
+          "name": "seoKeywords_ja_jp"
+        },
+        {
+          "type": "boolean",
+          "name": "show_pt_br",
+          "label": "Show in this language",
+          "defaultValue": true,
+          "description": "Off hides this item and everything under it in Português only."
+        },
+        {
+          "type": "text",
+          "label": "Display name",
+          "description": "Optional: the lounge page shows the name from the properties service. Empty: the English text is used.",
+          "name": "displayName_pt_br"
+        },
+        {
+          "type": "text",
+          "label": "SEO title",
+          "description": "The page title (browser tab, search results). Empty: the English text is used.",
+          "name": "seoTitle_pt_br"
+        },
+        {
+          "type": "long-text",
+          "mimeType": "text/plain",
+          "label": "SEO description",
+          "description": "The page description for search results. Empty: the English text is used.",
+          "name": "seoDescription_pt_br"
+        },
+        {
+          "type": "text",
+          "label": "SEO keywords",
+          "description": "Optional meta keywords. Empty: the English text is used.",
+          "name": "seoKeywords_pt_br"
+        }
+      ],
+      "tabs": [
+        {
+          "node": "tab-details",
+          "label": "Details",
+          "before": "propertyCode"
+        },
+        {
+          "node": "tab-en-uk",
+          "label": "English",
+          "before": "show"
+        },
+        {
+          "node": "tab-zh-cn",
+          "label": "简体中文",
+          "before": "show_zh_cn"
+        },
+        {
+          "node": "tab-zh-hk",
+          "label": "繁體中文",
+          "before": "show_zh_hk"
+        },
+        {
+          "node": "tab-ja-jp",
+          "label": "日本語",
+          "before": "show_ja_jp"
+        },
+        {
+          "node": "tab-pt-br",
+          "label": "Português",
+          "before": "show_pt_br"
+        }
+      ]
+    }
+  ]
+}

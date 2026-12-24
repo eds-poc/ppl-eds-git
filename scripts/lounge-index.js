@@ -1,20 +1,25 @@
 /*
- * The lounge index: one sheet for the site, `/lounge-index` (read as `/lounge-index.json`), with
- * each lounge's own page: `propertycode` (e.g. PRPRTY816) and `pagename` (or `pageName`), its
- * page's path without a language folder (e.g. /finds/china-regions/hong-kong/hong-kong/
- * hong-kong-international-airport/departures-near-gate-one). A sheet from before, with the path
- * in `url` (or `path`), still works.
+ * The lounge index: each lounge's own page, by property code. Read from two sheets:
+ * - first the lounge rows of the page language's find sheet (`/data/find-locations-<site>`,
+ *   written by the find sync from the location Content Fragments, see scripts/find-locations.js):
+ *   `propertyCode` and `path`;
+ * - then one sheet for the site, `/lounge-index` (read as `/lounge-index.json`): `propertycode`
+ *   (e.g. PRPRTY816) and `pagename` (or `pageName`), its page's path without a language folder
+ *   (e.g. /finds/china-regions/hong-kong/hong-kong/hong-kong-international-airport/
+ *   departures-near-gate-one). A sheet from before, with the path in `url` (or `path`), still
+ *   works.
  *
  * Every language uses that path in its own folder (the lounge pages have the same names in every
  * language): on an /en-uk/ page the lounge links to /en-uk/finds/…, on a /pt-br/ page to
  * /pt-br/finds/…. (A path written with a language folder, or a full address, works too: its
  * folder is replaced by the page's own.)
  *
- * Read once a page, on first use. A sheet that's missing or can't be read gives an empty index (the
- * lounges then link to the lounge template page).
+ * Read once a page, on first use. A sheet that's missing or can't be read adds nothing (lounges
+ * without a page link to the lounge template page).
  */
 import { DEFAULT_SITE, SITES, getSiteFolder } from './i18n.js';
 import { fetchJson } from './utility.js';
+import { readFindLocations } from './find-locations.js';
 
 const TIMEOUT_MS = 8000;
 export const LOUNGE_INDEX_PATH = '/lounge-index.json';
@@ -52,11 +57,17 @@ function toKey(value) {
  */
 export function readLoungeIndex() {
   if (!pending) {
-    pending = fetchJson(LOUNGE_INDEX_PATH, TIMEOUT_MS)
-      .then((json) => {
+    pending = Promise.all([
+      readFindLocations(),
+      fetchJson(LOUNGE_INDEX_PATH, TIMEOUT_MS).catch(() => ({ data: [] })),
+    ])
+      .then(([findRows, json]) => {
         const byCode = new Map();
         const byPath = new Map();
-        (Array.isArray(json?.data) ? json.data : []).forEach((row) => {
+        // the find sheet's lounges first (their pages are built from it), then /lounge-index
+        const lounges = findRows.filter((row) => row.type === 'lounge')
+          .map((row) => ({ pagename: row.path, propertycode: row.propertyCode }));
+        [...lounges, ...(Array.isArray(json?.data) ? json.data : [])].forEach((row) => {
           const key = toKey(row.pagename || row.pageName || row.url || row.path);
           const code = String(row.propertycode || row['property-code'] || '').trim().toUpperCase();
           if (!key || key === '/' || !/^[A-Z0-9]+$/.test(code)) return;

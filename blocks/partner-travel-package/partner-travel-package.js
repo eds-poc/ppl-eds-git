@@ -34,7 +34,10 @@ function buildHeader(cell) {
   let level = 2;
   lines.forEach((line, i) => {
     if (index < 0 || i < index) {
-      header.append(el('p', 'partner-travel-package-eyebrow', textOf(line)));
+      const eyebrow = el('p', 'partner-travel-package-eyebrow', textOf(line));
+      // Universal Editor's header_eyebrow field stays on the element that shows it
+      moveInstrumentation(line, eyebrow);
+      header.append(eyebrow);
     } else if (i === index) {
       level = Number(line.tagName[1]);
       line.classList.add('partner-travel-package-heading');
@@ -60,15 +63,22 @@ function buildHeader(cell) {
  */
 function buildStep(cells, position, titleLevel) {
   const [numberCell, titleCell, descriptionCell] = cells.length >= 3 ? cells : [null, ...cells];
+  // a field Universal Editor instruments shows even when empty, so it can be filled in place
+  const shows = (cell) => cell && (textOf(cell) || cell.hasAttribute('data-aue-prop')
+    || cell.hasAttribute('data-richtext-prop'));
   const step = el('li', 'partner-travel-package-step');
   const number = el('span', 'partner-travel-package-number', (numberCell && textOf(numberCell)) || String(position));
   number.setAttribute('aria-hidden', 'true');
+  if (numberCell) moveInstrumentation(numberCell, number);
   step.append(number);
-  if (titleCell && textOf(titleCell)) {
-    step.append(el(`h${titleLevel}`, 'partner-travel-package-step-title', textOf(titleCell)));
+  if (shows(titleCell)) {
+    const title = el(`h${titleLevel}`, 'partner-travel-package-step-title', textOf(titleCell));
+    moveInstrumentation(titleCell, title);
+    step.append(title);
   }
-  if (descriptionCell && textOf(descriptionCell)) {
+  if (shows(descriptionCell)) {
     const description = el('p', 'partner-travel-package-step-description');
+    moveInstrumentation(descriptionCell, description);
     const paragraphs = [...descriptionCell.querySelectorAll(':scope > p')];
     if (paragraphs.length) {
       paragraphs.forEach((p, i) => {
@@ -92,10 +102,14 @@ export default function decorate(block) {
   const steps = el('ol', 'partner-travel-package-steps');
   let level = 2;
   [...block.querySelectorAll(':scope > div')].forEach((row) => {
-    const cells = [...row.querySelectorAll(':scope > div')].filter((cell) => textOf(cell));
+    // a step added in Universal Editor (an item row) is a step even while empty, with all three
+    // cells in place; otherwise empty cells are left out and an empty row is skipped
+    const item = row.hasAttribute('data-aue-resource');
+    const all = [...row.querySelectorAll(':scope > div')];
+    const cells = item ? all : all.filter((cell) => textOf(cell));
     if (!cells.length) return;
     // a single-cell row before the steps is the header
-    if (cells.length === 1 && !steps.children.length && !children.length) {
+    if (!item && cells.length === 1 && !steps.children.length && !children.length) {
       const built = buildHeader(cells[0]);
       level = built.level;
       children.push(built.header);

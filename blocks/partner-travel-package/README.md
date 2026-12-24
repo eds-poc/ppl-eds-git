@@ -20,6 +20,10 @@ Festival Travel Package"): a white rounded panel with a header and numbered step
 Add or delete step rows to change the number of steps. The step titles are one heading level
 below the section heading.
 
+In Universal Editor, **Add** a Partner Travel Package Step to the block: the new step shows right
+away (numbered in order until a number is set), with its number, title and description to fill in
+on the page.
+
 ## Layout
 
 Mobile first: the steps one under the other, centred. From 768px three steps across, joined by a

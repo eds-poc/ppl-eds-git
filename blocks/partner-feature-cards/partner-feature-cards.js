@@ -23,6 +23,25 @@ function el(tag, className, text) {
 const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim();
 
 /**
+ * A line's text. Universal Editor delivers a text field that starts with a slash (a price label
+ * such as "/ Pass Bundle") as a link to itself, so a lone link whose text is its address is read
+ * back as the text it was.
+ * @param {Element} line
+ * @returns {string}
+ */
+function lineText(line) {
+  const link = line.querySelector(':scope > a:only-child');
+  if (link && textOf(line) === textOf(link) && textOf(link) === link.getAttribute('href')) {
+    try {
+      return decodeURIComponent(link.getAttribute('href')).replace(/\s+/g, ' ').trim();
+    } catch {
+      return textOf(line);
+    }
+  }
+  return textOf(line);
+}
+
+/**
  * The lines of a cell: its paragraphs, headings and list items, or its text split at line
  * breaks when the author typed it without paragraphs.
  * @param {Element} cell
@@ -51,17 +70,19 @@ function buildContent(cell) {
   const index = lines.findIndex((line) => HEADING.test(line.tagName));
   const out = [];
   lines.forEach((line, i) => {
+    let node;
     if (i < index) {
-      out.push(el('p', 'partner-feature-cards-eyebrow', textOf(line)));
+      node = el('p', 'partner-feature-cards-eyebrow', textOf(line));
     } else if (i === index) {
-      const title = el(line.tagName.toLowerCase(), 'partner-feature-cards-title');
-      title.append(...line.childNodes);
-      out.push(title);
+      node = el(line.tagName.toLowerCase(), 'partner-feature-cards-title');
+      node.append(...line.childNodes);
     } else {
-      const description = el('p', 'partner-feature-cards-description');
-      description.append(...line.childNodes);
-      out.push(description);
+      node = el('p', 'partner-feature-cards-description');
+      node.append(...line.childNodes);
     }
+    // Universal Editor's field (e.g. content_title) stays on the element that shows it
+    moveInstrumentation(line, node);
+    out.push(node);
   });
   return out;
 }
@@ -73,7 +94,8 @@ function buildContent(cell) {
  * @returns {HTMLElement|null}
  */
 function buildPrice(cell) {
-  const lines = linesOf(cell).map(textOf);
+  const elements = linesOf(cell);
+  const lines = elements.map(lineText);
   let parts;
   if (lines.length >= 3) {
     parts = lines.slice(0, 3);
@@ -87,7 +109,11 @@ function buildPrice(cell) {
   }
   const price = el('p', 'partner-feature-cards-price');
   ['currency', 'amount', 'label'].forEach((name, i) => {
-    if (parts[i]) price.append(el('span', `partner-feature-cards-${name}`, parts[i]));
+    if (!parts[i]) return;
+    const span = el('span', `partner-feature-cards-${name}`, parts[i]);
+    // one line per part (Universal Editor's price_currency, price_amount, price_label fields)
+    if (elements.length >= 3) moveInstrumentation(elements[i], span);
+    price.append(span);
   });
   return price;
 }
@@ -125,7 +151,9 @@ function buildBenefits(cell) {
 export default function decorate(block) {
   const cards = [...block.querySelectorAll(':scope > div')].map((row) => {
     const [content, price, benefits, badge] = [...row.querySelectorAll(':scope > div')];
-    if (!content || !textOf(row)) return null;
+    // an empty row is skipped, except a card added in Universal Editor (it has to show to be
+    // filled in)
+    if (!row.hasAttribute('data-aue-resource') && (!content || !textOf(row))) return null;
     const card = el('div', 'partner-feature-cards-card');
     moveInstrumentation(row, card);
     if (badge && textOf(badge)) {
@@ -134,12 +162,13 @@ export default function decorate(block) {
       moveInstrumentation(badge, badgeLine);
       card.append(badgeLine);
     }
-    card.append(...buildContent(content));
+    if (content) card.append(...buildContent(content));
     const priceLine = price && buildPrice(price);
     if (priceLine) card.append(priceLine);
     const list = benefits && buildBenefits(benefits);
     if (list) {
-      moveInstrumentation(benefits, list);
+      // the rich text field is on the cell's list in Universal Editor, on the cell otherwise
+      moveInstrumentation(benefits.querySelector(':scope > [data-richtext-prop]') || benefits, list);
       card.append(list);
     }
     return card;

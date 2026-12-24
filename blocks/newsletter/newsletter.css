@@ -130,6 +130,16 @@
   box-shadow: 0 0 0 1px var(--form-on-maroon-error);
 }
 
+/* Universal Editor only: an item with nothing to show yet (a new field or text), a dashed box to
+   select and fill in (the live site has none) */
+.newsletter .form-fields .newsletter-placeholder {
+  padding: var(--spacing-6);
+  border: 2px dashed var(--color-text-inverse);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
 /* the message at the top: white, the text and its close button maroon; after sending, white text */
 .newsletter .form-fields .form-status {
   background-color: var(--color-background);

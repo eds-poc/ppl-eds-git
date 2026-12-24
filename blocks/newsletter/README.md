@@ -32,6 +32,14 @@ The Newsletter table in its own section at the top of `/en-uk/footer`. Each lang
 - **submit**: the button's name (read out by screen readers); it shows as an arrow in the email
   field. **success** / **error**: the messages after sending.
 
+## Universal Editor: adding a field
+
+Add a **Newsletter Field** (or **Newsletter Text**) with the block's **+**. Until it has
+something to show, it is a dashed box in the form: "New field: choose a field and add its
+label", or "New field (email): add its label" once the field is chosen. Select the box and fill in
+its properties. The live site never shows the box. The fields to choose from are the four above
+(`firstName`, `lastName`, `email`, `isAgree`): another field needs code for its key and rules.
+
 ## hide-newsletter: pages without the band
 
 The `hide-newsletter` column of the site's metadata sheet (`/metadata`): `true` on a page's row

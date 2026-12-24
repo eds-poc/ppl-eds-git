@@ -149,16 +149,18 @@ function checkoutUrl() {
   return (getMetadata('cart-checkout-url') || '/{lang}/guest-checkout').replace('{lang}', lang);
 }
 
-// the block library's sample visit (the booking system's cart answer: a lounge at Hong Kong)
+// the sample visit of the block library and the author instance (the booking system's cart
+// answer: a lounge at Hong Kong)
 const LIBRARY_CART = `${window.hlx?.codeBasePath || ''}/blocks/book-your-visit/library-cart.json`;
 
 /**
- * Whether the page is the block library's (authors look at the block there: no cart, nothing
- * saved, no leaving).
+ * Whether the block shows its sample visit: in the block library, and on the AEM author instance
+ * (Universal Editor), where there is no cart and authors look at the block itself. Nothing is read
+ * from or saved to a cart, nothing is tracked and the page doesn't leave.
  * @returns {boolean}
  */
 function inLibrary() {
-  return window.location.pathname.includes('/docs/library/');
+  return isAuthorInstance() || window.location.pathname.includes('/docs/library/');
 }
 
 /**
@@ -498,7 +500,8 @@ export default function decorate(block) {
     return true;
   };
 
-  // the block library: the sample visit (no cart there), nothing read or saved
+  // the block library and the author instance: the sample visit (no cart there), nothing read or
+  // saved
   if (inLibrary()) {
     fetch(LIBRARY_CART)
       .then((resp) => (resp.ok ? resp.json() : null))

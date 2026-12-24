@@ -68,6 +68,22 @@
   min-width: 0;
 }
 
+/* Universal Editor only: the items the form doesn't show (a new field, text or message, and the
+   messages), one dashed line each under the form, to select and fill in */
+.checkout .checkout-editor-items {
+  display: grid;
+  gap: 8px;
+  margin-top: var(--spacing-stack);
+}
+
+.checkout .checkout-editor-item {
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px dashed var(--color-border);
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-xs);
+}
+
 /* the form: its intro (14px, 16px from 768px, 20px under it), the fields (styles/forms.css), the
    boxes and the terms */
 .checkout .checkout-form .form-content {

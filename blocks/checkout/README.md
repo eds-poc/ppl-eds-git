@@ -150,6 +150,15 @@ stays in the form's column, beside the summary).
 - **empty, error:** the summary's text without a cart, and when the cart can't be read.
 - **The summary's own labels** come from the site's cart texts in each language: Date:, Time:, hrs, Guests:, Services:, Service Total, Quantity:, Total, (Includes applicable taxes and fees). They're the same as the mini cart's.
 
+### In Universal Editor
+
+Add a **Checkout Field**, **Checkout Text** or **Checkout Message** to the block. What the form
+doesn't show is listed under the form, one dashed line each, to select and fill in there: a new
+item (still empty), a field without a field chosen or a label, and the messages (the page shows
+them only when they happen, e.g. "Message (empty): Please add item"). A field shows in the form
+once its field and label are set, a text once it has its text. Outside Universal Editor these
+lines don't show.
+
 ## The guest-checkout page
 
 `/{lang}/guest-checkout`, one section, in this order. The texts are each language's own.

@@ -12,7 +12,7 @@ import { refreshCart } from '../../scripts/cart.js';
 import { DEFAULT_SITE, getSiteFolder, translate } from '../../scripts/i18n.js';
 import { trackBeginCheckout } from '../../scripts/mini-cart.js';
 import { isPreview } from '../../scripts/properties.js';
-import { holdLoader } from '../../scripts/scripts.js';
+import { holdLoader, moveInstrumentation } from '../../scripts/scripts.js';
 import prepareFormRows from '../../scripts/form-rows.js';
 
 /*
@@ -112,6 +112,38 @@ function takeTexts(block) {
     }
   });
   return texts;
+}
+
+/**
+ * Universal Editor: the block's items that the form doesn't show, each as a line under the form so
+ * it can be selected and filled in there. That is an item just added (still empty), a field that
+ * isn't one of the form's (no field chosen yet, or no label), and the messages (the form shows
+ * them only when they happen). Only the editor's rows carry `data-aue-resource`; on the live site
+ * there are none, and nothing is shown.
+ * @param {Element[]} rows The block's rows, as authored
+ * @returns {HTMLElement|null}
+ */
+function buildEditorItems(rows) {
+  // (the form keeps the rows it shows: their attributes moved to what was built from them)
+  const left = rows.filter((row) => row.hasAttribute('data-aue-resource'));
+  if (!left.length) return null;
+  const list = el('div', 'checkout-editor-items');
+  left.forEach((row) => {
+    const model = row.getAttribute('data-aue-model');
+    const [first, second] = [...row.children].map((cell) => cell.textContent.trim());
+    let hint;
+    if (model === 'checkout-message') {
+      hint = first ? `Message (${first}): ${second || 'add its text'}` : 'New checkout message: choose a key and add its text';
+    } else if (model === 'checkout-field') {
+      hint = first ? `Checkout field "${first}": add its label` : 'New checkout field: choose a field and add its label';
+    } else {
+      hint = 'New checkout text: add the text';
+    }
+    const line = el('p', 'checkout-editor-item', hint);
+    moveInstrumentation(row, line);
+    list.append(line);
+  });
+  return list;
 }
 
 /**
@@ -271,6 +303,8 @@ export default function decorate(block) {
   };
   if (!getCartId() && leave()) return;
   count += 1;
+  // the rows as authored (Universal Editor: what the form doesn't show stays selectable)
+  const rows = [...block.children];
   const texts = takeTexts(block);
   // Universal Editor's field rows as Document Authoring's (see scripts/form-rows.js)
   const instrument = prepareFormRows(block, FIELDS);
@@ -334,6 +368,8 @@ export default function decorate(block) {
   const bar = el('div', 'checkout-bar');
   const details = el('div', 'checkout-details');
   details.append(form);
+  const editorItems = buildEditorItems(rows);
+  if (editorItems) details.append(editorItems);
   const layout = el('div', 'checkout-layout');
   layout.append(details, summary);
   block.replaceChildren(layout, bar);

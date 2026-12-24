@@ -33,32 +33,19 @@
           ]
         },
         {
-          "component": "text",
+          "component": "aem-tag",
           "valueType": "string",
-          "name": "region",
-          "label": "Region",
-          "description": "Region codes, separated by commas, e.g. EP, IM. At least one of Region, Country, IATA or Property is needed."
-        },
-        {
-          "component": "text",
-          "valueType": "string",
-          "name": "country",
-          "label": "Country",
-          "description": "Two-letter country codes, separated by commas, e.g. IT, GB, IN."
-        },
-        {
-          "component": "text",
-          "valueType": "string",
-          "name": "iata",
-          "label": "IATA",
-          "description": "Airport (or station) codes, separated by commas, e.g. FCO, LHR, BLR."
+          "name": "locations",
+          "label": "Select Location",
+          "rootPath": "/content/cq:tags/find-locations",
+          "description": "Tick any regions, countries, cities, airports or lounges (Find locations). The lounges of every one ticked are shown. At least one location or Property code is needed."
         },
         {
           "component": "text",
           "valueType": "string",
           "name": "property",
           "label": "Property",
-          "description": "Lounge codes, separated by commas, e.g. PRPRTY891, PRPRTY867."
+          "description": "Optional: lounge codes, separated by commas, e.g. PRPRTY891, PRPRTY867."
         },
         {
           "component": "text",

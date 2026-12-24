@@ -60,6 +60,23 @@ export function authorClient(author, { token, log = () => {} } = {}) {
     };
   }
 
+  // a site folder's Property Filter blocks with their location tags (see findPicks)
+  async function picksIn(folder, { model, field }) {
+    const query = new URLSearchParams({
+      path: folder,
+      property: 'model',
+      'property.value': model,
+      'p.limit': '-1',
+      'p.hits': 'selective',
+      'p.properties': `jcr:path ${field}`,
+    });
+    const json = await call(`/bin/querybuilder.json?${query}`);
+    return (json.hits || []).map((hit) => {
+      const value = hit[field];
+      return { path: hit['jcr:path'], tags: [].concat(value ?? []).map(String) };
+    });
+  }
+
   return {
     call,
 
@@ -261,6 +278,90 @@ export function authorClient(author, { token, log = () => {} } = {}) {
       });
       log(`created ${path}`);
       return true;
+    },
+
+    /* ---------- the find location tags (lib/tags.mjs) ---------- */
+
+    /**
+     * Whether the tag namespace is there.
+     * @param {string} root e.g. /content/cq:tags/find-locations
+     * @returns {Promise<boolean>}
+     */
+    async hasTags(root) {
+      return call(`${root}.json`).then(() => true, (e) => (e.status === 404 ? false : Promise.reject(e)));
+    },
+
+    /**
+     * Every tag under the namespace, with its titles and description (QueryBuilder: a tree of
+     * about a thousand tags is too deep and too big for one JSON read).
+     * @param {string} root
+     * @returns {Promise<Object[]>} hits: `jcr:path`, `jcr:title`, `jcr:title.<locale>`, …
+     */
+    async readTags(root) {
+      const query = new URLSearchParams({
+        path: root, type: 'cq:Tag', 'p.limit': '-1', 'p.hits': 'full', 'p.nodedepth': '0',
+      });
+      const json = await call(`/bin/querybuilder.json?${query}`);
+      return (json.hits || []).map((hit) => Object.fromEntries(Object.entries(hit)
+        .filter(([, v]) => typeof v !== 'object' || Array.isArray(v))));
+    },
+
+    /**
+     * Writes a whole tag tree at once (the first run, when the namespace isn't there yet).
+     * @param {string} root e.g. /content/cq:tags/find-locations
+     * @param {Object} content From tags.mjs tagTreeContent
+     */
+    async importTags(root, content) {
+      const parent = root.slice(0, root.lastIndexOf('/'));
+      const form = new FormData();
+      form.set(':operation', 'import');
+      form.set(':contentType', 'json');
+      form.set(':name', root.slice(root.lastIndexOf('/') + 1));
+      form.set(':content', JSON.stringify(content));
+      await call(parent, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+      log(`wrote the tags under ${root}`);
+    },
+
+    /**
+     * Creates a tag, or sets its properties (its parent must be there).
+     * @param {string} path e.g. /content/cq:tags/find-locations/<id>/<id>
+     * @param {Object<string, string>} props
+     */
+    async saveTag(path, props) {
+      if (!/^\/content\/cq:tags\/.+/.test(path)) throw new Error(`Not a tag path: ${path}`);
+      const form = new FormData();
+      form.set('jcr:primaryType', 'cq:Tag');
+      form.set('sling:resourceType', 'cq/tagging/components/tag');
+      Object.entries(props).forEach(([k, v]) => form.set(k, String(v ?? '')));
+      await call(path, { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+      log(`tag ${path}`);
+    },
+
+    /**
+     * Moves a tag with everything under it (AEM's tag command, which keeps the pages' references).
+     * @param {string} from Tag path
+     * @param {string} to Tag path (its parent must be there)
+     */
+    async moveTag(from, to) {
+      const form = new FormData();
+      form.set('cmd', 'moveTag');
+      form.set('path', from);
+      form.set('dest', to);
+      form.set('_charset_', 'utf-8');
+      await call('/bin/tagcommand', { method: 'POST', body: form, headers: { 'CSRF-Token': await csrfToken() } });
+      log(`moved tag ${from} → ${to}`);
+    },
+
+    /**
+     * The blocks that pick locations: each Property Filter block in the site folders with the
+     * tag IDs it stores.
+     * @param {string[]} folders e.g. /content/ppl-eds-git
+     * @param {{model: string, field: string}} block languages.json tagModel and tagField
+     * @returns {Promise<{path: string, tags: string[]}[]>}
+     */
+    async findPicks(folders, { model, field }) {
+      const lists = await Promise.all(folders.map((folder) => picksIn(folder, { model, field })));
+      return lists.flat();
     },
   };
 }

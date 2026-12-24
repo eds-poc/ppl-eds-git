@@ -22,6 +22,7 @@ import { buildSheets, diffRows, LEVELS } from './lib/build.mjs';
 import { csvToItems, decodeCsv, parseCsv } from './lib/csv.mjs';
 import { importPlan, placeLabel, unneededFolders } from './lib/import.mjs';
 import { seedFragments } from './lib/seed.mjs';
+import { pickedFragments } from './lib/tags.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -108,6 +109,14 @@ async function main() {
   folders.forEach((f) => console.log(`  - folder ${f}`));
   if (titles.length) console.log(`Folder titles: ${titles.length}`);
   titles.forEach((t) => console.log(`  ~ ${t.path}: "${t.before}" → "${t.title}"`));
+  if (!local && plan.remove.length) {
+    // a fragment a Property Filter block picked (its location tag) isn't deleted: the block
+    // would lose those lounges without a word. Untick it on those pages first, or keep its row.
+    const picks = await author.findPicks(Object.values(settings.sites).map((s) => s.authorFolder), {
+      model: settings.tagModel, field: settings.tagField,
+    });
+    pickedFragments(plan.remove, picks).forEach((f) => plan.errors.push(`${f.fragment} is picked in Select Location on ${f.pages.join(', ')}: untick it there first, or keep its row`));
+  }
   plan.errors.forEach((e) => console.log(`  ERROR: ${e}`));
   if (plan.errors.length) throw new Error(`Stopped: ${plan.errors.length} error(s); nothing was written`);
 

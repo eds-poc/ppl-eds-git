@@ -25,6 +25,7 @@ export async function main(params) {
     return { statusCode: 200, body: result };
   } catch (error) {
     logger.error(error);
-    return { statusCode: 500, body: { error: error.message } };
+    // `error` makes the activation show as failed
+    return { error: { statusCode: 500, body: { error: error.message } } };
   }
 }

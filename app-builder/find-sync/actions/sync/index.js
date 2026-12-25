@@ -29,11 +29,15 @@ export async function main(params) {
       runId,
       syncSites: () => syncSites(params, { settings, out, saveBackup }),
     });
+    // a round that stopped: its error in the log and the report (the changes stay waiting)
+    result.results.filter((r) => r.error).forEach((r) => out(`\nSTOPPED: ${r.error}`));
     if (result.ran) await files.write(`find-sync/runs/${runId}.txt`, lines.join('\n'));
     const failed = result.results.some((r) => r.error || r.sites?.some((s) => s.failed));
-    return { statusCode: failed ? 500 : 200, body: { runId, ...result } };
+    // `error` makes the activation show as failed (a returned answer alone counts as a success)
+    return failed ? { error: { statusCode: 500, body: { runId, ...result } } }
+      : { statusCode: 200, body: { runId, ...result } };
   } catch (error) {
     logger.error(error);
-    return { statusCode: 500, body: { error: error.message } };
+    return { error: { statusCode: 500, body: { error: error.message } } };
   }
 }

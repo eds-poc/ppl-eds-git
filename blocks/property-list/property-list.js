@@ -1,4 +1,4 @@
-import { loadCSS } from '../../scripts/aem.js';
+import { getMetadata, loadCSS } from '../../scripts/aem.js';
 import {
   PAGE_VIEW, pushEvent, setPageDetails,
 } from '../../scripts/adobe-datalayer.js';
@@ -7,6 +7,7 @@ import {
 } from '../../scripts/gtag-datalayer.js';
 import apiUrl from '../../scripts/endpoints.js';
 import { getLanguage, translate } from '../../scripts/i18n.js';
+import { readFindLocations } from '../../scripts/find-locations.js';
 import { readLoungeIndex } from '../../scripts/lounge-index.js';
 import {
   buildPropertyCard, loadPropertyCardStyles, readListingParams,
@@ -21,6 +22,21 @@ const MOBILE = '(width < 768px)';
 const GROUPS = ['airport', 'service', 'feature'];
 
 let blockCount = 0;
+
+/**
+ * On a find page (built from the find locations sheet, `find-type` in its head): the property
+ * codes of the lounges the page language's sheet shows. A lounge switched off, or hidden in this
+ * language, isn't in the sheet, so the list leaves it out, as the Locations menu does. Null on
+ * other pages, or when the sheet can't be read (then every lounge of the answer is listed).
+ * @returns {Promise<Set<string>|null>}
+ */
+async function findLoungeCodes() {
+  if (!getMetadata('find-type')) return null;
+  const rows = await readFindLocations();
+  const codes = rows.filter((row) => row.type === 'lounge' && row.propertyCode)
+    .map((row) => String(row.propertyCode).trim().toUpperCase());
+  return codes.length ? new Set(codes) : null;
+}
 // the GA4 list the listing's view_item_list named (trackItemList), for its select_item
 let shownList = { id: '', name: '' };
 
@@ -627,11 +643,14 @@ export default async function decorate(block) {
     url.searchParams.set('languageCode', getApiLanguage());
     // the lounges' own pages (the lounge index), for the View links, read meanwhile
     const pages = readLoungeIndex();
+    const shown = findLoungeCodes();
     let items;
     let count;
+    let findCodes;
     try {
       ({ items, count } = await fetchProperties(url.href));
       settings.view.index = await pages;
+      findCodes = await shown;
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('property-list: could not load', url.href, error);
@@ -643,8 +662,10 @@ export default async function decorate(block) {
     if (useUrl) setListingPage((items.find((item) => item.cityName)?.cityName || '').trim());
     // an airport listing page: that airport's (or station's) lounges only, then the city's passes,
     // as the source's airport pages
+    // (on a find page, only the lounges its language's find sheet shows; passes always)
     const properties = items.map(readProperty).filter(Boolean)
-      .filter((p) => !settings.iata || p.pass || p.iata.toUpperCase() === settings.iata);
+      .filter((p) => !settings.iata || p.pass || p.iata.toUpperCase() === settings.iata)
+      .filter((p) => !findCodes || p.pass || findCodes.has(String(p.code).toUpperCase()));
     // (none: nothing at all on a city page; no lounge at the airport on an airport page)
     if (settings.iata ? !properties.some((p) => !p.pass) : !properties.length) {
       let hint = `City code "${city}" returned no lounges.`;

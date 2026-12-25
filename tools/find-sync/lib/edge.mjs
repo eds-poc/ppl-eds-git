@@ -9,16 +9,23 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 /**
  * A client for one Edge Delivery site.
  * @param {{org: string, site: string, ref: string}} site
- * @param {{token?: string, log?: Function}} [options]
+ * @param {{token?: string, contentSourceToken?: string|function(): Promise<string>,
+ *   log?: Function}} [options] contentSourceToken: an AEM Author access token (or a function
+ *   giving one) sent with previews as `x-content-source-authorization`, which Edge Delivery
+ *   passes on when it fetches the sheet from Author (an admin API key carries no AEM sign-in)
  */
-export function edgeClient({ org, site, ref }, { token, log = () => {} } = {}) {
+export function edgeClient({ org, site, ref }, { token, contentSourceToken, log = () => {} } = {}) {
   const auth = token ? { Authorization: `token ${token}` } : {};
   const live = `https://${ref}--${site}--${org}.aem.live`;
+  const sourceAuth = async () => {
+    const value = typeof contentSourceToken === 'function' ? await contentSourceToken() : contentSourceToken;
+    return value ? { 'x-content-source-authorization': `Bearer ${value}` } : {};
+  };
 
-  async function admin(method, path, body) {
+  async function admin(method, path, body, extraHeaders = {}) {
     const resp = await fetch(`${ADMIN}${path}`, {
       method,
-      headers: { ...auth, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...auth, ...extraHeaders, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     const textBody = await resp.text();
@@ -40,7 +47,7 @@ export function edgeClient({ org, site, ref }, { token, log = () => {} } = {}) {
    */
   async function bulk(route, paths, remove = false) {
     if (!paths.length) return { ok: [], failed: [] };
-    const job = await admin('POST', `/${route}/${org}/${site}/${ref}/*`, { paths, forceUpdate: true, ...(remove && { delete: true }) });
+    const job = await admin('POST', `/${route}/${org}/${site}/${ref}/*`, { paths, forceUpdate: true, ...(remove && { delete: true }) }, route === 'preview' && !remove ? await sourceAuth() : {});
     const name = job.job?.name || job.name;
     if (!name) throw new Error(`${route}: no job started`);
     const status = `/job/${org}/${site}/${ref}/${job.job?.topic || route}/${name}`;
@@ -82,7 +89,7 @@ export function edgeClient({ org, site, ref }, { token, log = () => {} } = {}) {
 
     /** Previews then publishes one path (a sheet). */
     async previewAndPublish(path) {
-      await admin('POST', `/preview/${org}/${site}/${ref}${path}`);
+      await admin('POST', `/preview/${org}/${site}/${ref}${path}`, undefined, await sourceAuth());
       await admin('POST', `/live/${org}/${site}/${ref}${path}`);
       log(`previewed and published ${path}`);
     },

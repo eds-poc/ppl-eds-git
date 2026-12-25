@@ -18,8 +18,11 @@ export const PAGE_TYPES = ['city', 'airport', 'lounge'];
 // the sheet's columns, in order
 export const COLUMNS = [
   'type', 'path', 'parent', 'name', 'code', 'iataCode', 'cityCode', 'propertyCode', 'icon',
-  'title', 'description', 'keywords', 'order',
+  'title', 'description', 'keywords', 'order', 'id',
 ];
+// columns no page shows: a change to them alone doesn't republish a page (`id`: the fragment's
+// ID, the name of its location tag, for the Property Filter block)
+export const UNSHOWN_COLUMNS = ['id'];
 const dirname = (path) => path.slice(0, path.lastIndexOf('/')) || '';
 const basename = (path) => path.slice(path.lastIndexOf('/') + 1);
 const text = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -229,6 +232,7 @@ export function languageRows(roots, language, findFolder = 'find') {
       description: own('seoDescription'),
       keywords: item.level === 'lounge' ? own('seoKeywords') : '',
       order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
+      id: text(item.fragment.id).toLowerCase(),
     };
     let ownCity = cityCode;
     if (item.level === 'city') {
@@ -276,7 +280,8 @@ export function sameAddress(roots, root) {
  * @param {Fragment[]} fragments
  * @param {{root: string, modelPrefix?: string, findFolder?: string, languages: Object[]}} settings
  *   From languages.json
- * @returns {{sheets: Map<string, Object[]>, report: Object}}
+ * @returns {{sheets: Map<string, Object[]>, report: Object, roots: Object[]}} roots: the tree
+ *   (buildTree), for the location tags
  */
 export function buildSheets(fragments, settings) {
   const {
@@ -298,7 +303,7 @@ export function buildSheets(fragments, settings) {
       fallbacks: result.fallbacks,
     };
   });
-  return { sheets, report };
+  return { sheets, report, roots };
 }
 
 /**
@@ -314,7 +319,9 @@ export function buildSheets(fragments, settings) {
 export function diffRows(before, after, all = false) {
   const old = new Map(before.map((row) => [row.path, row]));
   const now = new Map(after.map((row) => [row.path, row]));
-  const same = (a, b) => COLUMNS.every((c) => text(a[c]) === text(b[c]));
+  // (the `id` column is for the Property Filter block's location tags: no page shows it)
+  const same = (a, b) => COLUMNS.filter((c) => !UNSHOWN_COLUMNS.includes(c))
+    .every((c) => text(a[c]) === text(b[c]));
   const added = after.filter((r) => !old.has(r.path)).map((r) => r.path);
   const changed = after
     .filter((r) => old.has(r.path) && !same(old.get(r.path), r))

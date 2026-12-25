@@ -10,6 +10,15 @@
  * and city are chosen when the page opens, and the choice is kept in the page address
  * (?region=ep&country=it&city=fco).
  *
+ * `Select Location` (Universal Editor's tag picker, the Find locations tags, lib/tags.mjs of the
+ * find sync): any regions, countries, cities, airports and lounges, each tag named after its
+ * location's ID; the block finds them in the language's find locations sheet (`id` column,
+ * scripts/find-locations.js) and asks for their codes (a city: its airports'), then shows the
+ * lounges of every one ticked (and of the Property row's codes). A tag the sheet hasn't (an
+ * inactive or removed location, or one not synced yet) is left out, with a note on preview
+ * pages. The sheet also names the regions, countries and cities (else the service does).
+ * The Region, Country and IATA rows of older blocks are still read.
+ *
  * Option `lounge-name-only` (Property Filter (lounge name only)), as the source's card and bank
  * pages (/en-uk/cmb): the same lounges, listed whole instead of chosen: "View lounges by region"
  * links, then per region its countries, per country its airports, and per airport an Accordion
@@ -26,6 +35,7 @@ import {
   el, isPreview, propertyDetailUrl, toKey,
 } from '../../scripts/properties.js';
 import regionName, { REGION_ORDER } from '../../scripts/regions.js';
+import { findLocationTree, findSheetPath, readFindLocations } from '../../scripts/find-locations.js';
 
 // the address's parameters for the choice
 const PARAMS = ['region', 'country', 'city'];
@@ -38,6 +48,9 @@ const CODE_ROWS = {
   iataCode: 'IATA',
   propertyCode: 'Property',
 };
+
+// the location tags' row (Universal Editor's `Select Location`, field `locations`)
+const LOCATION_ROWS = ['Select Location', 'Locations'];
 
 // the authored texts: the block's name for each, and its row's name (names ignore capitals and
 // spaces). In `Status`, `{n}` is the number of lounges and `{city}` the city.
@@ -135,16 +148,115 @@ function setLabel(element, text) {
 }
 
 /**
+ * The location IDs of `Select Location`'s tags: each tag's last part, as the find sync names the
+ * tags (`find-locations:<region id>/<country id>/<city id>` → the city's ID); tags are separated
+ * by commas, spaces or lines.
+ * @param {string} value
+ * @returns {string[]}
+ */
+export function locationIds(value) {
+  return [...new Set(String(value ?? '').split(/[,;\s]+/)
+    .map((tag) => tag.split(/[:/]/).pop().toLowerCase().replace(/[^a-z0-9-]/g, ''))
+    .filter(Boolean))];
+}
+
+/**
+ * The codes of the locations ticked, from the find locations sheet's rows: a region's and a
+ * country's code, a city's airports' IATA codes, an airport's IATA code, a lounge's property code.
+ * @param {string[]} ids From locationIds
+ * @param {Object<string, string>[]} rows The sheet's rows (scripts/find-locations.js)
+ * @returns {{codes: {region: string[], country: string[], iataCode: string[],
+ *   propertyCode: string[]}, missing: string[], empty: string[]}} missing: IDs not in the
+ *   sheet; empty: locations found without a code (e.g. a city with no airport shown)
+ */
+export function pickLocations(ids, rows) {
+  const codes = {
+    region: [], country: [], iataCode: [], propertyCode: [],
+  };
+  const missing = [];
+  const empty = [];
+  if (!ids.length) return { codes, missing, empty };
+  const byId = new Map(rows.filter((r) => r.id).map((r) => [String(r.id).trim().toLowerCase(), r]));
+  const add = (list, value) => {
+    const code = clean(value).toUpperCase();
+    if (code && !codes[list].includes(code)) codes[list].push(code);
+    return Boolean(code);
+  };
+  ids.forEach((id) => {
+    const row = byId.get(id);
+    if (!row) {
+      missing.push(id);
+      return;
+    }
+    let found;
+    if (row.type === 'region') found = add('region', row.code);
+    else if (row.type === 'country') found = add('country', row.code);
+    else if (row.type === 'airport') found = add('iataCode', row.iataCode);
+    else if (row.type === 'lounge') found = add('propertyCode', row.propertyCode);
+    else if (row.type === 'city') {
+      found = rows.filter((r) => r.type === 'airport' && r.parent === row.path)
+        .map((r) => add('iataCode', r.iataCode)).some(Boolean);
+    }
+    if (!found) empty.push(row.name || id);
+  });
+  return { codes, missing, empty };
+}
+
+/**
+ * The names the find locations sheet gives, in the page's language: regions and countries by
+ * code, cities by their airports' IATA codes; and the regions' order (the sheet's).
+ * @param {Object<string, string>[]} rows
+ * @returns {{region: Map<string, string>, country: Map<string, string>,
+ *   city: Map<string, string>, regionOrder: string[]}}
+ */
+function sheetNames(rows) {
+  const byPath = new Map(rows.map((r) => [r.path, r]));
+  const names = {
+    region: new Map(), country: new Map(), city: new Map(), regionOrder: [],
+  };
+  rows.forEach((row) => {
+    const name = clean(row.name);
+    const code = clean(row.code).toUpperCase();
+    if (!name) return;
+    if (row.type === 'region' && code) names.region.set(code, name);
+    else if (row.type === 'country' && code && !names.country.has(code)) names.country.set(code, name);
+    else if (row.type === 'airport' && row.iataCode) {
+      const city = byPath.get(row.parent);
+      if (city?.type === 'city' && clean(city.name)) {
+        names.city.set(clean(row.iataCode).toUpperCase(), clean(city.name));
+      }
+    }
+  });
+  names.regionOrder = findLocationTree(rows, 1)
+    .map((r) => clean(r.code).toUpperCase()).filter(Boolean);
+  return names;
+}
+
+/**
+ * The lounges of the locations ticked: those in any of the lists (the service answers whole
+ * regions or countries for some codes, so its answer is wider than the choice).
+ * @param {Object[]} properties
+ * @param {{region: string[], country: string[], iataCode: string[], propertyCode: string[]}} lists
+ * @returns {Object[]}
+ */
+function pickedProperties(properties, lists) {
+  return properties.filter((p) => lists.region.includes(p.region)
+    || lists.country.includes(p.country) || lists.iataCode.includes(p.iata)
+    || lists.propertyCode.includes(p.code));
+}
+
+/**
  * The authored settings, rows of name | value (names ignore capitals and spaces):
  * - `filters`: the property filter service's payload (see scripts/property-filter.js
  *   readFilters), from the rows of codes (CODE_ROWS): a list of codes each;
+ * - `locations`: the IDs of the locations ticked in `Select Location` (see locationIds);
  * - `view`: the cards' View button (`View button`: a link to the lounge page, its text the label,
  *   or plain text for the language folder's lounge page), or null for none;
  * - `text`: an authored text by its TEXTS key, `{placeholders}` filled in; '' when not authored;
  * - `notes`: what couldn't be used (codes that don't look like codes, rows not found or not
  *   known), for preview pages.
  * @param {HTMLElement} block
- * @returns {{filters: Object<string, string[]>, view: Object|null,
+ * @returns {{filters: Object<string, string[]>, locations: string[], view: Object|null,
  *   text: function(string, Object=): string, notes: string[]}}
  */
 export function readSettings(block) {
@@ -164,12 +276,17 @@ export function readSettings(block) {
     return [list, codes.filter((code) => pattern.test(code))];
   }));
   const filters = readFilters(lists);
-  if (!hasFilters(filters)) notes.push(`no ${Object.values(CODE_ROWS).join(', ')} codes: at least one row is needed`);
+  const locationCell = LOCATION_ROWS.map(cell).find(Boolean);
+  const locations = locationCell ? locationIds(cellText(locationCell)) : [];
+  if (!hasFilters(filters) && !locations.length) {
+    notes.push(`no ${LOCATION_ROWS[0]} and no ${Object.values(CODE_ROWS).join(', ')} codes: at least one is needed`);
+  }
 
   const texts = Object.fromEntries(Object.entries(TEXTS)
     .map(([key, name]) => [key, clean(cell(name)?.textContent)]));
   // a row name mistyped leaves its text out without a word: say so on preview pages
-  const known = [...Object.values(CODE_ROWS), ...Object.values(TEXTS), ...Object.values(SETTINGS)]
+  const known = [...LOCATION_ROWS, ...Object.values(CODE_ROWS), ...Object.values(TEXTS),
+    ...Object.values(SETTINGS)]
     .map(toKey);
   const used = block.classList.contains(LIST_OPTION) ? LIST_TEXTS : FILTER_TEXTS;
   const missing = used.filter((key) => !texts[key]).map((key) => TEXTS[key]);
@@ -183,6 +300,7 @@ export function readSettings(block) {
   const view = viewCell(cell(SETTINGS.view), cell(SETTINGS.link));
   return {
     filters,
+    locations,
     view: view ? readViewButton(view, 'property-filter') : null,
     text: (key, values = {}) => (texts[key] || '')
       .replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all),
@@ -198,12 +316,14 @@ export function readSettings(block) {
  * Gatwick) and name. Regions are in the authored Region row's order (the others after),
  * countries and cities by name; a city's airports start with the one its code is named after
  * (London: LHR / LGW), then by code.
+ * Names from the find locations sheet come first (see sheetNames).
  * @param {Object[]} properties The lounges (scripts/property-filter.js)
  * @param {string[]} regionOrder The authored region codes
+ * @param {Object} [names] From sheetNames
  * @returns {Object[]} regions: {code, name, countries: {code, name, cities: {key, name, codes,
  *   label, properties}[]}[]}
  */
-function readChoices(properties, regionOrder = []) {
+function readChoices(properties, regionOrder = [], names = null) {
   const regions = new Map();
   properties.forEach((property) => {
     const { region: regionCode, country: countryCode } = property;
@@ -212,20 +332,25 @@ function readChoices(properties, regionOrder = []) {
     if (!regions.has(regionCode)) {
       regions.set(regionCode, {
         code: regionCode,
-        name: regionName(regionCode) || regionCode,
+        name: names?.region.get(regionCode) || regionName(regionCode) || regionCode,
         countries: new Map(),
       });
     }
     const region = regions.get(regionCode);
     if (!region.countries.has(countryCode)) {
       region.countries.set(countryCode, {
-        code: countryCode, name: property.countryName || countryCode, cities: new Map(),
+        code: countryCode,
+        name: names?.country.get(countryCode) || property.countryName || countryCode,
+        cities: new Map(),
       });
     }
     const country = region.countries.get(countryCode);
     if (!country.cities.has(cityKey)) {
       country.cities.set(cityKey, {
-        key: cityKey, name: property.city || property.iata, codes: [], properties: [],
+        key: cityKey,
+        name: names?.city.get(property.iata) || property.city || property.iata,
+        codes: [],
+        properties: [],
       });
     }
     const city = country.cities.get(cityKey);
@@ -606,16 +731,18 @@ function narrowProperties(properties, { country, iataCode, propertyCode }) {
  * service's order, then by name.
  * @param {Object[]} properties
  * @param {string[]} regionOrder The authored region codes
+ * @param {Object} [names] From sheetNames (its region names come first)
  * @returns {{code: string, name: string, countries: {code: string, name: string,
  *   airports: {key: string, heading: string, lounges: Object[]}[]}[]}[]}
  */
-function readTree(properties, regionOrder) {
+function readTree(properties, regionOrder, names = null) {
   const lang = document.documentElement.lang || undefined;
   const byText = (a, b) => a.localeCompare(b, lang);
-  return readChoices(properties, regionOrder.length ? regionOrder : REGION_ORDER)
+  return readChoices(properties, regionOrder.length ? regionOrder : REGION_ORDER, names)
     .map((region) => ({
       code: region.code,
-      name: region.countries[0]?.cities[0]?.properties[0]?.regionName || region.name,
+      name: names?.region.get(region.code)
+        || region.countries[0]?.cities[0]?.properties[0]?.regionName || region.name,
       countries: region.countries.map((country) => {
         const airports = new Map();
         country.cities.flatMap((city) => city.properties).forEach((p) => {
@@ -805,12 +932,35 @@ async function load(block, settings, prefix) {
     // eslint-disable-next-line no-console
     console.error('property-filter: the card styles did not load', error);
   });
+  // the find locations sheet: the ticked locations' codes, and the places' names
+  const rows = await readFindLocations();
+  const picked = pickLocations(settings.locations, rows);
+  if (isPreview()) {
+    // eslint-disable-next-line no-console
+    if (picked.missing.length) console.warn(`property-filter: ${LOCATION_ROWS[0]}: ${picked.missing.length} location(s) not in ${findSheetPath()} (inactive, removed or not synced yet), left out: ${picked.missing.join(', ')}`);
+    // eslint-disable-next-line no-console
+    if (picked.empty.length) console.warn(`property-filter: ${LOCATION_ROWS[0]}: no code for ${picked.empty.join(', ')}, left out`);
+  }
+  const payload = readFilters(Object.fromEntries(Object.entries(settings.filters)
+    .map(([key, codes]) => [key, [...codes, ...picked.codes[key]]])));
+  if (!hasFilters(payload)) {
+    block.removeAttribute('aria-busy');
+    showMessage(block, translate('propertyEmpty'));
+    return;
+  }
+  const names = rows.length ? sheetNames(rows) : null;
+  // the regions in the authored order, else the sheet's
+  const regionOrder = payload.region.length ? payload.region : (names?.regionOrder || []);
+  // with locations ticked, the lounges of any of them (and of the code rows); without, as before
+  const narrow = settings.locations.length
+    ? (properties) => pickedProperties(properties, payload) : null;
   let properties;
   try {
-    [{ properties }] = await Promise.all([fetchFilteredProperties(settings.filters), cardStyles]);
+    [{ properties }] = await Promise.all([fetchFilteredProperties(payload), cardStyles]);
+    if (narrow) properties = narrow(properties);
     if (list) {
-      const shown = narrowProperties(properties, settings.filters);
-      const tree = readTree(shown, settings.filters.region);
+      const shown = narrow ? properties : narrowProperties(properties, payload);
+      const tree = readTree(shown, regionOrder, names);
       if (!tree.length) {
         showMessage(block, translate('propertyEmpty'));
         return;
@@ -830,7 +980,7 @@ async function load(block, settings, prefix) {
   } finally {
     block.removeAttribute('aria-busy');
   }
-  const regions = readChoices(properties, settings.filters.region);
+  const regions = readChoices(properties, regionOrder, names);
   if (!regions.length) {
     showMessage(block, translate('propertyEmpty'));
     return;
@@ -896,7 +1046,7 @@ export default function decorate(block) {
     // eslint-disable-next-line no-console
     settings.notes.forEach((note) => console.warn(`property-filter: ${note}`));
   }
-  if (!hasFilters(settings.filters)) {
+  if (!hasFilters(settings.filters) && !settings.locations.length) {
     showMessage(block, translate('propertyEmpty'));
     return;
   }

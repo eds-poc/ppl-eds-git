@@ -15,6 +15,10 @@
  *   node tools/find-sync/sync.mjs --site ppl-eds       the other site (the final step)
  *   node tools/find-sync/sync.mjs --fragments f.json   read fragments from a file (local test)
  *   node tools/find-sync/sync.mjs --out dir            also write each sheet as <dir>/<lang>.json
+ *   node tools/find-sync/sync.mjs --no-tags            leave the location tags as they are
+ *
+ * The location tags (lib/tags.mjs, the Property Filter block's Select Location) are made first,
+ * once for both sites (tags are Author-wide), with a backup of the old ones.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -22,21 +26,71 @@ import { fileURLToPath } from 'node:url';
 import { buildSheets, diffRows } from './lib/build.mjs';
 import { authorClient } from './lib/aem.mjs';
 import { edgeClient } from './lib/edge.mjs';
+import {
+  applyTags, currentTags, desiredTags, picksToCheck, planTags, tagTreeContent, TAG_ROOT,
+} from './lib/tags.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 function args(argv) {
   const out = {
-    dryRun: false, all: false, previewOnly: false, lang: '', site: 'ppl-eds-git', fragments: '', out: '',
+    dryRun: false, all: false, previewOnly: false, tags: true, lang: '', site: 'ppl-eds-git', fragments: '', out: '',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dry-run') out.dryRun = true;
     else if (a === '--all') out.all = true;
     else if (a === '--preview-only') out.previewOnly = true;
+    else if (a === '--no-tags') out.tags = false;
     else if (a === '--lang') { out.lang = argv[i + 1]; i += 1; } else if (a === '--site') { out.site = argv[i + 1]; i += 1; } else if (a === '--fragments') { out.fragments = argv[i + 1]; i += 1; } else if (a === '--out') { out.out = argv[i + 1]; i += 1; } else throw new Error(`Unknown option ${a}`);
   }
   return out;
+}
+
+/**
+ * The location tags: what changes (printed), the blocks to look at, then (not on a dry run) the
+ * changes, after a backup of the tags as they were.
+ */
+async function syncTags(author, roots, settings, opts) {
+  const { tags: wanted, problems } = desiredTags(roots, settings);
+  problems.forEach((p) => console.log(`  tag problem: ${p}`));
+  const local = Boolean(opts.fragments);
+  const exists = local ? false : await author.hasTags(TAG_ROOT);
+  const hits = exists ? await author.readTags(TAG_ROOT) : [];
+  const plan = planTags(wanted, currentTags(hits));
+  console.log(`\nLocation tags (${TAG_ROOT}): ${wanted.length}${exists ? '' : ', none there yet (all made at once)'}; ${plan.create.length} new, ${plan.move.length} moved, ${plan.update.length} changed, ${plan.retire.length} retired, ${plan.same} the same`);
+  if (exists) {
+    plan.create.forEach((t) => console.log(`  + ${t.props['jcr:title']} (${t.props['jcr:description']})`));
+    plan.move.forEach((m) => console.log(`  > ${m.id}: ${m.from} → ${m.to}`));
+    plan.update.forEach((u) => console.log(`  ~ ${u.props['jcr:title']}: ${u.changes.join(', ')}`));
+    plan.retire.forEach((r) => console.log(`  - ${r.id}${r.props ? `: ${r.props['jcr:title']}` : ''}`));
+  }
+  if (!local) {
+    const picks = await author.findPicks(Object.values(settings.sites).map((s) => s.authorFolder), {
+      model: settings.tagModel, field: settings.tagField,
+    });
+    const check = picksToCheck(picks, wanted);
+    console.log(`  Property Filter blocks with Select Location: ${picks.filter((p) => p.tags.length).length}; picks the block skips: ${check.length}`);
+    check.forEach((c) => console.log(`    ${c.page}: ${c.title || c.id} (${c.why})`));
+  }
+  if (opts.dryRun || local) return;
+  const changes = plan.create.length + plan.move.length + plan.update.length + plan.retire.length;
+  if (!changes) return;
+  const dir = join(here, '../../migration-work/find-sync/tags-backup');
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
+  writeFileSync(file, `${JSON.stringify(hits, null, 1)}\n`);
+  console.log(`  backup of the tags: ${file}`);
+  if (!exists) {
+    await author.importTags(TAG_ROOT, tagTreeContent(wanted));
+  } else {
+    console.log(`  ${await applyTags(author, plan)} tag changes made`);
+  }
+  // read back: every wanted tag there, with its title
+  const after = planTags(wanted, currentTags(await author.readTags(TAG_ROOT)));
+  const left = after.create.length + after.move.length + after.update.length;
+  if (left) throw new Error(`The tags don't match after writing (${left} still to change); the sheets weren't written`);
+  console.log('  read back: the tags match the fragments');
 }
 
 async function main() {
@@ -56,7 +110,7 @@ async function main() {
   console.log(`Fragments: ${fragments.length}`);
 
   // 2. the rows per language (the master is needed even for one language)
-  const { sheets, report } = buildSheets(fragments, { ...settings, languages });
+  const { sheets, report, roots } = buildSheets(fragments, { ...settings, languages });
   report.skipped.forEach((p) => console.log(`  skipped (not a location or find fragment under the find folder): ${p}`));
   report.problems.forEach((p) => console.log(`  problem: ${p}`));
   console.log(`Regions: ${report.regions.join(', ') || 'none'}`);
@@ -65,6 +119,9 @@ async function main() {
   if (report.errors.length) {
     throw new Error(`Stopped: ${report.errors.length} error(s) in the fragments; nothing was written or published`);
   }
+
+  // 3. the location tags (every language's titles, whatever --lang says)
+  if (opts.tags) await syncTags(author, roots, settings, opts);
 
   const edge = edgeClient(site, { log });
   const summary = [];

@@ -261,9 +261,34 @@ folder on Author, like `/data/area-of-service`), with one row per item shown in 
 | `icon` | City badge: `railway-lounge` or `airport-dining` |
 | `title`, `description`, `keywords` | SEO text (cities and airports fall back to `cityTitle` / `airportTitle`) |
 | `order` | From the Details tab |
+| `id` | The fragment's ID (lower case): the name of its location tag. No page shows it, so a change to it alone republishes no page |
 
-Read by: JSON2HTML (page rows, matched on `path`), the header (menu), and
-`scripts/lounge-index.js` (lounge rows, for Property List links).
+Read by: JSON2HTML (page rows, matched on `path`), the header (menu),
+`scripts/lounge-index.js` (lounge rows, for Property List links) and the Property Filter block
+(rows by `id`, for the locations ticked in Select Location).
+
+## The location tags (Property Filter's Select Location)
+
+The sync also keeps one AEM tag per location under **Find locations**
+(`/content/cq:tags/find-locations`), for the Property Filter block's tag picker:
+
+- **Name:** the fragment's ID (UUID), which never changes: renaming a location, changing its
+  pageName or moving it under another parent keeps the tag, so pages that ticked it keep it.
+- **Tree:** the same as the fragments (region → country → city → airport → lounge). A location
+  moved under another parent moves its tag (with everything under it).
+- **Title:** the English name (as the sheet's `name`), one localized title per language
+  (`jcr:title.<tagLocale>`, `tagLocale` in `languages.json`), and a description such as
+  `City · India · BLR`. A location switched off (or under one) is titled `… (inactive)`.
+- **Removed** locations: their tag moves to `find-locations:retired`, titled `… (removed)`, so
+  pages keep a readable tag; the block skips it. If the location comes back (same fragment ID),
+  its tag moves back.
+- The tags are Author-wide: one set for both sites. They are made before the sheets; the old
+  ones are saved to `migration-work/find-sync/tags-backup/` first and read back after. The first
+  run makes the whole tree at once.
+- The dry run lists the tag changes and the **Property Filter blocks that ticked a location that
+  is inactive or removed** (both site folders), so they can be fixed.
+- A CSV import stops before deleting a fragment ticked on any page.
+- Don't edit these tags by hand: the next sync puts the fragments' titles back.
 
 ## Commands
 
@@ -296,6 +321,7 @@ node tools/find-sync/sync.mjs --all               # also re-publish every page (
 node tools/find-sync/sync.mjs --preview-only      # sheets published, pages previewed (not live)
 node tools/find-sync/sync.mjs --lang zh-cn        # one language
 node tools/find-sync/sync.mjs --site ppl-eds      # the other site (final step)
+node tools/find-sync/sync.mjs --no-tags           # leave the location tags as they are
 
 # local test, no network writes: fragments from a file, sheets to a folder
 node tools/find-sync/sync.mjs --fragments fragments.json --out /tmp/sheets

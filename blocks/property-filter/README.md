@@ -13,8 +13,8 @@ Skytrax offer page):
   is chosen; a service's tab shows only the lounges that offer it. No tabs when the lounges offer
   no service. Nothing to author.
 - **When the page opens,** the first region, country and city are chosen and their lounges shown.
-  Regions are in the order of your `Region` row (any others after them); countries and cities are
-  in alphabetical order. A city lists its airports' codes, its main airport first:
+  Regions are in the order of the Locations menu (the find locations sheet; with older `Region`
+  rows, their order); countries and cities are in alphabetical order. A city lists its airports' codes, its main airport first:
   `London (LHR / LGW)`.
 - **Choosing:** a region tab shows its first country and city. Below 992px, choosing a country
   offers its cities and **Search** shows the chosen one (the country's first city when none is
@@ -34,9 +34,7 @@ offered (a region without lounges in the answer, a mistyped code) gives the firs
 
 | Property Filter | |
 | --- | --- |
-| Region | EP, IM |
-| Country | IT, GB, IN |
-| IATA | FCO, LHR, LGW, BLR |
+| Select Location | (the locations ticked in the tag picker) |
 | Property | PRPRTY891, PRPRTY867 |
 | View button | [View](/en-uk/find/lounge) |
 | Regions label | Regions |
@@ -47,20 +45,31 @@ offered (a region without lounges in the answer, a mistyped code) gives the firs
 | Services label | Services |
 | Status | {n} results in {city} |
 
-The first four rows are **what the block asks the property filter service for**: their codes
-are sent as they are (a row left out or empty sends no codes for that level). The Region, Country
-and City filters then offer **every** region, country and city in the service's answer, and the
-cards are the chosen city's lounges. Today the service answers every lounge in the regions asked
-for (and in the countries' regions), so `Region` EP, IM with `Country` IT, GB, IN offers all of
-Europe and India/Middle East/Africa, not just Italy, the United Kingdom and India.
+The first two rows are **which lounges the block shows**. At least one location or Property code
+is needed.
 
-At least one of the four is needed.
+- **Select Location:** in Universal Editor, a tag picker with the **Find locations** tree
+  (regions → countries → cities → airports → lounges, the same as the location Content
+  Fragments). Tick any mix, at any level: the block shows the lounges of **every** location
+  ticked, e.g. the city Hong Kong, the city Bangalore and Beijing Capital airport show the lounges
+  of those three only (region tabs for China and for India/Middle East/Africa). Reopening the
+  picker shows your ticks.
+  - The tags are made by the find sync, one per location, named after the fragment's ID (not its
+    name or folder): renaming or moving a location in the fragments keeps your tick; the tag's
+    title follows the fragment after the next sync.
+  - A location switched off is titled `… (inactive)` and a removed one `… (removed)`: the block
+    skips them (a note on preview pages). Untick them, or switch the location back on. A
+    fragment ticked on a page can't be deleted by a CSV import: untick it first.
+  - Region, country and city names come from the find locations sheet, in the page's language
+    (the names the Locations menu shows), else the service's.
+- **Property:** lounge codes, e.g. `PRPRTY891`, separated by commas: these lounges are shown too.
 
-- **Region:** region codes, e.g. `EP` (Europe), `IM` (India/Middle East/Africa), `AP` (Asia
-  Pacific).
-- **Country:** two-letter country codes, e.g. `IT`, `GB`, `IN`.
-- **IATA:** airport (or station) codes, e.g. `FCO`, `LHR`, `BLR`.
-- **Property:** lounge codes, e.g. `PRPRTY891`.
+Older blocks may still have **Region**, **Country** and **IATA** rows (region codes like `EP`,
+country codes like `IT`, airport codes like `FCO`). They are still read, but Universal Editor no
+longer shows them: tick the same locations in Select Location instead (in that block, the old
+values stay saved but aren't edited any more). Without Select Location, such a block shows every
+region, country and city of the service's answer, as before (today the service answers whole
+regions and countries).
 - **View button** (optional): the button on each card that opens the lounge's page. A link: its
   text is the label, its address the lounge page, e.g. `[View](/en-uk/find/lounge)` (each card
   adds its own lounge to the address, on whichever site the page is shown); plain text: that
@@ -94,8 +103,9 @@ The service tabs' **All**, the messages ("No lounges found.", the error and Try 
 
 On preview pages (`*.aem.page`), the browser console shows what the block read and what it left
 out: a row it doesn't know (e.g. an old `Additional Services` row: the service tabs now come from
-the service), a code that doesn't look like one (e.g. `Europe` instead of `EP`), the texts not
-authored, or a table without any of the four rows of codes.
+the service), a location ticked that the find locations sheet hasn't (inactive, removed, or not
+synced yet), a code that doesn't look like one (e.g. `Europe` instead of `EP`), the texts not
+authored, or a table with no location and no codes.
 
 ## Option: lounge name only
 
@@ -111,16 +121,13 @@ of letting visitors choose a city:
   lounge, several under an airport when it has several. A lounge opens to its **opening hours**
   and **location** (the property filter service's), each after its label; several can be open at
   once.
-- **Order:** regions in the order of your `Region` row, else the site's (Mainland China…,
-  Americas, Europe, Asia-Pacific, India/Middle East/Africa); countries and airports by name;
-  lounges in the service's order, then by name. Region names are the service's (as the source's
-  lists name them), in the page's language.
+- **Order:** regions in the Locations menu's order (with older `Region` rows, their order);
+  countries and airports by name; lounges in the service's order, then by name. Region names are
+  the Locations menu's, else the service's, in the page's language.
 
 | Property Filter (lounge name only) | |
 | --- | --- |
-| Region | CH, AP |
-| Country | CN, HK, MO, TW, ID, JP, MY, PH, SG |
-| IATA | PKX, CGQ, HKG, MFM, TPE, KUL, SIN |
+| Select Location | (the card's or bank's airports or lounges, ticked) |
 | Property | PRPRTY1303, PRPRTY1183, PRPRTY1184 |
 | Regions label | View lounges by region: |
 | Hours label | OPENING HOURS: |
@@ -128,7 +135,9 @@ of letting visitors choose a city:
 | Updated | Last updated: 04 Mar 2026 |
 | View button | [View lounge](/en-uk/find/lounge) |
 
-- **The lounges:** the same rows of codes as above; at least one is needed. The service answers
+- **The lounges:** as above, the lounges of **every** location ticked in Select Location and of
+  the Property codes. For a card or bank list, tick its airports (or its lounges, one by one).
+- **Older blocks** with Region, Country and IATA rows work as before: the service answers
   the lounges of **any** of the lists (whole regions for `Region`, whole countries for `Country`),
   then the block keeps only those that match the `Country`, `IATA` **and** `Property` rows (a row
   left out doesn't limit):
@@ -168,8 +177,9 @@ its description. To make a page such as `/en-uk/luso-international-banking-ltd`:
 2. **Banner:** replace the placeholder image with the card's banner (alt text: the card or bank's
    name). It stays in the first section, `background` = `grey`.
 3. **Title (text-lg, intro-full):** the card or bank's name as the heading 1, then its text.
-4. **Property Filter (lounge name only):** the `Region`, `Country`, `IATA` and `Property` codes
-   from the card's or bank's lounge list (see above), the labels in the page's language, and
+4. **Property Filter (lounge name only):** the card's or bank's airports or lounges ticked in
+   Select Location (Universal Editor) or its `Property` codes (see above), the labels in the
+   page's language, and
    `Updated` with the list's date (`Last updated: 04 Mar 2026`).
 5. **Metadata:** `Title` and `Description` (the card or bank's name), `breadcrumb` = `on` (Home ›
    the page).
@@ -183,8 +193,9 @@ No code change is needed for a new page.
 | What | From |
 | --- | --- |
 | The lounges | The property filter service (`scripts/property-filter.js`, `filteredProperties` in `scripts/endpoints.js`), asked once for the table's lists, in the page's language |
-| Regions, countries, cities and their airports | The property filter service's answer, as it places each lounge (a city's airports share its city code, e.g. `GBLHR` for Heathrow and Gatwick) |
+| The locations ticked | The Find locations tags (`/content/cq:tags/find-locations`, made by the find sync, `tools/find-sync/README.md`); the block finds each tag's location by its ID in the language's find locations sheet (`/data/find-locations-<language>`, its `id` column) and asks the service for its codes (a city: its airports') |
+| Regions, countries, cities and their airports | The property filter service's answer, as it places each lounge (a city's airports share its city code, e.g. `GBLHR` for Heathrow and Gatwick), limited to the locations ticked; their names from the find locations sheet, else the service's |
 | Service tabs | The property filter service's answer: each lounge's services (`servicetype`, named by `serviceDisplayName` in the page's language); the All tab's name from the site's translations (`propertyAll`) |
-| Region names | `scripts/regions.js`, by code in each language (as the nav's Locations menu names them), else the code (`OP`, Oceania Pacific, is in English only for now). The lounge-name-only layout uses the service's names (`regionName`), else these |
+| Region names | The find locations sheet; else `scripts/regions.js`, by code in each language, else the code. The lounge-name-only layout uses the sheet's, else the service's names (`regionName`), else these |
 | The lounge-name-only layout's lounges | The [Accordion](../accordion/README.md) block (look `lounges`), built by the block per airport |
 | The cards | `scripts/property-card.js` and `styles/property-card.css` |

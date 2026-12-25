@@ -4,6 +4,8 @@
   "modelPrefix": "location-",
   "findFolder": "find",
   "sheetPrefix": "/data/find-locations-",
+  "tagModel": "property-filter",
+  "tagField": "locations",
   "modelsFolder": "/conf/ppl-eds-git",
   "sites": {
     "ppl-eds-git": {
@@ -31,6 +33,7 @@
     },
     {
       "site": "zh-cn",
+      "tagLocale": "zh_cn",
       "seedKey": "zh-cn",
       "fields": "zh_cn",
       "tab": "简体中文",
@@ -40,6 +43,7 @@
     },
     {
       "site": "zh-hk",
+      "tagLocale": "zh_hk",
       "seedKey": "zh-hk",
       "fields": "zh_hk",
       "tab": "繁體中文",
@@ -49,6 +53,7 @@
     },
     {
       "site": "ja-jp",
+      "tagLocale": "ja",
       "seedKey": "ja-jp",
       "fields": "ja_jp",
       "tab": "日本語",
@@ -58,6 +63,7 @@
     },
     {
       "site": "pt-br",
+      "tagLocale": "pt_br",
       "seedKey": "pt-br",
       "fields": "pt_br",
       "tab": "Português",

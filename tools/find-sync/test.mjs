@@ -12,13 +12,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSheets, COLUMNS, PAGE_TYPES } from './lib/build.mjs';
+import {
+  buildSheets, COLUMNS, diffRows, PAGE_TYPES, UNSHOWN_COLUMNS,
+} from './lib/build.mjs';
 import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
 import { fieldName } from './lib/models.mjs';
 import {
   csvColumns, csvToItems, fragmentsToItems, itemsToCsv, parseCsv, toCsv,
 } from './lib/csv.mjs';
 import { importPlan, unneededFolders } from './lib/import.mjs';
+import {
+  applyTags, currentTags, desiredTags, pickedFragments, picksToCheck, planTags, tagIds,
+  tagTreeContent, TAG_ROOT,
+} from './lib/tags.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 if (process.argv.length > 2) throw new Error(`Unknown option ${process.argv[2]}`);
@@ -31,7 +37,9 @@ const expected = new Map(sites.map((site) => [site, read(`test/expected/${site}.
 
 const fragments = seedFragments(seed, settings);
 const build = (list = fragments, own = settings) => buildSheets(list, own);
-const clean = (rows) => rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, String(r[c] ?? '')])));
+// (the expected sheets are the trial's, before the `id` column)
+const SHOWN = COLUMNS.filter((c) => !UNSHOWN_COLUMNS.includes(c));
+const clean = (rows) => rows.map((r) => Object.fromEntries(SHOWN.map((c) => [c, String(r[c] ?? '')])));
 // a copy of the fragments with one fragment's fields changed (found by its path's end)
 const edit = (end, change) => fragments.map((f) => (f.path.endsWith(end)
   ? { ...f, fields: change({ ...f.fields }) } : f));
@@ -43,13 +51,13 @@ const same = (result, site) => {
 };
 
 let passed = 0;
-function test(name, fn) {
-  fn();
+async function test(name, fn) {
+  await fn();
   passed += 1;
   console.log(`ok   ${name}`);
 }
 
-test('the trial gives the expected sheets: 48 rows, 42 pages per language', () => {
+await test('the trial gives the expected sheets: 48 rows, 42 pages per language', () => {
   const result = build();
   assert.deepEqual([...result.report.problems, ...result.report.errors], []);
   assert.deepEqual(result.report.regions, ['asia', 'china-regions']);
@@ -59,7 +67,7 @@ test('the trial gives the expected sheets: 48 rows, 42 pages per language', () =
   });
 });
 
-test('the seed creates 48 fragments in 25 folders, every value in a model field', () => {
+await test('the seed creates 48 fragments in 25 folders, every value in a model field', () => {
   const models = {};
   definitions.models.forEach((m) => {
     models[m.technicalName.split('-').pop()] = { id: m.technicalName, fields: m.fields };
@@ -72,13 +80,13 @@ test('the seed creates 48 fragments in 25 folders, every value in a model field'
   assert.equal(requests.reduce((n, r) => n + r.fields.length, 0), valued);
 });
 
-test('a fragment of another model (e.g. the older find-*) is an error', () => {
+await test('a fragment of another model (e.g. the older find-*) is an error', () => {
   const result = build(fragments.map((f, i) => (i === 3 ? { ...f, model: 'find-city' } : f)));
   assert.equal(result.report.errors.length, 1);
   assert.match(result.report.errors[0], /needs a location-\* model/);
 });
 
-test('Active off hides an item and everything under it in every language', () => {
+await test('Active off hides an item and everything under it in every language', () => {
   const result = build(edit('/beijing/beijing', (f) => ({ ...f, active: false })));
   sites.forEach((site) => {
     assert.equal(beijing(result.sheets.get(site)).length, 0, site);
@@ -86,20 +94,20 @@ test('Active off hides an item and everything under it in every language', () =>
   });
 });
 
-test('Show off on the English tab hides it in English only', () => {
+await test('Show off on the English tab hides it in English only', () => {
   const result = build(edit('/beijing/beijing', (f) => ({ ...f, show: false })));
   assert.equal(beijing(result.sheets.get('en-uk')).length, 0);
   assert.equal(result.sheets.get('en-uk').length, 41);
   sites.filter((s) => s !== 'en-uk').forEach((site) => same(result, site));
 });
 
-test('Show off on one language tab hides it in that language only', () => {
+await test('Show off on one language tab hides it in that language only', () => {
   const result = build(edit('/beijing/beijing', (f) => ({ ...f, [fieldName('show', 'zh_cn')]: false })));
   assert.equal(beijing(result.sheets.get('zh-cn')).length, 0);
   sites.filter((s) => s !== 'zh-cn').forEach((site) => same(result, site));
 });
 
-test('Show off on a lounge hides only that lounge', () => {
+await test('Show off on a lounge hides only that lounge', () => {
   const result = build(edit('/v2-china-eastern', (f) => ({ ...f, [fieldName('show', 'ja_jp')]: false })));
   assert.equal(result.sheets.get('ja-jp').length, 47);
   assert.ok(!result.sheets.get('ja-jp').some((r) => r.path.endsWith('/v2-china-eastern')));
@@ -111,7 +119,7 @@ const emptyJa = (f) => {
   ['displayName', 'seoTitle', 'seoDescription', 'seoKeywords'].forEach((n) => delete out[fieldName(n, 'ja_jp')]);
   return out;
 };
-test('an empty translation falls back to the English text', () => {
+await test('an empty translation falls back to the English text', () => {
   const result = build(edit('/beijing/beijing', emptyJa));
   const row = result.sheets.get('ja-jp').find((r) => r.type === 'city' && r.path.endsWith('/beijing'));
   assert.equal(row.name, 'Beijing (PEK/PKX)');
@@ -120,7 +128,7 @@ test('an empty translation falls back to the English text', () => {
   assert.equal(result.sheets.get('ja-jp').length, 48);
 });
 
-test('an empty translation is hidden with the hide rule', () => {
+await test('an empty translation is hidden with the hide rule', () => {
   const own = {
     ...settings,
     languages: settings.languages.map((l) => (l.site === 'ja-jp' ? { ...l, missing: 'hide' } : l)),
@@ -130,14 +138,14 @@ test('an empty translation is hidden with the hide rule', () => {
   same(result, 'en-uk');
 });
 
-test('an empty display name falls back per field (SEO title kept)', () => {
+await test('an empty display name falls back per field (SEO title kept)', () => {
   const result = build(edit('/beijing/beijing', (f) => ({ ...f, [fieldName('displayName', 'pt_br')]: '' })));
   const row = result.sheets.get('pt-br').find((r) => r.type === 'city' && r.path.endsWith('/beijing'));
   assert.equal(row.name, 'Beijing (PEK/PKX)');
   assert.equal(row.title, 'Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge');
 });
 
-test('a region, country or city pageName is its part of the address (and its children\'s)', () => {
+await test('a region, country or city pageName is its part of the address (and its children\'s)', () => {
   const result = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, pageName: 'peking' })));
   const rows = result.sheets.get('en-uk');
   const city = rows.find((r) => r.type === 'city' && r.code === '' && r.cityCode === 'CNPEK');
@@ -146,7 +154,7 @@ test('a region, country or city pageName is its part of the address (and its chi
   assert.equal(rows.filter((r) => /\/beijing(\/|$)/.test(r.path)).length, 0);
 });
 
-test('the same pageName under one parent stops the sync; under different parents it is fine', () => {
+await test('the same pageName under one parent stops the sync; under different parents it is fine', () => {
   // two cities in Mainland China with the address of Beijing
   const twice = edit('/mainland-china/shanghai/shanghai', (f) => ({ ...f, pageName: 'beijing' }));
   const errors = build(twice).report.errors.join(' | ');
@@ -191,7 +199,7 @@ const onAuthor = fragments.map((f, i) => ({
   ...f, id: `id-${i}`, title: titleOf(seed.items[i], settings), status: 'DRAFT',
 }));
 
-test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets', () => {
+await test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets', () => {
   assert.equal(header.length, 35);
   assert.deepEqual(header, csvColumns(settings));
   const { items, problems } = csvToItems(trialCsv, settings);
@@ -201,7 +209,7 @@ test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets'
   sites.forEach((site) => same(result, site));
 });
 
-test('fragments → CSV → fragments gives the same values', () => {
+await test('fragments → CSV → fragments gives the same values', () => {
   const items = fragmentsToItems(onAuthor, settings);
   const back = csvToItems(parseCsv(toCsv(itemsToCsv(items, settings))), settings);
   assert.deepEqual(back.problems, []);
@@ -213,12 +221,12 @@ test('fragments → CSV → fragments gives the same values', () => {
   assert.deepEqual(values(seedFragments({ items: back.items }, settings)), values(fragments));
 });
 
-test('the CSV reads quotes, commas, line breaks, CRLF and an Excel byte-order mark', () => {
+await test('the CSV reads quotes, commas, line breaks, CRLF and an Excel byte-order mark', () => {
   const text = '\uFEFFa,b\r\n"x, ""y""","line 1\nline 2"\r\n\r\n';
   assert.deepEqual(parseCsv(text), [['a', 'b'], ['x, "y"', 'line 1\nline 2']]);
 });
 
-test('CSV checks: columns, places, codes, values and parents', () => {
+await test('CSV checks: columns, places, codes, values and parents', () => {
   const cases = [
     [(r) => { r[0] = r[0].filter((c) => c !== 'ja-jp name'); }, /missing columns: ja-jp name/],
     [(r) => { r[0].push('extra'); r.slice(1).forEach((x) => x.push('')); }, /unknown columns: extra/],
@@ -273,13 +281,13 @@ test('CSV checks: columns, places, codes, values and parents', () => {
   assert.equal(items.find((i) => i.key.endsWith('/shanghai/shanghai')).active, undefined);
 });
 
-test('import plan: the same CSV changes nothing', () => {
+await test('import plan: the same CSV changes nothing', () => {
   const plan = importPlan(csvToItems(trialCsv, settings).items, onAuthor, settings, models);
   assert.deepEqual([plan.create.length, plan.update.length, plan.remove.length, plan.same,
     plan.errors.length], [0, 0, 0, 48, 0]);
 });
 
-test('import plan: create, overwrite (empty cells clear fields) and delete', () => {
+await test('import plan: create, overwrite (empty cells clear fields) and delete', () => {
   const rows = withRows((r) => {
     cityRow(r, 'bangkok')[at('en-uk seo description')] = '';
     // the Don Mueang airport and its lounges go
@@ -308,7 +316,7 @@ test('import plan: create, overwrite (empty cells clear fields) and delete', () 
   );
 });
 
-test('import plan: a published fragment to delete, or two fragments at one place, stop it', () => {
+await test('import plan: a published fragment to delete, or two fragments at one place, stop it', () => {
   const rows = withRows((r) => {
     r.splice(r.indexOf(r.slice(1).find((x) => x[at('lounge')])), 1);
   });
@@ -318,6 +326,134 @@ test('import plan: a published fragment to delete, or two fragments at one place
   const twice = [...onAuthor, { ...onAuthor[0], path: `${onAuthor[0].path}-copy`, id: 'x' }];
   assert.ok(importPlan(csvToItems(trialCsv, settings).items, twice, settings, models)
     .errors.some((e) => /Two fragments/.test(e)));
+});
+
+/* ---------- the location tags ---------- */
+
+// the trial's fragments with IDs (as the Sites API gives them): id-<n>
+const withIds = (list) => list.map((f, i) => ({ ...f, id: f.id || `ID-${String(i).padStart(4, '0')}` }));
+const idFragments = withIds(fragments);
+const tagsOf = (list) => desiredTags(buildSheets(list, settings).roots, settings);
+// the tags as AEM would list them after writing `wanted` (QueryBuilder hits)
+const hitsOf = (wanted) => wanted.map((t) => ({ 'jcr:path': `${TAG_ROOT}/${t.path}`, ...t.props }));
+const idOf = (end) => idFragments.find((f) => f.path.endsWith(end)).id.toLowerCase();
+
+await test('tags: one per location, named by its ID, in the fragments\' tree, with titles per language', () => {
+  const { tags, problems } = tagsOf(idFragments);
+  assert.deepEqual(problems, []);
+  assert.equal(tags.length, 48);
+  const city = tags.find((t) => t.id === idOf('/beijing/beijing'));
+  assert.equal(city.level, 'city');
+  assert.equal(city.path.split('/').length, 3);
+  assert.equal(city.props['jcr:title'], 'Beijing (PEK/PKX)');
+  assert.match(city.props['jcr:description'], /^City · .+ · /);
+  assert.ok(city.props['jcr:title.zh_cn']);
+  assert.ok(!('jcr:title.en' in city.props));
+  // the tree: a lounge below its airport, below its city
+  const lounge = tags.find((t) => t.level === 'lounge' && t.path.startsWith(`${city.path}/`));
+  assert.equal(lounge.path.split('/').length, 5);
+  // the import body nests them all under the namespace
+  const tree = tagTreeContent(tags);
+  const [r, c, ci] = city.path.split('/');
+  assert.equal(tree[r][c][ci]['jcr:title'], 'Beijing (PEK/PKX)');
+  assert.equal(tree.retired['jcr:primaryType'], 'cq:Tag');
+});
+
+await test('tags: a fragment without an ID has no tag; two with one ID are a problem', () => {
+  const noId = idFragments.map((f) => (f.path.endsWith('/beijing/beijing') ? { ...f, id: '' } : f));
+  const one = tagsOf(noId);
+  assert.equal(one.tags.length, 48 - 7);
+  assert.match(one.problems[0], /no ID/);
+  const twice = idFragments.map((f, i) => (i === 1 ? { ...f, id: idFragments[0].id } : f));
+  assert.ok(tagsOf(twice).problems.some((p) => /two locations with the fragment ID/.test(p)));
+});
+
+await test('tags: the same fragments change nothing; a rename only retitles; inactive is marked', () => {
+  const { tags } = tagsOf(idFragments);
+  const current = currentTags(hitsOf(tags));
+  const none = planTags(tags, current);
+  assert.equal(none.same, 48);
+  assert.equal(none.create.length + none.move.length + none.update.length + none.retire.length, 0);
+  const renamed = tagsOf(idFragments.map((f) => (f.path.endsWith('/beijing/beijing')
+    ? { ...f, fields: { ...f.fields, displayName: 'Peking' } } : f))).tags;
+  const plan = planTags(renamed, current);
+  assert.equal(plan.update.length, 1);
+  assert.equal(plan.update[0].props['jcr:title'], 'Peking');
+  assert.equal(plan.move.length, 0);
+  const off = tagsOf(idFragments.map((f) => (f.path.endsWith('/beijing/beijing')
+    ? { ...f, fields: { ...f.fields, active: false } } : f))).tags;
+  const offPlan = planTags(off, current);
+  // the city and the 6 below it
+  assert.equal(offPlan.update.length, 7);
+  assert.ok(offPlan.update.every((u) => u.props['jcr:title'].endsWith(' (inactive)')));
+});
+
+await test('tags: a location under another parent moves once (its children go with it)', () => {
+  const { tags } = tagsOf(idFragments);
+  const current = currentTags(hitsOf(tags));
+  const city = tags.find((t) => t.id === idOf('/beijing/beijing'));
+  const other = tags.find((t) => t.level === 'country' && !city.path.startsWith(`${t.path}/`));
+  const moved = tags.map((t) => (t.path === city.path || t.path.startsWith(`${city.path}/`)
+    ? { ...t, path: `${other.path}/${t.path.slice(city.path.split('/').slice(0, -1).join('/').length + 1)}` } : t));
+  const plan = planTags(moved, current);
+  assert.deepEqual(plan.move.map((m) => m.id), [city.id]);
+  assert.equal(plan.move[0].to, `${other.path}/${city.id}`);
+});
+
+await test('tags: a removed location is retired (once, with what is under it); back again, it returns', async () => {
+  const { tags } = tagsOf(idFragments);
+  const current = currentTags(hitsOf(tags));
+  const city = tags.find((t) => t.id === idOf('/beijing/beijing'));
+  const gone = tags.filter((t) => t.path !== city.path && !t.path.startsWith(`${city.path}/`));
+  const plan = planTags(gone, current);
+  assert.equal(plan.retire.length, 7);
+  assert.deepEqual(plan.retire.filter((r) => r.to).map((r) => r.id), [city.id]);
+  assert.equal(plan.retire.find((r) => r.id === city.id).props['jcr:title'], 'Beijing (PEK/PKX) (removed)');
+  // applied with a fake Author: titles first, then the move; paths followed
+  const calls = [];
+  const author = {
+    saveTag: async (path, props) => calls.push(['save', path, props['jcr:title']]),
+    moveTag: async (from, to) => calls.push(['move', from, to]),
+    hasTags: async () => false,
+  };
+  assert.equal(await applyTags(author, plan), 7 + 1 + 1);
+  assert.deepEqual(calls.at(-1), ['move', `${TAG_ROOT}/${city.path}`, `${TAG_ROOT}/retired/${city.id}`]);
+  assert.deepEqual(calls.at(-2), ['save', `${TAG_ROOT}/retired`, 'Retired locations']);
+  // after: retired; a second run changes nothing
+  const retiredHits = [...gone, ...tags.filter((t) => !gone.includes(t)).map((t) => {
+    const r = plan.retire.find((x) => x.id === t.id);
+    return { ...t, path: `retired/${t.path.slice(city.path.length - city.id.length)}`, props: { ...t.props, ...r.props } };
+  })];
+  const after = currentTags([{ 'jcr:path': `${TAG_ROOT}/retired`, 'jcr:title': 'Retired locations' }, ...hitsOf(retiredHits)]);
+  const again = planTags(gone, after);
+  assert.equal(again.retire.length, 0);
+  // back: the city moves out of retired (its children with it) and is retitled
+  const back = planTags(tags, after);
+  assert.deepEqual(back.move.map((m) => m.id), [city.id]);
+  assert.equal(back.update.length, 7);
+});
+
+await test('tags: stored values give IDs; the picks of inactive or removed locations are reported', () => {
+  assert.deepEqual(tagIds('find-locations:aa/BB/cc, find-locations:dd\nfind-locations:cc'), ['cc', 'dd']);
+  assert.deepEqual(tagIds(['/content/cq:tags/find-locations/aa/bb']), ['bb']);
+  const { tags } = tagsOf(idFragments.map((f) => (f.path.endsWith('/beijing/beijing')
+    ? { ...f, fields: { ...f.fields, active: false } } : f)));
+  const city = tags.find((t) => t.id === idOf('/beijing/beijing'));
+  const picks = [{ path: '/content/ppl-eds-git/en-uk/x', tags: [`find-locations:${city.path}`, 'find-locations:gone'] }];
+  const check = picksToCheck(picks, tags);
+  assert.deepEqual(check.map((c) => c.why), ['inactive', 'not in the fragments (removed)']);
+  const beijingFragment = idFragments.find((f) => f.path.endsWith('/beijing/beijing'));
+  assert.deepEqual(pickedFragments([beijingFragment, idFragments[0]], picks)
+    .map((f) => f.pages), [['/content/ppl-eds-git/en-uk/x']]);
+});
+
+await test('sheets: the id column is filled, and alone it publishes no page', () => {
+  const rows = buildSheets(idFragments, settings).sheets.get('en-uk');
+  assert.ok(rows.every((r) => /^id-\d{4}$/.test(r.id)));
+  const before = rows.map((r) => ({ ...r, id: '' }));
+  const diff = diffRows(before, rows);
+  assert.equal(diff.changed.length, 0);
+  assert.equal(diff.publish.length, 0);
 });
 
 console.log(`\n${passed} passed`);

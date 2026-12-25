@@ -76,21 +76,108 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
      (`x-content-source-authorization`), and Edge Delivery passes it on to Author. Without it the
      preview fails: `Unable to fetch '/data/…json' from 'markup': (401)`.
    - Keys expire a year after they're made: see "Replacing an Edge Delivery key" below.
-5. **The workspace's settings** (the deploy reads them from `.env`, never committed):
+5. **The workspace's settings**: the values below, in `.env` (see "The `.env` values").
 
-   | Name | Value |
-   | --- | --- |
-   | `AEM_SERVICE_CREDENTIALS` | The technical account's downloaded credentials (`aem-s2s-credentials.json`), on one line |
-   | `EDS_KEY_PPL_EDS_GIT` | The `ppl-eds-git` admin key |
-   | `EDS_KEY_PPL_EDS` | The `ppl-eds` admin key |
-   | `FIND_SYNC_MODE` | `dry-run` first; then `live` (or `preview-only`: pages previewed, not live) |
+## The `.env` values
+
+`aio app use <downloaded workspace file>` (run in this folder) writes `.env` and `.aio` with the
+workspace's own settings (`AIO_RUNTIME_*` and others): leave those as they are. Add the five lines
+below at the end. `.env` is ignored by git (`.gitignore`): it never goes to GitHub, chat, email
+or tickets. A deploy (`aio app deploy`) is what passes the values to the app: after changing one,
+deploy again. Each workspace (Stage, Production) has its own `.env` values and deploy.
+
+```
+AEM_SERVICE_CREDENTIALS='{"imsEndpoint":"ims-na1.adobelogin.com","technicalAccount":{"clientId":"…","clientSecret":"…"},"scopes":["…"]}'
+EDS_KEY_PPL_EDS_GIT=…
+EDS_KEY_PPL_EDS=…
+FIND_SYNC_MODE=dry-run
+AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING=aem:…
+```
+
+### `AEM_SERVICE_CREDENTIALS`: the AEM technical account
+
+The app's sign-in to AEM Author (reading the fragments, writing the sheets and tags) and, passed
+on by Edge Delivery, to fetch the sheets when they are previewed.
+
+1. **Cloud Manager** → the program (243461) → the **Author** environment (2407510) → **⋯** →
+   **Developer Console**.
+2. **Integrations** tab → **Create new technical account** → **OAuth Server-to-Server (S2S)** →
+   **Create**.
+3. In "Save your client secret": **Download credentials**. This is `aem-s2s-credentials.json`;
+   the client secret can't be shown again (if it's lost, delete the credential and create a new
+   one).
+4. Put the file's JSON **on one line**, inside **single quotes**:
+   `AEM_SERVICE_CREDENTIALS='{ … }'`. The whole file works; the app needs only
+   `technicalAccount.clientId`, `technicalAccount.clientSecret`, `scopes` (a list, as in the file)
+   and `imsEndpoint` (`ims-na1.adobelogin.com` when missing), so the short form above works too.
+   Older JWT service credentials (with `privateKey`) are read as well.
+5. Access: see step 3 of "Setup" (the account's email `…@techacct.adobe.com`, from the file,
+   on the **PPL Find Sync** product profile; that group's permissions on Author).
+
+Wrong or cut-short values show in the run report as an IMS sign-in failure (`invalid_client`,
+`invalid_scope`) or `The AEM credentials lack …` / `are not valid JSON`.
+
+### `EDS_KEY_PPL_EDS_GIT` and `EDS_KEY_PPL_EDS`: the Edge Delivery admin keys
+
+The app's sign-in to Edge Delivery (preview, publish and unpublish the sheets and find pages), one
+key per site, role **publish**. The setting's name is `EDS_KEY_` + the site in capitals with `_`
+for `-` (ppl-eds-git → `EDS_KEY_PPL_EDS_GIT`).
+
+| Setting | Site | Org | Admin URL |
+| --- | --- | --- | --- |
+| `EDS_KEY_PPL_EDS_GIT` | ppl-eds-git | eds-poc | `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json` |
+| `EDS_KEY_PPL_EDS` | ppl-eds | aem-plazapremiumloungemanagementli | `https://admin.hlx.page/config/aem-plazapremiumloungemanagementli/sites/ppl-eds/apiKeys.json` |
+
+1. Sign in with an account that has the **admin** role on the site: open the site's preview
+   (`https://main--ppl-eds-git--eds-poc.aem.page/` or
+   `https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/`) and sign in with the
+   AEM Sidekick.
+2. Open the Admin Edit tool, `https://tools.aem.live/tools/admin-edit/index.html`: Method
+   `POST`, the site's Admin URL, Body
+   `{ "description": "Find sync (App Builder)", "roles": ["publish"] }`, **Send**.
+3. The answer's `value` is the key, shown **only once**: put it after the `=` of that site's line
+   (the whole value, no quotes, no spaces). Note its `id` and `expiration` (a year later).
+4. Check: Method `GET`, the same Admin URL lists the key (by id and description, without its
+   value).
+
+A wrong key shows as `STOPPED: POST /preview/…: HTTP 401` (not accepted) or `403` (not the
+publish role, or another site's key). Keys expire: see "Replacing an Edge Delivery key".
+
+### `FIND_SYNC_MODE`: what a run writes
+
+| Value | What a run does |
+| --- | --- |
+| `dry-run` | Reads everything and reports what would change; writes nothing (Author, preview, live). Use it first, and after big changes to the setup. |
+| `preview-only` | Writes the tags and sheets on Author, publishes the sheets live, **previews** new and changed find pages (not live) and unpublishes removed ones: for checking pages on `.aem.page` first. |
+| `live` | Everything: tags, sheets (live) and find pages previewed and published live, removed pages unpublished. The normal setting. |
+
+Any other value stops the run (`Unknown MODE`). Always set the line (don't rely on a default).
+To switch, change the line and deploy again.
+
+### `AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING`: which AEM sends the events
+
+`app.config.yaml` registers the fragment events with the provider type `aem`; this line tells
+the deploy which AEM events provider that is: **this Author environment's**. Format
+`aem:<provider id>`, no spaces or quotes.
+
+1. AEM Eventing must be on for author-p243461-e2407510, and the **AEM Sites** events added to
+   the workspace (step 2 of "Setup").
+2. In this folder, after `aio app use`: `aio event provider list`.
+3. Take the **ID** of the row whose label names **AEM Sites** and **author-p243461-e2407510** (not
+   another environment or program). It's a UUID, e.g. `3f8c2a71-9b4e-4d0a-8c15-6e2f9a7b1d44`.
+   (It isn't secret.)
+4. `AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING=aem:3f8c2a71-9b4e-4d0a-8c15-6e2f9a7b1d44`.
+
+No AEM row in the list means AEM Eventing isn't on yet, or the AEM Sites events weren't added to
+this workspace. After the deploy, the workspace's event registration in Developer Console sends to
+`find-sync/fragment-event`; its **Debug Tracing** tab shows each event and its delivery.
 
 ## Deploy and first runs
 
 1. From this folder, with the App Builder CLI signed in to the workspace (`aio app use`):
    `npm install`, then `aio app deploy`. The deploy bundles the actions with the shared code from
    `tools/find-sync` and registers the events.
-2. **Dry run:** with `FIND_SYNC_MODE=dry-run`, change a location fragment on Author. The sync's
+2. **Dry run:** with `FIND_SYNC_MODE=dry-run` (see "The `.env` values"), change a location fragment on Author. The sync's
    report (`aio rt activation logs`, or `find-sync/runs/…` in the file storage) shows what would
    change. Nothing is written. It should match `node tools/find-sync/sync.mjs --dry-run`.
 3. **Live:** set `FIND_SYNC_MODE=live` and deploy again. From then on, fragment changes sync

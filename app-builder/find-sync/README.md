@@ -55,12 +55,19 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
      `find-sync/fragment-event` action: `aem.sites.contentFragment.created`, `.modified`,
      `.deleted` (check the names the provider lists in Console; adjust `event_codes` if they
      differ).
-3. **AEM technical account** (Cloud Manager → the environment → Developer Console →
-   Integrations → create a technical account): download its **service credentials** (JSON).
-   - On Author, after the technical account's first sign-in, add its user to a group that can
-     read `/content/dam/ppl-eds/find` and run queries, write `/content/ppl-eds-git/data`
-     and `/content/ppl-eds/data` (the sheets), and create and change tags under
-     `/content/cq:tags/find-locations`.
+3. **AEM technical account** (Cloud Manager → the Author environment's **⋯** → Developer
+   Console → **Integrations** → **Create new technical account** → **OAuth Server-to-Server
+   (S2S)** → **Create**): **Download credentials** (`aem-s2s-credentials.json`; the client
+   secret is shown only once). The app signs in with its client ID, client secret and scopes
+   (IMS client credentials). Older JWT service credentials are read too.
+   - Access (Adobe Admin Console → Products → **AEM as a Cloud Service** → the Author
+     environment): add the technical account's email (`…@techacct.adobe.com`, in the
+     credentials) to a product profile, e.g. a new `PPL Find Sync`. The profile becomes an AEM
+     group on Author after the account's first sign-in (the first dry run).
+   - On Author (Tools → Security → Permissions), give that group: read
+     `/content/dam/ppl-eds/find` (the fragments; queries), read and write
+     `/content/ppl-eds-git/data` and `/content/ppl-eds/data` (the sheets), and create, change and
+     move tags under `/content/cq:tags/find-locations`.
 4. **Edge Delivery admin keys**, one per site, with the publish role (org admin, admin API
    `…/config/<org>/sites/<site>/apiKeys.json`): `ppl-eds-git` (org eds-poc) and `ppl-eds`
    (org aem-plazapremiumloungemanagementli).
@@ -68,7 +75,7 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
 
    | Name | Value |
    | --- | --- |
-   | `AEM_SERVICE_CREDENTIALS` | The technical account's service credentials JSON, on one line |
+   | `AEM_SERVICE_CREDENTIALS` | The technical account's downloaded credentials (`aem-s2s-credentials.json`), on one line |
    | `EDS_KEY_PPL_EDS_GIT` | The `ppl-eds-git` admin key |
    | `EDS_KEY_PPL_EDS` | The `ppl-eds` admin key |
    | `FIND_SYNC_MODE` | `dry-run` first; then `live` (or `preview-only`: pages previewed, not live) |

@@ -8,6 +8,7 @@
  *   node app-builder/find-sync/test.mjs
  */
 import assert from 'node:assert/strict';
+import { generateKeyPairSync } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,7 @@ import {
 } from './lib/queue.mjs';
 import { edgeKeyName, syncSites } from './lib/sites.mjs';
 import { seedFragments } from '../../tools/find-sync/lib/seed.mjs';
+import { readCredentials, tokenSource } from '../../tools/find-sync/lib/ims.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file) => JSON.parse(readFileSync(join(here, file), 'utf8'));
@@ -196,6 +198,57 @@ await test('sites: missing keys or an unknown site stop before anything is read'
   await assert.rejects(syncSites({}, { settings }), /Missing inputs: AEM_SERVICE_CREDENTIALS, EDS_KEY_PPL_EDS_GIT, EDS_KEY_PPL_EDS/);
   await assert.rejects(syncSites({ SITES: 'nope' }, { settings }), /Unknown site/);
   await assert.rejects(syncSites({ MODE: 'fast' }, { settings }), /Unknown MODE/);
+});
+
+// a fake IMS answering token requests, recording them
+function fakeIms(answer) {
+  const asked = [];
+  const fetchImpl = async (url, { body }) => {
+    asked.push([url, Object.fromEntries(body)]);
+    return { ok: true, status: 200, json: async () => answer };
+  };
+  return { asked, fetchImpl };
+}
+
+await test('sign-in: OAuth Server-to-Server credentials (client credentials, kept until near expiry)', async () => {
+  const s2s = {
+    imsEndpoint: 'ims-na1.adobelogin.com',
+    technicalAccount: { clientId: 'cid', clientSecret: 'secret' },
+    scopes: ['AdobeID', 'openid', 'read_organizations'],
+  };
+  const ims = fakeIms({ access_token: 'tok-1', expires_in: 86399 });
+  const token = tokenSource(JSON.stringify(s2s), { fetchImpl: ims.fetchImpl });
+  assert.equal(await token(), 'tok-1');
+  assert.equal(await token(), 'tok-1');
+  assert.equal(ims.asked.length, 1);
+  assert.equal(ims.asked[0][0], 'https://ims-na1.adobelogin.com/ims/token/v3');
+  assert.deepEqual(ims.asked[0][1], {
+    grant_type: 'client_credentials', client_id: 'cid', client_secret: 'secret', scope: 'AdobeID,openid,read_organizations',
+  });
+  // the `integration` wrapper and scopes as text are read too; the IMS host defaults
+  const wrapped = readCredentials({ integration: { ...s2s, imsEndpoint: undefined, scopes: 'AdobeID, openid' } });
+  assert.equal(wrapped.type, 's2s');
+  assert.equal(wrapped.imsEndpoint, 'ims-na1.adobelogin.com');
+});
+
+await test('sign-in: JWT service credentials still work; missing parts are named, secrets not shown', async () => {
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwt = {
+    integration: {
+      imsEndpoint: 'ims-na1.adobelogin.com',
+      org: 'org@AdobeOrg',
+      id: 'tech@techacct.adobe.com',
+      metascopes: 'ent_aem_cloud_api',
+      privateKey: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      technicalAccount: { clientId: 'cid', clientSecret: 'secret' },
+    },
+  };
+  const ims = fakeIms({ access_token: 'tok-2', expires_in: 86399000 });
+  assert.equal(await tokenSource(jwt, { fetchImpl: ims.fetchImpl })(), 'tok-2');
+  assert.equal(ims.asked[0][0], 'https://ims-na1.adobelogin.com/ims/exchange/jwt');
+  assert.equal(ims.asked[0][1].jwt_token.split('.').length, 3);
+  assert.throws(() => readCredentials({ technicalAccount: { clientId: 'cid' } }), /lack technicalAccount.clientSecret, scopes/);
+  assert.throws(() => readCredentials('{secret'), (e) => /not valid JSON/.test(e.message) && !/secret/.test(e.message));
 });
 
 console.log(`\n${passed} passed`);

@@ -185,6 +185,33 @@ await test('sites: fragments read once, tags with the first site only, both site
   assert.ok(fake.calls.filter((c) => c[0] === 'pages').every((c) => c[3] === true));
 });
 
+await test('sites: a site that fails does not stop the others; the run still counts as failed', async () => {
+  const fake = fakeClients(trial);
+  const edge = (site, key) => {
+    const client = fake.edge(site, key);
+    if (key !== 'ppl-eds-git') return client;
+    return { ...client, previewAndPublish: async () => { throw new Error('HTTP 401'); } };
+  };
+  const lines = [];
+  const error = await syncSites({ MODE: 'live', SITES: 'ppl-eds-git, ppl-eds' }, {
+    settings, out: (l) => lines.push(l), clients: { author: fake.author, edge },
+  }).then(() => null, (e) => e);
+  assert.match(error.message, /^ppl-eds-git: HTTP 401$/);
+  assert.deepEqual(error.sites.map((s) => [s.site, Boolean(s.error)]), [['ppl-eds-git', true], ['ppl-eds', false]]);
+  assert.ok(lines.includes('\nSTOPPED ppl-eds-git: HTTP 401'));
+  // ppl-eds wrote all its sheets and pages
+  assert.equal(fake.calls.filter((c) => c[0] === 'sheet' && c[1] === 'ppl-eds').length, 5);
+  // a "$NAME" the deploy left (no .env line) means every site
+  const all = fakeClients(trial);
+  const result = await syncSites({ MODE: 'dry-run', SITES: '$FIND_SYNC_SITES' }, { settings, clients: { author: all.author, edge: all.edge } });
+  assert.deepEqual(result.sites.map((s) => s.site), ['ppl-eds-git', 'ppl-eds']);
+  // only ppl-eds (after ppl-eds-git is gone): its key alone is needed, and it makes the tags
+  const one = fakeClients(trial);
+  const only = await syncSites({ MODE: 'live', SITES: 'ppl-eds' }, { settings, clients: { author: one.author, edge: one.edge } });
+  assert.deepEqual(only.sites.map((s) => s.site), ['ppl-eds']);
+  assert.equal(only.sites[0].tags, 48);
+});
+
 await test('sites: dry-run writes nothing; preview-only previews pages only', async () => {
   const dry = fakeClients(trial);
   await syncSites({ MODE: 'dry-run' }, { settings, clients: { author: dry.author, edge: dry.edge } });

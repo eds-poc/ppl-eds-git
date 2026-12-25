@@ -71,7 +71,10 @@ export async function syncSites(params, {
 }) {
   const mode = params.MODE || 'live';
   if (!MODES[mode]) throw new Error(`Unknown MODE ${mode}: live, preview-only or dry-run`);
-  const sites = String(params.SITES || Object.keys(settings.sites).join(','))
+  // SITES (FIND_SYNC_SITES in .env): e.g. "ppl-eds,ppl-eds-git"; unset (or a "$NAME" left by the
+  // deploy when the .env line is missing): every site of languages.json
+  const listed = /^\s*\$/.test(String(params.SITES || '')) ? '' : params.SITES;
+  const sites = String(listed || Object.keys(settings.sites).join(','))
     .split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = sites.filter((s) => !settings.sites[s]);
   if (unknown.length) throw new Error(`Unknown site(s) in SITES: ${unknown.join(', ')}`);
@@ -87,8 +90,10 @@ export async function syncSites(params, {
   const author = clients.author || authorClient(settings.author, { token: aemToken, log });
   const done = [];
   let fragments;
+  let tagsDone = false;
+  // each site on its own: one that fails (e.g. its key expired) doesn't stop the others
   // eslint-disable-next-line no-restricted-syntax
-  for (const [i, site] of sites.entries()) {
+  for (const site of sites) {
     out(`\n=== ${site} (${mode}) ===`);
     const warning = clients.edge ? '' : keyWarning(site, params[edgeKeyName(site)]);
     if (warning) out(warning);
@@ -96,25 +101,40 @@ export async function syncSites(params, {
       : edgeClient(settings.sites[site], {
         token: params[edgeKeyName(site)], contentSourceToken: aemToken, log,
       });
-    // eslint-disable-next-line no-await-in-loop
-    const result = await runSync({
-      settings,
-      siteKey: site,
-      author,
-      edge,
-      fragments,
-      opts: { ...MODES[mode], tags: i === 0 },
-      out,
-      saveBackup,
-    });
-    ({ fragments } = result);
-    done.push({
-      site,
-      tags: result.tags,
-      failed: result.failed,
-      languages: result.languages,
-      ...(warning && { warning }),
-    });
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const result = await runSync({
+        settings,
+        siteKey: site,
+        author,
+        edge,
+        fragments,
+        // the location tags are Author-wide: made with the first site that gets that far
+        opts: { ...MODES[mode], tags: !tagsDone },
+        out,
+        saveBackup,
+      });
+      ({ fragments } = result);
+      tagsDone = true;
+      done.push({
+        site,
+        tags: result.tags,
+        failed: result.failed,
+        languages: result.languages,
+        ...(warning && { warning }),
+      });
+    } catch (error) {
+      out(`\nSTOPPED ${site}: ${error.message}`);
+      done.push({ site, error: error.message, ...(warning && { warning }) });
+    }
+  }
+  const stopped = done.filter((d) => d.error);
+  if (stopped.length) {
+    // the run counts as failed (the changes stay waiting); the sites that worked are written
+    throw Object.assign(
+      new Error(stopped.map((d) => `${d.site}: ${d.error}`).join('; ')),
+      { sites: done },
+    );
   }
   return { mode, sites: done };
 }

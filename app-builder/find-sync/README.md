@@ -17,8 +17,10 @@ AEM Author ──fragment event──▶ fragment-event ──starts──▶ sy
   first full publish) and for a dry run by hand.
 - **One run at a time:** changes saved while a run is going are taken by that run (one more
   round). Authors saving 20 fragments in a row get one sync, about 30 seconds after the last save.
-- **Both sites:** `ppl-eds-git` (with the location tags, which are shared by both sites) then
-  `ppl-eds`; the fragments are read once.
+- **Each site on its own:** the sites in `FIND_SYNC_SITES` (ppl-eds; ppl-eds-git for now, it's
+  temporary), one after the other; the fragments are read once, the location tags (shared by the
+  sites) made with the first. A site that fails (e.g. its key expired) doesn't stop the others:
+  they are synced, and the run counts as failed (`STOPPED <site>: …`).
 - **A failed run** (Author or Edge Delivery down) keeps its changes waiting: the next fragment
   event, or a run started by hand, syncs them.
 - **Kept:** each run's report (`find-sync/runs/<run>.txt`) and the tag backups
@@ -81,7 +83,7 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
 ## The `.env` values
 
 `aio app use <downloaded workspace file>` (run in this folder) writes `.env` and `.aio` with the
-workspace's own settings (`AIO_RUNTIME_*` and others): leave those as they are. Add the five lines
+workspace's own settings (`AIO_RUNTIME_*` and others): leave those as they are. Add the six lines
 below at the end. `.env` is ignored by git (`.gitignore`): it never goes to GitHub, chat, email
 or tickets. A deploy (`aio app deploy`) is what passes the values to the app: after changing one,
 deploy again. Each workspace (Stage, Production) has its own `.env` values and deploy.
@@ -91,6 +93,7 @@ AEM_SERVICE_CREDENTIALS='{"imsEndpoint":"ims-na1.adobelogin.com","technicalAccou
 EDS_KEY_PPL_EDS_GIT=…
 EDS_KEY_PPL_EDS=…
 FIND_SYNC_MODE=dry-run
+FIND_SYNC_SITES=ppl-eds,ppl-eds-git
 AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING=aem:…
 ```
 
@@ -154,6 +157,15 @@ publish role, or another site's key). Keys expire: see "Replacing an Edge Delive
 Any other value stops the run (`Unknown MODE`). Always set the line (don't rely on a default).
 To switch, change the line and deploy again.
 
+### `FIND_SYNC_SITES`: which sites a run syncs
+
+The Edge Delivery sites, in order, separated by commas: `ppl-eds,ppl-eds-git` while ppl-eds-git
+exists (ppl-eds first: it's the lasting site), `ppl-eds` once ppl-eds-git is removed (see
+"Removing ppl-eds-git"). Names as in `tools/find-sync/languages.json` (`sites`); each listed site
+needs its `EDS_KEY_<SITE>` line, unlisted sites need none. Without the line every site of
+`languages.json` is synced. A name that isn't there stops the run (`Unknown site(s) in SITES`).
+Change the line and deploy again.
+
 ### `AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING`: which AEM sends the events
 
 `app.config.yaml` registers the fragment events with the provider type `aem`; this line tells
@@ -190,8 +202,8 @@ this workspace. After the deploy, the workspace's event registration in Develope
 The admin keys expire **a year after they're made** (the first ones on 2027-12-25). From 30 days
 before, each run's report starts that site with
 `WARNING: the <site> Edge Delivery key (EDS_KEY_…) expires on <date> (in N days)`. An expired key
-stops that site's run (`STOPPED: … HTTP 401`, the activation shows as failed); the other site
-still syncs, the live site keeps its last published data, and the changes wait for the next run.
+stops that site's run (`STOPPED <site>: … HTTP 401`, the activation shows as failed); the other
+site still syncs, the live site keeps its last published data, and the changes wait for the next run.
 Replace a key a week or two before it expires; nothing needs to stop meanwhile.
 
 | Site | Org | Setting in `.env` | Admin URL |
@@ -227,6 +239,28 @@ Replace a key a week or two before it expires; nothing needs to stop meanwhile.
 
 If a key gets out (pasted, committed, shared), do the same at once: a new key, deploy, delete the
 leaked one.
+
+## Removing ppl-eds-git
+
+ppl-eds-git (and `EDS_KEY_PPL_EDS_GIT`) is temporary; ppl-eds stays. When ppl-eds-git goes:
+
+1. **The app** (each workspace, Stage then Production): in `.env`, set `FIND_SYNC_SITES=ppl-eds`
+   and delete the `EDS_KEY_PPL_EDS_GIT` line; `aio app deploy`. Check with
+   `aio rt action invoke find-sync/sync -p force true` and its log: only `=== ppl-eds (live) ===`,
+   no `STOPPED`. The location tags are then made with ppl-eds (nothing else changes for it).
+2. **Its Edge Delivery keys:** in the Admin Edit tool, `GET`
+   `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json`, then `DELETE`
+   `…/apiKeys/<id>.json` for each "Find sync (App Builder)" key (or they go with the site).
+3. **Author:** the **PPL Find Sync** group's rights on `/content/ppl-eds-git` and
+   `/content/ppl-eds-git/data` can be removed (Tools → Security → Permissions), or go with the
+   folder.
+4. **The code** (a PR, when convenient): remove the `ppl-eds-git` entry from `sites` in
+   `tools/find-sync/languages.json`, set the command line's default site to ppl-eds
+   (`site: 'ppl-eds-git'` in `tools/find-sync/sync.mjs`; `tools/find-sync/README.md` mentions it
+   too), and remove its rows from the tables in this file.
+
+Until step 1, a removed ppl-eds-git (or its key) only stops ppl-eds-git's part of each run:
+ppl-eds keeps syncing, but every run shows as failed.
 
 ## Limits
 

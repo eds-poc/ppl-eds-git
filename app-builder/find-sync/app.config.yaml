@@ -23,7 +23,8 @@ application:
               LOG_LEVEL: info
               # live: sheets and pages live; preview-only: pages previewed only; dry-run: nothing written
               MODE: $FIND_SYNC_MODE
-              SITES: ppl-eds-git,ppl-eds
+              # the sites, in order, e.g. ppl-eds,ppl-eds-git (unset: every site of languages.json)
+              SITES: $FIND_SYNC_SITES
               AEM_SERVICE_CREDENTIALS: $AEM_SERVICE_CREDENTIALS
               EDS_KEY_PPL_EDS_GIT: $EDS_KEY_PPL_EDS_GIT
               EDS_KEY_PPL_EDS: $EDS_KEY_PPL_EDS

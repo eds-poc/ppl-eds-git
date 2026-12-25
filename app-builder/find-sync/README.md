@@ -75,11 +75,7 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
      are previewed. So the app sends the technical account's AEM token with each preview
      (`x-content-source-authorization`), and Edge Delivery passes it on to Author. Without it the
      preview fails: `Unable to fetch '/data/…json' from 'markup': (401)`.
-   - Keys expire (a year after they're made). From 30 days before, each run's report starts that
-     site with `WARNING: the <site> Edge Delivery key (EDS_KEY_…) expires on <date>`. To replace
-     one: create a new key, put it in `.env`, deploy, run with `-p force true`, then delete the old
-     key (`DELETE …/apiKeys/<id>.json`). An expired key stops that site's run (the other site
-     still syncs); the changes wait for the next run.
+   - Keys expire a year after they're made: see "Replacing an Edge Delivery key" below.
 5. **The workspace's settings** (the deploy reads them from `.env`, never committed):
 
    | Name | Value |
@@ -101,6 +97,49 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
    on their own; the manual sync is only needed for the big jobs above.
 4. **By hand:** `aio rt action invoke find-sync/sync -p force true` runs a sync now, even with no
    changes waiting.
+
+## Replacing an Edge Delivery key
+
+The admin keys expire **a year after they're made** (the first ones on 2027-12-25). From 30 days
+before, each run's report starts that site with
+`WARNING: the <site> Edge Delivery key (EDS_KEY_…) expires on <date> (in N days)`. An expired key
+stops that site's run (`STOPPED: … HTTP 401`, the activation shows as failed); the other site
+still syncs, the live site keeps its last published data, and the changes wait for the next run.
+Replace a key a week or two before it expires; nothing needs to stop meanwhile.
+
+| Site | Org | Setting in `.env` | Admin URL |
+| --- | --- | --- | --- |
+| ppl-eds-git | eds-poc | `EDS_KEY_PPL_EDS_GIT` | `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json` |
+| ppl-eds | aem-plazapremiumloungemanagementli | `EDS_KEY_PPL_EDS` | `https://admin.hlx.page/config/aem-plazapremiumloungemanagementli/sites/ppl-eds/apiKeys.json` |
+
+1. **Sign in** with an account that has the **admin** role on that site: open the site's preview
+   (e.g. `https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/`) and sign in with
+   the AEM Sidekick.
+2. **List the keys** to note the old one: open the Admin Edit tool
+   (`https://tools.aem.live/tools/admin-edit/index.html`), Method `GET`, the site's Admin URL,
+   **Send**. Note the `id` and `created` of the key(s) described "Find sync (App Builder)".
+3. **Create the new key:** Method `POST`, the same Admin URL, Body
+
+   ```json
+   { "description": "Find sync (App Builder) <year>", "roles": ["publish"] }
+   ```
+
+   **Send**. The answer's `value` is the key: it is shown **only once**. Copy it straight into
+   the `.env` line of that site (e.g. `EDS_KEY_PPL_EDS=<value>`, no quotes, the whole value) or a
+   password manager. Never in chat, email, tickets or the repo.
+4. **Deploy:** from this folder, with the workspace selected (`aio app use`, Stage first, then
+   Production): `aio app deploy`. The deploy is what passes the new key to the app; changing
+   `.env` alone does nothing.
+5. **Check:** `aio rt action invoke find-sync/sync -p force true`, then
+   `aio rt activation logs <its ID>`: the site's part ends without `STOPPED`, and the warning is
+   gone.
+6. **Delete the old key:** Method `DELETE`, Admin URL
+   `…/sites/<site>/apiKeys/<id of the old key>.json`, **Send**; then the `GET` of step 2 lists
+   only the new one. Delete only keys you know were made for the find sync (ask the site's admin
+   about others).
+
+If a key gets out (pasted, committed, shared), do the same at once: a new key, deploy, delete the
+leaked one.
 
 ## Limits
 

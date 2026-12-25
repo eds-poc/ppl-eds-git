@@ -18,6 +18,7 @@ import {
 import { edgeKeyName, syncSites } from './lib/sites.mjs';
 import { seedFragments } from '../../tools/find-sync/lib/seed.mjs';
 import { readCredentials, tokenSource } from '../../tools/find-sync/lib/ims.mjs';
+import { edgeClient } from '../../tools/find-sync/lib/edge.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file) => JSON.parse(readFileSync(join(here, file), 'utf8'));
@@ -249,6 +250,54 @@ await test('sign-in: JWT service credentials still work; missing parts are named
   assert.equal(ims.asked[0][1].jwt_token.split('.').length, 3);
   assert.throws(() => readCredentials({ technicalAccount: { clientId: 'cid' } }), /lack technicalAccount.clientSecret, scopes/);
   assert.throws(() => readCredentials('{secret'), (e) => /not valid JSON/.test(e.message) && !/secret/.test(e.message));
+});
+
+await test('edge: previews carry the AEM sign-in for Author (x-content-source-authorization); publishing does not', async () => {
+  const sent = [];
+  const realFetch = global.fetch;
+  // the admin API as the client uses it: a job per bulk call, stopped at once, every path ok
+  const answer = (url, body) => {
+    if (url.endsWith('/details')) {
+      const started = sent.filter((s) => s.method === 'POST' && s.url.endsWith('/*')).pop();
+      const { paths = [] } = JSON.parse(started.body || '{}');
+      return { data: { resources: paths.map((path) => ({ path, status: 200 })) } };
+    }
+    if (url.includes('/job/')) return { state: 'stopped' };
+    return body ? { job: { name: 'job-1', topic: url.includes('/live/') ? 'live' : 'preview' } } : {};
+  };
+  global.fetch = async (url, {
+    method, headers, body,
+  }) => {
+    sent.push({
+      url, method, headers, body,
+    });
+    const json = answer(url, body);
+    return {
+      ok: true, status: 200, headers: { get: () => '' }, text: async () => JSON.stringify(json),
+    };
+  };
+  try {
+    let asked = 0;
+    const edge = edgeClient({ org: 'o', site: 's', ref: 'main' }, {
+      token: 'key', contentSourceToken: async () => { asked += 1; return 'aem-token'; },
+    });
+    await edge.previewAndPublish('/data/find-locations-en-uk.json');
+    await edge.publishPages(['/en-uk/find/a']);
+    const source = (s) => s.headers['x-content-source-authorization'];
+    const previews = sent.filter((s) => s.method === 'POST' && s.url.includes('/preview/'));
+    const lives = sent.filter((s) => s.method === 'POST' && s.url.includes('/live/'));
+    assert.equal(previews.length, 2);
+    assert.ok(previews.every((s) => source(s) === 'Bearer aem-token' && s.headers.Authorization === 'token key'));
+    assert.equal(lives.length, 2);
+    assert.ok(lives.every((s) => !source(s) && s.headers.Authorization === 'token key'));
+    assert.equal(asked, 2);
+    // without an AEM token (the command line: the environment signs in), no header
+    sent.length = 0;
+    await edgeClient({ org: 'o', site: 's', ref: 'main' }).previewAndPublish('/data/x.json');
+    assert.ok(sent.every((s) => !source(s)));
+  } finally {
+    global.fetch = realFetch;
+  }
 });
 
 console.log(`\n${passed} passed`);

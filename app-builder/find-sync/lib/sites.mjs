@@ -45,15 +45,20 @@ export async function syncSites(params, {
   if (missing.length && !clients.edge) throw new Error(`Missing inputs: ${missing.join(', ')}`);
 
   const log = (m) => out(`  ${m}`);
-  const author = clients.author
-    || authorClient(settings.author, { token: tokenSource(params.AEM_SERVICE_CREDENTIALS), log });
+  // one AEM sign-in: for Author, and passed on with previews (Edge Delivery fetches the sheets
+  // from Author with it; the admin API key carries no AEM sign-in)
+  const aemToken = params.AEM_SERVICE_CREDENTIALS
+    ? tokenSource(params.AEM_SERVICE_CREDENTIALS) : undefined;
+  const author = clients.author || authorClient(settings.author, { token: aemToken, log });
   const done = [];
   let fragments;
   // eslint-disable-next-line no-restricted-syntax
   for (const [i, site] of sites.entries()) {
     out(`\n=== ${site} (${mode}) ===`);
     const edge = clients.edge ? clients.edge(settings.sites[site], site)
-      : edgeClient(settings.sites[site], { token: params[edgeKeyName(site)], log });
+      : edgeClient(settings.sites[site], {
+        token: params[edgeKeyName(site)], contentSourceToken: aemToken, log,
+      });
     // eslint-disable-next-line no-await-in-loop
     const result = await runSync({
       settings,

@@ -71,6 +71,10 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
 4. **Edge Delivery admin keys**, one per site, with the publish role (org admin, admin API
    `…/config/<org>/sites/<site>/apiKeys.json`): `ppl-eds-git` (org eds-poc) and `ppl-eds`
    (org aem-plazapremiumloungemanagementli).
+   - A key carries no AEM sign-in, and Edge Delivery fetches the sheets from Author when they
+     are previewed. So the app sends the technical account's AEM token with each preview
+     (`x-content-source-authorization`), and Edge Delivery passes it on to Author. Without it the
+     preview fails: `Unable to fetch '/data/…json' from 'markup': (401)`.
 5. **The workspace's settings** (the deploy reads them from `.env`, never committed):
 
    | Name | Value |

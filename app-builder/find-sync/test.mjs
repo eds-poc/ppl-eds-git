@@ -15,7 +15,9 @@ import { fileURLToPath } from 'node:url';
 import {
   LOCK, onFragmentEvent, PENDING, QUIET_MS, readEvent, runQueued,
 } from './lib/queue.mjs';
-import { edgeKeyName, syncSites } from './lib/sites.mjs';
+import {
+  edgeKeyName, keyExpiry, keyWarning, syncSites,
+} from './lib/sites.mjs';
 import { seedFragments } from '../../tools/find-sync/lib/seed.mjs';
 import { readCredentials, tokenSource } from '../../tools/find-sync/lib/ims.mjs';
 import { edgeClient } from '../../tools/find-sync/lib/edge.mjs';
@@ -183,6 +185,33 @@ await test('sites: fragments read once, tags with the first site only, both site
   assert.ok(fake.calls.filter((c) => c[0] === 'pages').every((c) => c[3] === true));
 });
 
+await test('sites: a site that fails does not stop the others; the run still counts as failed', async () => {
+  const fake = fakeClients(trial);
+  const edge = (site, key) => {
+    const client = fake.edge(site, key);
+    if (key !== 'ppl-eds-git') return client;
+    return { ...client, previewAndPublish: async () => { throw new Error('HTTP 401'); } };
+  };
+  const lines = [];
+  const error = await syncSites({ MODE: 'live', SITES: 'ppl-eds-git, ppl-eds' }, {
+    settings, out: (l) => lines.push(l), clients: { author: fake.author, edge },
+  }).then(() => null, (e) => e);
+  assert.match(error.message, /^ppl-eds-git: HTTP 401$/);
+  assert.deepEqual(error.sites.map((s) => [s.site, Boolean(s.error)]), [['ppl-eds-git', true], ['ppl-eds', false]]);
+  assert.ok(lines.includes('\nSTOPPED ppl-eds-git: HTTP 401'));
+  // ppl-eds wrote all its sheets and pages
+  assert.equal(fake.calls.filter((c) => c[0] === 'sheet' && c[1] === 'ppl-eds').length, 5);
+  // a "$NAME" the deploy left (no .env line) means every site
+  const all = fakeClients(trial);
+  const result = await syncSites({ MODE: 'dry-run', SITES: '$FIND_SYNC_SITES' }, { settings, clients: { author: all.author, edge: all.edge } });
+  assert.deepEqual(result.sites.map((s) => s.site), ['ppl-eds-git', 'ppl-eds']);
+  // only ppl-eds (after ppl-eds-git is gone): its key alone is needed, and it makes the tags
+  const one = fakeClients(trial);
+  const only = await syncSites({ MODE: 'live', SITES: 'ppl-eds' }, { settings, clients: { author: one.author, edge: one.edge } });
+  assert.deepEqual(only.sites.map((s) => s.site), ['ppl-eds']);
+  assert.equal(only.sites[0].tags, 48);
+});
+
 await test('sites: dry-run writes nothing; preview-only previews pages only', async () => {
   const dry = fakeClients(trial);
   await syncSites({ MODE: 'dry-run' }, { settings, clients: { author: dry.author, edge: dry.edge } });
@@ -298,6 +327,21 @@ await test('edge: previews carry the AEM sign-in for Author (x-content-source-au
   } finally {
     global.fetch = realFetch;
   }
+});
+
+await test('keys: a warning 30 days before an Edge Delivery key expires, and after', async () => {
+  const jwt = (exp) => ['{"alg":"RS256"}', JSON.stringify({ exp, jti: 'id' }), 'sig']
+    .map((p) => Buffer.from(p).toString('base64url')).join('.');
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2027, 10, 30);
+  const key = jwt(Date.UTC(2027, 11, 25, 10) / 1000);
+  assert.equal(keyExpiry(key).toISOString().slice(0, 10), '2027-12-25');
+  assert.equal(keyWarning('ppl-eds', key, now - 30 * day), '');
+  assert.match(keyWarning('ppl-eds', key, now), /ppl-eds Edge Delivery key \(EDS_KEY_PPL_EDS\) expires on 2027-12-25 \(in 25 days\)/);
+  assert.match(keyWarning('ppl-eds', key, now + 30 * day), /expired on 2027-12-25/);
+  // a key that isn't a JWT: no warning, no error, nothing of the key shown
+  assert.equal(keyExpiry('not-a-jwt'), null);
+  assert.equal(keyWarning('ppl-eds', 'not-a-jwt', now), '');
 });
 
 console.log(`\n${passed} passed`);

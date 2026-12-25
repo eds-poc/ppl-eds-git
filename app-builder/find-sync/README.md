@@ -17,8 +17,10 @@ AEM Author ──fragment event──▶ fragment-event ──starts──▶ sy
   first full publish) and for a dry run by hand.
 - **One run at a time:** changes saved while a run is going are taken by that run (one more
   round). Authors saving 20 fragments in a row get one sync, about 30 seconds after the last save.
-- **Both sites:** `ppl-eds-git` (with the location tags, which are shared by both sites) then
-  `ppl-eds`; the fragments are read once.
+- **Each site on its own:** the sites in `FIND_SYNC_SITES` (ppl-eds; ppl-eds-git for now, it's
+  temporary), one after the other; the fragments are read once, the location tags (shared by the
+  sites) made with the first. A site that fails (e.g. its key expired) doesn't stop the others:
+  they are synced, and the run counts as failed (`STOPPED <site>: …`).
 - **A failed run** (Author or Edge Delivery down) keeps its changes waiting: the next fragment
   event, or a run started by hand, syncs them.
 - **Kept:** each run's report (`find-sync/runs/<run>.txt`) and the tag backups
@@ -75,27 +77,190 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
      are previewed. So the app sends the technical account's AEM token with each preview
      (`x-content-source-authorization`), and Edge Delivery passes it on to Author. Without it the
      preview fails: `Unable to fetch '/data/…json' from 'markup': (401)`.
-5. **The workspace's settings** (the deploy reads them from `.env`, never committed):
+   - Keys expire a year after they're made: see "Replacing an Edge Delivery key" below.
+5. **The workspace's settings**: the values below, in `.env` (see "The `.env` values").
 
-   | Name | Value |
-   | --- | --- |
-   | `AEM_SERVICE_CREDENTIALS` | The technical account's downloaded credentials (`aem-s2s-credentials.json`), on one line |
-   | `EDS_KEY_PPL_EDS_GIT` | The `ppl-eds-git` admin key |
-   | `EDS_KEY_PPL_EDS` | The `ppl-eds` admin key |
-   | `FIND_SYNC_MODE` | `dry-run` first; then `live` (or `preview-only`: pages previewed, not live) |
+## The `.env` values
+
+`aio app use <downloaded workspace file>` (run in this folder) writes `.env` and `.aio` with the
+workspace's own settings (`AIO_RUNTIME_*` and others): leave those as they are. Add the six lines
+below at the end. `.env` is ignored by git (`.gitignore`): it never goes to GitHub, chat, email
+or tickets. A deploy (`aio app deploy`) is what passes the values to the app: after changing one,
+deploy again. Each workspace (Stage, Production) has its own `.env` values and deploy.
+
+```
+AEM_SERVICE_CREDENTIALS='{"imsEndpoint":"ims-na1.adobelogin.com","technicalAccount":{"clientId":"…","clientSecret":"…"},"scopes":["…"]}'
+EDS_KEY_PPL_EDS_GIT=…
+EDS_KEY_PPL_EDS=…
+FIND_SYNC_MODE=dry-run
+FIND_SYNC_SITES=ppl-eds,ppl-eds-git
+AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING=aem:…
+```
+
+### `AEM_SERVICE_CREDENTIALS`: the AEM technical account
+
+The app's sign-in to AEM Author (reading the fragments, writing the sheets and tags) and, passed
+on by Edge Delivery, to fetch the sheets when they are previewed.
+
+1. **Cloud Manager** → the program (243461) → the **Author** environment (2407510) → **⋯** →
+   **Developer Console**.
+2. **Integrations** tab → **Create new technical account** → **OAuth Server-to-Server (S2S)** →
+   **Create**.
+3. In "Save your client secret": **Download credentials**. This is `aem-s2s-credentials.json`;
+   the client secret can't be shown again (if it's lost, delete the credential and create a new
+   one).
+4. Put the file's JSON **on one line**, inside **single quotes**:
+   `AEM_SERVICE_CREDENTIALS='{ … }'`. The whole file works; the app needs only
+   `technicalAccount.clientId`, `technicalAccount.clientSecret`, `scopes` (a list, as in the file)
+   and `imsEndpoint` (`ims-na1.adobelogin.com` when missing), so the short form above works too.
+   Older JWT service credentials (with `privateKey`) are read as well.
+5. Access: see step 3 of "Setup" (the account's email `…@techacct.adobe.com`, from the file,
+   on the **PPL Find Sync** product profile; that group's permissions on Author).
+
+Wrong or cut-short values show in the run report as an IMS sign-in failure (`invalid_client`,
+`invalid_scope`) or `The AEM credentials lack …` / `are not valid JSON`.
+
+### `EDS_KEY_PPL_EDS_GIT` and `EDS_KEY_PPL_EDS`: the Edge Delivery admin keys
+
+The app's sign-in to Edge Delivery (preview, publish and unpublish the sheets and find pages), one
+key per site, role **publish**. The setting's name is `EDS_KEY_` + the site in capitals with `_`
+for `-` (ppl-eds-git → `EDS_KEY_PPL_EDS_GIT`).
+
+| Setting | Site | Org | Admin URL |
+| --- | --- | --- | --- |
+| `EDS_KEY_PPL_EDS_GIT` | ppl-eds-git | eds-poc | `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json` |
+| `EDS_KEY_PPL_EDS` | ppl-eds | aem-plazapremiumloungemanagementli | `https://admin.hlx.page/config/aem-plazapremiumloungemanagementli/sites/ppl-eds/apiKeys.json` |
+
+1. Sign in with an account that has the **admin** role on the site: open the site's preview
+   (`https://main--ppl-eds-git--eds-poc.aem.page/` or
+   `https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/`) and sign in with the
+   AEM Sidekick.
+2. Open the Admin Edit tool, `https://tools.aem.live/tools/admin-edit/index.html`: Method
+   `POST`, the site's Admin URL, Body
+   `{ "description": "Find sync (App Builder)", "roles": ["publish"] }`, **Send**.
+3. The answer's `value` is the key, shown **only once**: put it after the `=` of that site's line
+   (the whole value, no quotes, no spaces). Note its `id` and `expiration` (a year later).
+4. Check: Method `GET`, the same Admin URL lists the key (by id and description, without its
+   value).
+
+A wrong key shows as `STOPPED: POST /preview/…: HTTP 401` (not accepted) or `403` (not the
+publish role, or another site's key). Keys expire: see "Replacing an Edge Delivery key".
+
+### `FIND_SYNC_MODE`: what a run writes
+
+| Value | What a run does |
+| --- | --- |
+| `dry-run` | Reads everything and reports what would change; writes nothing (Author, preview, live). Use it first, and after big changes to the setup. |
+| `preview-only` | Writes the tags and sheets on Author, publishes the sheets live, **previews** new and changed find pages (not live) and unpublishes removed ones: for checking pages on `.aem.page` first. |
+| `live` | Everything: tags, sheets (live) and find pages previewed and published live, removed pages unpublished. The normal setting. |
+
+Any other value stops the run (`Unknown MODE`). Always set the line (don't rely on a default).
+To switch, change the line and deploy again.
+
+### `FIND_SYNC_SITES`: which sites a run syncs
+
+The Edge Delivery sites, in order, separated by commas: `ppl-eds,ppl-eds-git` while ppl-eds-git
+exists (ppl-eds first: it's the lasting site), `ppl-eds` once ppl-eds-git is removed (see
+"Removing ppl-eds-git"). Names as in `tools/find-sync/languages.json` (`sites`); each listed site
+needs its `EDS_KEY_<SITE>` line, unlisted sites need none. Without the line every site of
+`languages.json` is synced. A name that isn't there stops the run (`Unknown site(s) in SITES`).
+Change the line and deploy again.
+
+### `AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING`: which AEM sends the events
+
+`app.config.yaml` registers the fragment events with the provider type `aem`; this line tells
+the deploy which AEM events provider that is: **this Author environment's**. Format
+`aem:<provider id>`, no spaces or quotes.
+
+1. AEM Eventing must be on for author-p243461-e2407510, and the **AEM Sites** events added to
+   the workspace (step 2 of "Setup").
+2. In this folder, after `aio app use`: `aio event provider list`.
+3. Take the **ID** of the row whose label names **AEM Sites** and **author-p243461-e2407510** (not
+   another environment or program). It's a UUID, e.g. `3f8c2a71-9b4e-4d0a-8c15-6e2f9a7b1d44`.
+   (It isn't secret.)
+4. `AIO_EVENTS_PROVIDERMETADATA_TO_PROVIDER_MAPPING=aem:3f8c2a71-9b4e-4d0a-8c15-6e2f9a7b1d44`.
+
+No AEM row in the list means AEM Eventing isn't on yet, or the AEM Sites events weren't added to
+this workspace. After the deploy, the workspace's event registration in Developer Console sends to
+`find-sync/fragment-event`; its **Debug Tracing** tab shows each event and its delivery.
 
 ## Deploy and first runs
 
 1. From this folder, with the App Builder CLI signed in to the workspace (`aio app use`):
    `npm install`, then `aio app deploy`. The deploy bundles the actions with the shared code from
    `tools/find-sync` and registers the events.
-2. **Dry run:** with `FIND_SYNC_MODE=dry-run`, change a location fragment on Author. The sync's
+2. **Dry run:** with `FIND_SYNC_MODE=dry-run` (see "The `.env` values"), change a location fragment on Author. The sync's
    report (`aio rt activation logs`, or `find-sync/runs/…` in the file storage) shows what would
    change. Nothing is written. It should match `node tools/find-sync/sync.mjs --dry-run`.
 3. **Live:** set `FIND_SYNC_MODE=live` and deploy again. From then on, fragment changes sync
    on their own; the manual sync is only needed for the big jobs above.
 4. **By hand:** `aio rt action invoke find-sync/sync -p force true` runs a sync now, even with no
    changes waiting.
+
+## Replacing an Edge Delivery key
+
+The admin keys expire **a year after they're made** (the first ones on 2027-12-25). From 30 days
+before, each run's report starts that site with
+`WARNING: the <site> Edge Delivery key (EDS_KEY_…) expires on <date> (in N days)`. An expired key
+stops that site's run (`STOPPED <site>: … HTTP 401`, the activation shows as failed); the other
+site still syncs, the live site keeps its last published data, and the changes wait for the next run.
+Replace a key a week or two before it expires; nothing needs to stop meanwhile.
+
+| Site | Org | Setting in `.env` | Admin URL |
+| --- | --- | --- | --- |
+| ppl-eds-git | eds-poc | `EDS_KEY_PPL_EDS_GIT` | `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json` |
+| ppl-eds | aem-plazapremiumloungemanagementli | `EDS_KEY_PPL_EDS` | `https://admin.hlx.page/config/aem-plazapremiumloungemanagementli/sites/ppl-eds/apiKeys.json` |
+
+1. **Sign in** with an account that has the **admin** role on that site: open the site's preview
+   (e.g. `https://main--ppl-eds--aem-plazapremiumloungemanagementli.aem.page/`) and sign in with
+   the AEM Sidekick.
+2. **List the keys** to note the old one: open the Admin Edit tool
+   (`https://tools.aem.live/tools/admin-edit/index.html`), Method `GET`, the site's Admin URL,
+   **Send**. Note the `id` and `created` of the key(s) described "Find sync (App Builder)".
+3. **Create the new key:** Method `POST`, the same Admin URL, Body
+
+   ```json
+   { "description": "Find sync (App Builder) <year>", "roles": ["publish"] }
+   ```
+
+   **Send**. The answer's `value` is the key: it is shown **only once**. Copy it straight into
+   the `.env` line of that site (e.g. `EDS_KEY_PPL_EDS=<value>`, no quotes, the whole value) or a
+   password manager. Never in chat, email, tickets or the repo.
+4. **Deploy:** from this folder, with the workspace selected (`aio app use`, Stage first, then
+   Production): `aio app deploy`. The deploy is what passes the new key to the app; changing
+   `.env` alone does nothing.
+5. **Check:** `aio rt action invoke find-sync/sync -p force true`, then
+   `aio rt activation logs <its ID>`: the site's part ends without `STOPPED`, and the warning is
+   gone.
+6. **Delete the old key:** Method `DELETE`, Admin URL
+   `…/sites/<site>/apiKeys/<id of the old key>.json`, **Send**; then the `GET` of step 2 lists
+   only the new one. Delete only keys you know were made for the find sync (ask the site's admin
+   about others).
+
+If a key gets out (pasted, committed, shared), do the same at once: a new key, deploy, delete the
+leaked one.
+
+## Removing ppl-eds-git
+
+ppl-eds-git (and `EDS_KEY_PPL_EDS_GIT`) is temporary; ppl-eds stays. When ppl-eds-git goes:
+
+1. **The app** (each workspace, Stage then Production): in `.env`, set `FIND_SYNC_SITES=ppl-eds`
+   and delete the `EDS_KEY_PPL_EDS_GIT` line; `aio app deploy`. Check with
+   `aio rt action invoke find-sync/sync -p force true` and its log: only `=== ppl-eds (live) ===`,
+   no `STOPPED`. The location tags are then made with ppl-eds (nothing else changes for it).
+2. **Its Edge Delivery keys:** in the Admin Edit tool, `GET`
+   `https://admin.hlx.page/config/eds-poc/sites/ppl-eds-git/apiKeys.json`, then `DELETE`
+   `…/apiKeys/<id>.json` for each "Find sync (App Builder)" key (or they go with the site).
+3. **Author:** the **PPL Find Sync** group's rights on `/content/ppl-eds-git` and
+   `/content/ppl-eds-git/data` can be removed (Tools → Security → Permissions), or go with the
+   folder.
+4. **The code** (a PR, when convenient): remove the `ppl-eds-git` entry from `sites` in
+   `tools/find-sync/languages.json`, set the command line's default site to ppl-eds
+   (`site: 'ppl-eds-git'` in `tools/find-sync/sync.mjs`; `tools/find-sync/README.md` mentions it
+   too), and remove its rows from the tables in this file.
+
+Until step 1, a removed ppl-eds-git (or its key) only stops ppl-eds-git's part of each run:
+ppl-eds keeps syncing, but every run shows as failed.
 
 ## Limits
 

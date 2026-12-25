@@ -13,8 +13,9 @@ Content Fragments  ──sync──▶  /data/find-locations-<lang> sheet  ─�
   countries are in the address but have no page.
 - **POC scope:** `/content/ppl-eds-git` and the `ppl-eds-git` Edge Delivery site only.
   `/content/ppl-eds` follows at the end (`--site ppl-eds`, see "Final step").
-- **Later:** the same `lib/` code moves to an App Builder action triggered when a fragment is
-  published.
+- **Automatic (App Builder):** `app-builder/find-sync` runs the same `lib/` code (`lib/run.mjs`)
+  for both sites when a location fragment is saved (AEM events); see its README for the setup.
+  This command line stays for dry runs by hand and big jobs (`--all`).
 
 ## Files
 

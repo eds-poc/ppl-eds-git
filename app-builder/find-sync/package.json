@@ -1,0 +1,17 @@
+{
+  "name": "ppl-find-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The find sync (location Content Fragments → find sheets, pages and location tags) as an App Builder app",
+  "type": "module",
+  "dependencies": {
+    "@adobe/aio-sdk": "^6.0.0",
+    "openwhisk": "^3.21.8"
+  },
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

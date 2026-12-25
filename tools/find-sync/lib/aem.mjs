@@ -9,13 +9,18 @@ import { COLUMNS, levelOf } from './build.mjs';
 /**
  * A small client for one AEM Author.
  * @param {string} author e.g. https://author-p123-e456.adobeaemcloud.com
- * @param {{token?: string, log?: Function}} [options]
+ * @param {{token?: string|function(): Promise<string>, log?: Function}} [options] token: an
+ *   access token, or a function giving a valid one (e.g. ims.mjs tokenSource)
  */
 export function authorClient(author, { token, log = () => {} } = {}) {
   const base = author.replace(/\/+$/, '');
-  const auth = token ? { Authorization: `Bearer ${token}` } : {};
+  const authHeaders = async () => {
+    const value = typeof token === 'function' ? await token() : token;
+    return value ? { Authorization: `Bearer ${value}` } : {};
+  };
 
   async function call(path, init = {}) {
+    const auth = await authHeaders();
     const resp = await fetch(`${base}${path}`, { ...init, headers: { ...auth, ...(init.headers || {}) } });
     const body = await resp.text();
     if (!resp.ok) {
@@ -30,6 +35,7 @@ export function authorClient(author, { token, log = () => {} } = {}) {
 
   // a Sites API resource's current version (ETag), needed to change or delete it
   async function etagOf(path) {
+    const auth = await authHeaders();
     const resp = await fetch(`${base}${path}`, { headers: { ...auth, Accept: 'application/json' } });
     await resp.text();
     if (!resp.ok) throw Object.assign(new Error(`GET ${path}: HTTP ${resp.status}`), { status: resp.status });

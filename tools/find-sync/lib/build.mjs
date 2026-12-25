@@ -307,6 +307,18 @@ export function buildSheets(fragments, settings) {
 }
 
 /**
+ * Whether two sheets are the same: the same rows in the same order, every column (the id too).
+ * A sheet that is already like this needs no write and no publish.
+ * @param {Object[]} a
+ * @param {Object[]} b
+ * @returns {boolean}
+ */
+export function sameRows(a, b) {
+  return a.length === b.length
+    && a.every((row, i) => COLUMNS.every((c) => text(row[c]) === text(b[i][c])));
+}
+
+/**
  * What changed between the published rows and the new ones: page addresses to preview and
  * publish (new or changed rows), and page addresses to unpublish (gone). A changed region or
  * country row has no page, but its pages below don't change either (they don't show its name).

@@ -1,0 +1,74 @@
+/*
+ * One sync of every site, as the App Builder app runs it: the fragments are read once, the
+ * location tags made with the first site (they are Author-wide), then each site's sheets and
+ * pages (tools/find-sync/lib/run.mjs, the same code as the command line).
+ */
+import { authorClient } from '../../../tools/find-sync/lib/aem.mjs';
+import { edgeClient } from '../../../tools/find-sync/lib/edge.mjs';
+import { tokenSource } from '../../../tools/find-sync/lib/ims.mjs';
+import { runSync } from '../../../tools/find-sync/lib/run.mjs';
+
+// the run's options for each MODE input
+const MODES = {
+  live: {},
+  'preview-only': { previewOnly: true },
+  'dry-run': { dryRun: true },
+};
+
+/**
+ * The Edge Delivery admin key input for a site: EDS_KEY_<SITE> (ppl-eds-git → EDS_KEY_PPL_EDS_GIT).
+ * @param {string} site
+ * @returns {string}
+ */
+export const edgeKeyName = (site) => `EDS_KEY_${site.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+
+/**
+ * Syncs the sites the SITES input lists (all of languages.json by default).
+ * @param {Object} params The action's inputs: AEM_SERVICE_CREDENTIALS, EDS_KEY_<SITE>, SITES,
+ *   MODE (live, preview-only, dry-run)
+ * @param {{settings: Object, out?: function(string): void, saveBackup?: Function,
+ *   clients?: {author?: Object, edge?: function(Object, string): Object}}} deps clients: test
+ *   stand-ins
+ * @returns {Promise<{mode: string, sites: Object[]}>}
+ */
+export async function syncSites(params, {
+  settings, out = () => {}, saveBackup, clients = {},
+}) {
+  const mode = params.MODE || 'live';
+  if (!MODES[mode]) throw new Error(`Unknown MODE ${mode}: live, preview-only or dry-run`);
+  const sites = String(params.SITES || Object.keys(settings.sites).join(','))
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  const unknown = sites.filter((s) => !settings.sites[s]);
+  if (unknown.length) throw new Error(`Unknown site(s) in SITES: ${unknown.join(', ')}`);
+  const missing = sites.map(edgeKeyName).filter((k) => !params[k]);
+  if (!clients.author && !params.AEM_SERVICE_CREDENTIALS) missing.unshift('AEM_SERVICE_CREDENTIALS');
+  if (missing.length && !clients.edge) throw new Error(`Missing inputs: ${missing.join(', ')}`);
+
+  const log = (m) => out(`  ${m}`);
+  const author = clients.author
+    || authorClient(settings.author, { token: tokenSource(params.AEM_SERVICE_CREDENTIALS), log });
+  const done = [];
+  let fragments;
+  // eslint-disable-next-line no-restricted-syntax
+  for (const [i, site] of sites.entries()) {
+    out(`\n=== ${site} (${mode}) ===`);
+    const edge = clients.edge ? clients.edge(settings.sites[site], site)
+      : edgeClient(settings.sites[site], { token: params[edgeKeyName(site)], log });
+    // eslint-disable-next-line no-await-in-loop
+    const result = await runSync({
+      settings,
+      siteKey: site,
+      author,
+      edge,
+      fragments,
+      opts: { ...MODES[mode], tags: i === 0 },
+      out,
+      saveBackup,
+    });
+    ({ fragments } = result);
+    done.push({
+      site, tags: result.tags, failed: result.failed, languages: result.languages,
+    });
+  }
+  return { mode, sites: done };
+}

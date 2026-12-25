@@ -8,3 +8,4 @@ test/*
 _*
 catalog/
 tools/find-sync/
+app-builder/

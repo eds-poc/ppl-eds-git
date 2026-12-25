@@ -23,12 +23,9 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSheets, diffRows } from './lib/build.mjs';
 import { authorClient } from './lib/aem.mjs';
 import { edgeClient } from './lib/edge.mjs';
-import {
-  applyTags, currentTags, desiredTags, picksToCheck, planTags, tagTreeContent, TAG_ROOT,
-} from './lib/tags.mjs';
+import { runSync } from './lib/run.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -47,118 +44,33 @@ function args(argv) {
   return out;
 }
 
-/**
- * The location tags: what changes (printed), the blocks to look at, then (not on a dry run) the
- * changes, after a backup of the tags as they were.
- */
-async function syncTags(author, roots, settings, opts) {
-  const { tags: wanted, problems } = desiredTags(roots, settings);
-  problems.forEach((p) => console.log(`  tag problem: ${p}`));
-  const local = Boolean(opts.fragments);
-  const exists = local ? false : await author.hasTags(TAG_ROOT);
-  const hits = exists ? await author.readTags(TAG_ROOT) : [];
-  const plan = planTags(wanted, currentTags(hits));
-  console.log(`\nLocation tags (${TAG_ROOT}): ${wanted.length}${exists ? '' : ', none there yet (all made at once)'}; ${plan.create.length} new, ${plan.move.length} moved, ${plan.update.length} changed, ${plan.retire.length} retired, ${plan.same} the same`);
-  if (exists) {
-    plan.create.forEach((t) => console.log(`  + ${t.props['jcr:title']} (${t.props['jcr:description']})`));
-    plan.move.forEach((m) => console.log(`  > ${m.id}: ${m.from} → ${m.to}`));
-    plan.update.forEach((u) => console.log(`  ~ ${u.props['jcr:title']}: ${u.changes.join(', ')}`));
-    plan.retire.forEach((r) => console.log(`  - ${r.id}${r.props ? `: ${r.props['jcr:title']}` : ''}`));
-  }
-  if (!local) {
-    const picks = await author.findPicks(Object.values(settings.sites).map((s) => s.authorFolder), {
-      model: settings.tagModel, field: settings.tagField,
-    });
-    const check = picksToCheck(picks, wanted);
-    console.log(`  Property Filter blocks with Select Location: ${picks.filter((p) => p.tags.length).length}; picks the block skips: ${check.length}`);
-    check.forEach((c) => console.log(`    ${c.page}: ${c.title || c.id} (${c.why})`));
-  }
-  if (opts.dryRun || local) return;
-  const changes = plan.create.length + plan.move.length + plan.update.length + plan.retire.length;
-  if (!changes) return;
-  const dir = join(here, '../../migration-work/find-sync/tags-backup');
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, `${JSON.stringify(hits, null, 1)}\n`);
-  console.log(`  backup of the tags: ${file}`);
-  if (!exists) {
-    await author.importTags(TAG_ROOT, tagTreeContent(wanted));
-  } else {
-    console.log(`  ${await applyTags(author, plan)} tag changes made`);
-  }
-  // read back: every wanted tag there, with its title
-  const after = planTags(wanted, currentTags(await author.readTags(TAG_ROOT)));
-  const left = after.create.length + after.move.length + after.update.length;
-  if (left) throw new Error(`The tags don't match after writing (${left} still to change); the sheets weren't written`);
-  console.log('  read back: the tags match the fragments');
-}
-
 async function main() {
   const opts = args(process.argv.slice(2));
   const settings = JSON.parse(readFileSync(join(here, 'languages.json'), 'utf8'));
+  const log = (m) => console.log(`  ${m}`);
+  const author = authorClient(settings.author, { log });
   const site = settings.sites[opts.site];
   if (!site) throw new Error(`Unknown site ${opts.site}`);
-  const languages = settings.languages.filter((l) => !opts.lang || l.site === opts.lang);
-  if (!languages.length) throw new Error(`Unknown language ${opts.lang}`);
-  const log = (m) => console.log(`  ${m}`);
-
-  // 1. the fragments
-  const author = authorClient(settings.author, { log });
-  const fragments = opts.fragments
-    ? JSON.parse(readFileSync(opts.fragments, 'utf8'))
-    : await author.listFragments(settings.root);
-  console.log(`Fragments: ${fragments.length}`);
-
-  // 2. the rows per language (the master is needed even for one language)
-  const { sheets, report, roots } = buildSheets(fragments, { ...settings, languages });
-  report.skipped.forEach((p) => console.log(`  skipped (not a location or find fragment under the find folder): ${p}`));
-  report.problems.forEach((p) => console.log(`  problem: ${p}`));
-  console.log(`Regions: ${report.regions.join(', ') || 'none'}`);
-  // a fragment of another model, or two locations at one address: stop before any write
-  report.errors.forEach((e) => console.log(`  ERROR: ${e}`));
-  if (report.errors.length) {
-    throw new Error(`Stopped: ${report.errors.length} error(s) in the fragments; nothing was written or published`);
-  }
-
-  // 3. the location tags (every language's titles, whatever --lang says)
-  if (opts.tags) await syncTags(author, roots, settings, opts);
-
-  const edge = edgeClient(site, { log });
-  const summary = [];
-  // eslint-disable-next-line no-restricted-syntax
-  for (const language of languages) {
-    const rows = sheets.get(language.site);
-    const sheet = `${settings.sheetPrefix}${language.site}`;
-    const info = report.languages[language.site];
-    // eslint-disable-next-line no-await-in-loop
-    const before = opts.fragments ? [] : await edge.publishedRows(sheet);
-    const diff = diffRows(before, rows, opts.all);
-    console.log(`\n${language.site}: ${rows.length} rows, ${info.pages} pages; ${diff.added.length} new, ${diff.changed.length} changed, ${diff.removed.length} removed`);
-    if (info.hidden.length) console.log(`  hidden here: ${info.hidden.join(', ')}`);
-    if (info.fallbacks.length) console.log(`  no ${language.site} text, English used: ${info.fallbacks.length}`);
-    diff.publish.forEach((p) => console.log(`  publish   ${p}`));
-    diff.unpublish.forEach((p) => console.log(`  unpublish ${p}`));
-    if (opts.out) {
+  await runSync({
+    settings,
+    siteKey: opts.site,
+    author,
+    edge: edgeClient(site, { log }),
+    fragments: opts.fragments ? JSON.parse(readFileSync(opts.fragments, 'utf8')) : undefined,
+    opts: { ...opts, local: Boolean(opts.fragments) },
+    out: (line) => console.log(line),
+    saveBackup: async (name, data) => {
+      const file = join(here, '../../migration-work/find-sync', name);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, `${JSON.stringify(data, null, 1)}\n`);
+      return file;
+    },
+    onSheet: (lang, rows) => {
+      if (!opts.out) return;
       mkdirSync(opts.out, { recursive: true });
-      writeFileSync(join(opts.out, `${language.site}.json`), `${JSON.stringify({ total: rows.length, data: rows }, null, 1)}\n`);
-    }
-    if (!opts.dryRun && !opts.fragments) {
-      // the sheet first (JSON2HTML builds the pages from the published sheet), then the pages
-      // eslint-disable-next-line no-await-in-loop
-      await author.writeSheet(`${site.authorFolder}${sheet}`, `Find locations (${language.site})`, rows);
-      // eslint-disable-next-line no-await-in-loop
-      await edge.previewAndPublish(`${sheet}.json`);
-      // eslint-disable-next-line no-await-in-loop
-      const published = await edge.publishPages(diff.publish, { goLive: !opts.previewOnly });
-      // eslint-disable-next-line no-await-in-loop
-      const removed = await edge.unpublishPages(diff.unpublish);
-      [...published.failed, ...removed.failed].forEach((f) => console.log(`  FAILED ${f}`));
-      summary.push(`${language.site}: ${published.ok.length} ${opts.previewOnly ? 'previewed (not live)' : 'published'}, ${removed.ok.length} unpublished, ${published.failed.length + removed.failed.length} failed`);
-    } else {
-      summary.push(`${language.site}: would publish ${diff.publish.length}, unpublish ${diff.unpublish.length}`);
-    }
-  }
-  console.log(`\n${opts.dryRun || opts.fragments ? 'Dry run, nothing written' : 'Done'}:\n  ${summary.join('\n  ')}`);
+      writeFileSync(join(opts.out, `${lang}.json`), `${JSON.stringify({ total: rows.length, data: rows }, null, 1)}\n`);
+    },
+  });
 }
 
 main().catch((e) => {

@@ -1,0 +1,44 @@
+# The find sync as an App Builder app (see README.md). Inputs written $NAME come from the
+# workspace's .env at deploy time (never committed).
+application:
+  runtimeManifest:
+    packages:
+      find-sync:
+        license: Apache-2.0
+        actions:
+          fragment-event:
+            function: actions/fragment-event/index.js
+            web: 'no'
+            runtime: nodejs:20
+            inputs:
+              LOG_LEVEL: info
+            limits:
+              timeout: 60000
+              memorySize: 256
+          sync:
+            function: actions/sync/index.js
+            web: 'no'
+            runtime: nodejs:20
+            inputs:
+              LOG_LEVEL: info
+              # live: sheets and pages live; preview-only: pages previewed only; dry-run: nothing written
+              MODE: $FIND_SYNC_MODE
+              SITES: ppl-eds-git,ppl-eds
+              AEM_SERVICE_CREDENTIALS: $AEM_SERVICE_CREDENTIALS
+              EDS_KEY_PPL_EDS_GIT: $EDS_KEY_PPL_EDS_GIT
+              EDS_KEY_PPL_EDS: $EDS_KEY_PPL_EDS
+            limits:
+              # a run of a few changed locations takes 1-3 minutes; 10 minutes is the most
+              timeout: 600000
+              memorySize: 512
+  events:
+    registrations:
+      find-fragment-changes:
+        description: Location Content Fragments created, changed or deleted on AEM Author
+        events_of_interest:
+          - provider_metadata: aem
+            event_codes:
+              - aem.sites.contentFragment.created
+              - aem.sites.contentFragment.modified
+              - aem.sites.contentFragment.deleted
+        runtime_action: find-sync/fragment-event

@@ -7,6 +7,22 @@
 import { COLUMNS, levelOf } from './build.mjs';
 
 /**
+ * The version AEM saved when a fragment was last published: the newest one made at most two
+ * minutes after the publish time (publishing makes one just before, "Used for scheduled
+ * publication"). null when there is none, or no publish time.
+ * @param {{id: string, created: string}[]} versions From the Sites API's /versions
+ * @param {string} [publishedAt]
+ * @returns {Object|null}
+ */
+export function publishedVersionOf(versions, publishedAt) {
+  const at = Date.parse(publishedAt || '');
+  if (!Number.isFinite(at)) return null;
+  return versions
+    .filter((v) => Date.parse(v.created) <= at + 2 * 60 * 1000)
+    .sort((a, b) => Date.parse(b.created) - Date.parse(a.created))[0] || null;
+}
+
+/**
  * A small client for one AEM Author.
  * @param {string} author e.g. https://author-p123-e456.adobeaemcloud.com
  * @param {{token?: string|function(): Promise<string>, log?: Function}} [options] token: an
@@ -104,6 +120,59 @@ export function authorClient(author, { token, log = () => {} } = {}) {
         log(`read ${out.length} fragments`);
       } while (cursor);
       return out.filter((f) => levelOf(f.model));
+    },
+
+    /**
+     * What is published of each fragment (for the sheets): a PUBLISHED one as it is; a MODIFIED
+     * one (edited since) as its version saved when it was last published; NEW, DRAFT and
+     * UNPUBLISHED ones are left out.
+     * @param {Object[]} fragments From listFragments
+     * @returns {Promise<{fragments: Object[], left: string[], fromVersion: string[],
+     *   noVersion: string[]}>} noVersion: MODIFIED ones without a version from their publish
+     *   (their saved content is used)
+     */
+    async publishedFragments(fragments) {
+      const result = {
+        fragments: [], left: [], fromVersion: [], noVersion: [],
+      };
+      // eslint-disable-next-line no-restricted-syntax
+      for (const fragment of fragments) {
+        if (fragment.status === 'PUBLISHED') {
+          result.fragments.push(fragment);
+        } else if (fragment.status === 'MODIFIED') {
+          const path = `/adobe/sites/cf/fragments/${fragment.id}`;
+          const json = { headers: { Accept: 'application/json' } };
+          // eslint-disable-next-line no-await-in-loop
+          const current = await call(path, json);
+          // eslint-disable-next-line no-await-in-loop
+          const versions = await call(`${path}/versions`, json);
+          const version = publishedVersionOf(versions.items || [], current.published?.at);
+          if (version) {
+            // eslint-disable-next-line no-await-in-loop
+            const old = toFragment(await call(`${path}/versions/${version.id}`, json));
+            result.fragments.push({ ...old, path: fragment.path, id: fragment.id });
+            result.fromVersion.push(fragment.path);
+          } else {
+            result.fragments.push(fragment);
+            result.noVersion.push(fragment.path);
+          }
+        } else {
+          result.left.push(fragment.path);
+        }
+      }
+      log(`published: ${result.fragments.length}, ${result.fromVersion.length} from their published version, ${result.left.length} not published`);
+      return result;
+    },
+
+    /**
+     * A sheet page's rows as written (an empty list when it isn't there).
+     * @param {string} pagePath e.g. /content/ppl-eds/data/find-locations-en-uk
+     * @returns {Promise<Object[]>}
+     */
+    async readSheet(pagePath) {
+      const node = await call(`${pagePath}/jcr:content.1.json`).catch((e) => (e.status === 404 ? {} : Promise.reject(e)));
+      return Object.keys(node).filter((k) => /^row_\d+$/.test(k)).sort()
+        .map((k) => node[k]);
     },
 
     /**

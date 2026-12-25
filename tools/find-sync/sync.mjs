@@ -16,7 +16,13 @@
  *   node tools/find-sync/sync.mjs --fragments f.json   read fragments from a file (local test)
  *   node tools/find-sync/sync.mjs --out dir            also write each sheet as <dir>/<lang>.json
  *   node tools/find-sync/sync.mjs --no-tags            leave the location tags as they are
+ *   node tools/find-sync/sync.mjs --saved              the sheets from the SAVED fragments
+ *                                                      (drafts too), not the published ones
+ *   node tools/find-sync/sync.mjs --allow-removals     no stop when more than 20% of a
+ *                                                      language's locations would go
  *
+ * The sheets come from the PUBLISHED fragments (as the App Builder app does): a fragment edited
+ * since its publish counts as published, unpublished ones are left out. Use --dry-run first.
  * The location tags (lib/tags.mjs, the Property Filter block's Select Location) are made first,
  * once for both sites (tags are Author-wide), with a backup of the old ones.
  */
@@ -31,7 +37,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 function args(argv) {
   const out = {
-    dryRun: false, all: false, previewOnly: false, tags: true, lang: '', site: 'ppl-eds-git', fragments: '', out: '',
+    dryRun: false,
+    all: false,
+    previewOnly: false,
+    tags: true,
+    published: true,
+    allowRemovals: false,
+    lang: '',
+    site: 'ppl-eds-git',
+    fragments: '',
+    out: '',
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
@@ -39,6 +54,8 @@ function args(argv) {
     else if (a === '--all') out.all = true;
     else if (a === '--preview-only') out.previewOnly = true;
     else if (a === '--no-tags') out.tags = false;
+    else if (a === '--saved') out.published = false;
+    else if (a === '--allow-removals') out.allowRemovals = true;
     else if (a === '--lang') { out.lang = argv[i + 1]; i += 1; } else if (a === '--site') { out.site = argv[i + 1]; i += 1; } else if (a === '--fragments') { out.fragments = argv[i + 1]; i += 1; } else if (a === '--out') { out.out = argv[i + 1]; i += 1; } else throw new Error(`Unknown option ${a}`);
   }
   return out;

@@ -90,6 +90,7 @@ export async function syncSites(params, {
   const author = clients.author || authorClient(settings.author, { token: aemToken, log });
   const done = [];
   let fragments;
+  let published;
   let tagsDone = false;
   // each site on its own: one that fails (e.g. its key expired) doesn't stop the others
   // eslint-disable-next-line no-restricted-syntax
@@ -109,12 +110,19 @@ export async function syncSites(params, {
         author,
         edge,
         fragments,
-        // the location tags are Author-wide: made with the first site that gets that far
-        opts: { ...MODES[mode], tags: !tagsDone },
+        published,
+        // the sheets from the published fragments; the location tags are Author-wide: made with
+        // the first site that gets that far; allowRemovals (by hand): no stop on big removals
+        opts: {
+          ...MODES[mode],
+          published: true,
+          tags: !tagsDone,
+          allowRemovals: params.allowRemovals === true || params.allowRemovals === 'true',
+        },
         out,
         saveBackup,
       });
-      ({ fragments } = result);
+      ({ fragments, published } = result);
       tagsDone = true;
       done.push({
         site,

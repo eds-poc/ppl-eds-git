@@ -35,11 +35,13 @@ application:
   events:
     registrations:
       find-fragment-changes:
-        description: Location Content Fragments created, changed or deleted on AEM Author
+        description: Location Content Fragments published, unpublished or deleted on AEM Author
         events_of_interest:
           - provider_metadata: aem
+            # on publish, not on save: only published fragments reach the sites (a save, an
+            # autosave or a draft starts nothing)
             event_codes:
-              - aem.sites.contentFragment.created
-              - aem.sites.contentFragment.modified
+              - aem.sites.contentFragment.published
+              - aem.sites.contentFragment.unpublished
               - aem.sites.contentFragment.deleted
         runtime_action: find-sync/fragment-event

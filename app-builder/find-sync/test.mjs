@@ -21,6 +21,8 @@ import {
 import { seedFragments } from '../../tools/find-sync/lib/seed.mjs';
 import { readCredentials, tokenSource } from '../../tools/find-sync/lib/ims.mjs';
 import { edgeClient } from '../../tools/find-sync/lib/edge.mjs';
+import { authorClient, publishedVersionOf } from '../../tools/find-sync/lib/aem.mjs';
+import { runSync } from '../../tools/find-sync/lib/run.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (file) => JSON.parse(readFileSync(join(here, file), 'utf8'));
@@ -141,22 +143,32 @@ await test('queue: a failed sync keeps its changes waiting; a held lock stops a 
 });
 
 // stand-ins for Author and Edge Delivery, recording the writes
-function fakeClients(fragments) {
+function fakeClients(fragments, { live = {} } = {}) {
   const calls = [];
   const tags = [];
+  const sheets = new Map();
   let listed = 0;
   const author = {
     listFragments: async () => { listed += 1; return fragments; },
+    // (a fragment without a status counts as published here; the real reading has its own test)
+    publishedFragments: async (all) => {
+      const out = {
+        fragments: [], left: [], fromVersion: [], noVersion: [],
+      };
+      all.forEach((f) => (!f.status || f.status === 'PUBLISHED' ? out.fragments.push(f) : out.left.push(f.path)));
+      return out;
+    },
+    readSheet: async (path) => sheets.get(path) || [],
     hasTags: async () => true,
     readTags: async () => tags,
     findPicks: async () => [],
     saveTag: async (path, props) => { tags.push({ 'jcr:path': path, ...props }); },
     moveTag: async () => {},
     importTags: async () => calls.push(['importTags']),
-    writeSheet: async (path) => calls.push(['writeSheet', path]),
+    writeSheet: async (path, title, rows) => { sheets.set(path, rows); calls.push(['writeSheet', path]); },
   };
   const edge = (site, key) => ({
-    publishedRows: async () => [],
+    publishedRows: async (sheet) => live[`${key}${sheet}`] || [],
     previewAndPublish: async (path) => calls.push(['sheet', key, path]),
     publishPages: async (paths, { goLive }) => { calls.push(['pages', key, paths.length, goLive]); return { ok: paths, failed: [] }; },
     unpublishPages: async () => ({ ok: [], failed: [] }),
@@ -342,6 +354,109 @@ await test('keys: a warning 30 days before an Edge Delivery key expires, and aft
   // a key that isn't a JWT: no warning, no error, nothing of the key shown
   assert.equal(keyExpiry('not-a-jwt'), null);
   assert.equal(keyWarning('ppl-eds', 'not-a-jwt', now), '');
+});
+
+await test('published: the version saved at the last publish, not one made later', async () => {
+  const versions = [
+    { id: 'v1.1', created: '2026-12-25T04:54:47.94Z' },
+    { id: 'v1.0', created: '2026-12-25T04:37:48.847Z' },
+    { id: 'v0', created: '2026-12-24T01:00:00Z' },
+  ];
+  assert.equal(publishedVersionOf(versions, '2026-12-25T04:37:55.543Z').id, 'v1.0');
+  assert.equal(publishedVersionOf(versions, '2026-12-25T05:00:00Z').id, 'v1.1');
+  assert.equal(publishedVersionOf(versions, '2026-12-23T00:00:00Z'), null);
+  assert.equal(publishedVersionOf(versions, undefined), null);
+});
+
+await test('published: PUBLISHED as is, MODIFIED as its published version, the rest left out', async () => {
+  const item = (id, status, name) => ({
+    id, path: `/content/dam/ppl-eds/find/${id}`, status, model: { path: '/m' }, title: id, fields: [{ name: 'displayName', values: [name] }],
+  });
+  const answers = {
+    '/adobe/sites/cf/fragments/b': { ...item('b', 'MODIFIED', 'B edited'), published: { at: '2026-12-25T04:37:55Z' } },
+    '/adobe/sites/cf/fragments/b/versions': { items: [{ id: 'vb', created: '2026-12-25T04:37:48Z' }] },
+    '/adobe/sites/cf/fragments/b/versions/vb': item('b', 'MODIFIED', 'B as published'),
+    '/adobe/sites/cf/fragments/c': { ...item('c', 'MODIFIED', 'C edited'), published: { at: '2026-12-25T04:00:00Z' } },
+    '/adobe/sites/cf/fragments/c/versions': { items: [] },
+  };
+  const realFetch = global.fetch;
+  global.fetch = async (url) => {
+    const path = new URL(url).pathname;
+    const body = answers[path];
+    return {
+      ok: Boolean(body), status: body ? 200 : 404, text: async () => JSON.stringify(body || {}),
+    };
+  };
+  try {
+    const author = authorClient('https://author.example', { token: 't' });
+    const fragments = [
+      { ...item('a', 'PUBLISHED', 'A'), fields: { displayName: 'A' } },
+      { ...item('b', 'MODIFIED', 'B edited'), fields: { displayName: 'B edited' } },
+      { ...item('c', 'MODIFIED', 'C edited'), fields: { displayName: 'C edited' } },
+      { ...item('d', 'DRAFT', 'D'), fields: {} },
+      { ...item('e', 'UNPUBLISHED', 'E'), fields: {} },
+      { ...item('f', 'NEW', 'F'), fields: {} },
+    ];
+    const result = await author.publishedFragments(fragments);
+    assert.deepEqual(result.fragments.map((f) => [f.id, f.fields.displayName]), [['a', 'A'], ['b', 'B as published'], ['c', 'C edited']]);
+    assert.deepEqual(result.fromVersion, ['/content/dam/ppl-eds/find/b']);
+    assert.deepEqual(result.noVersion, ['/content/dam/ppl-eds/find/c']);
+    assert.deepEqual(result.left.map((p) => p.split('/').pop()), ['d', 'e', 'f']);
+  } finally {
+    global.fetch = realFetch;
+  }
+});
+
+await test('published: drafts stay off the sheets but get their tags; a big removal stops the run first', async () => {
+  // a lounge that's a draft: not in the sheets, still a tag (authors can pick it)
+  const lounge = trial.find((f) => /lounge/.test(f.model));
+  const mixed = trial.map((f) => (f === lounge ? { ...f, status: 'DRAFT' } : f));
+  const fake = fakeClients(mixed);
+  const lines = [];
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: fake.author, edge: fake.edge(settings.sites['ppl-eds'], 'ppl-eds'), opts: { published: true }, out: (l) => lines.push(l),
+  });
+  assert.ok(lines.some((l) => /48 saved; 47 published .* 1 not published/.test(l)));
+  assert.equal(fake.calls.filter((c) => c[0] === 'importTags').length, 0);
+  const tagged = (await fake.author.readTags()).map((t) => t['jcr:path'].split('/').pop());
+  assert.equal(tagged.length, 48);
+  assert.ok(tagged.includes(lounge.id.toLowerCase()));
+  const sheetRows = fake.calls.filter((c) => c[0] === 'writeSheet').length;
+  assert.equal(sheetRows, 5);
+  assert.ok(lines.some((l) => /^\nen-uk: \d+ rows/.test(l)));
+  // nothing published (the start of the switch): the run stops before tags and sheets
+  const live = {};
+  const full = fakeClients(trial);
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: full.author, edge: full.edge(settings.sites['ppl-eds'], 'ppl-eds'), opts: { published: false }, out: () => {}, onSheet: (lang, rows) => { live[`ppl-eds/data/find-locations-${lang}`] = rows; },
+  });
+  const drafts = trial.map((f) => ({ ...f, status: 'DRAFT' }));
+  const stop = fakeClients(drafts);
+  const edgeStop = { ...stop.edge(settings.sites['ppl-eds'], 'ppl-eds'), publishedRows: async (sheet) => live[`ppl-eds${sheet}`] || [] };
+  const error = await runSync({
+    settings, siteKey: 'ppl-eds', author: stop.author, edge: edgeStop, opts: { published: true }, out: () => {},
+  }).then(() => null, (e) => e);
+  assert.match(error.message, /would remove more than 20% .*are the fragments published/);
+  assert.deepEqual(stop.calls, []);
+});
+
+await test('unchanged: a run with nothing to change writes and publishes nothing', async () => {
+  const first = fakeClients(trial);
+  const live = {};
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: first.author, edge: first.edge(settings.sites['ppl-eds'], 'ppl-eds'), opts: { published: true }, out: () => {}, onSheet: (lang, rows) => { live[`/data/find-locations-${lang}`] = rows; },
+  });
+  const sheetsWritten = first.calls.filter((c) => c[0] === 'writeSheet').length;
+  assert.equal(sheetsWritten, 5);
+  // the same fragments again, the live sheets as wanted, Author's copies too: no writes
+  first.calls.length = 0;
+  const edge = { ...first.edge(settings.sites['ppl-eds'], 'ppl-eds'), publishedRows: async (sheet) => live[sheet] || [] };
+  const lines = [];
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: first.author, edge, opts: { published: true }, out: (l) => lines.push(l),
+  });
+  assert.deepEqual(first.calls.filter((c) => c[0] !== 'pages'), []);
+  assert.equal(lines.filter((l) => l === '  sheet unchanged').length, 5);
 });
 
 console.log(`\n${passed} passed`);

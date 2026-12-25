@@ -14,7 +14,9 @@ Content Fragments  ──sync──▶  /data/find-locations-<lang> sheet  ─�
 - **POC scope:** `/content/ppl-eds-git` and the `ppl-eds-git` Edge Delivery site only.
   `/content/ppl-eds` follows at the end (`--site ppl-eds`, see "Final step").
 - **Automatic (App Builder):** `app-builder/find-sync` runs the same `lib/` code (`lib/run.mjs`)
-  for both sites when a location fragment is saved (AEM events); see its README for the setup.
+  for the sites when a location fragment is **published, unpublished or deleted** (AEM events);
+  see its README for the setup. Only **published** fragments reach the sites (this command line
+  too, unless `--saved`): see that README's "What reaches the sites".
   This command line stays for dry runs by hand and big jobs (`--all`).
 
 ## Files
@@ -323,6 +325,8 @@ node tools/find-sync/sync.mjs --preview-only      # sheets published, pages prev
 node tools/find-sync/sync.mjs --lang zh-cn        # one language
 node tools/find-sync/sync.mjs --site ppl-eds      # the other site (final step)
 node tools/find-sync/sync.mjs --no-tags           # leave the location tags as they are
+node tools/find-sync/sync.mjs --saved             # sheets from the saved fragments (drafts too)
+node tools/find-sync/sync.mjs --allow-removals    # no stop when >20% of a language would go
 
 # local test, no network writes: fragments from a file, sheets to a folder
 node tools/find-sync/sync.mjs --fragments fragments.json --out /tmp/sheets
@@ -330,11 +334,16 @@ node tools/find-sync/sync.mjs --fragments fragments.json --out /tmp/sheets
 
 A sync, per language:
 
-1. Reads the fragments from Author (Sites API) and builds the rows. Errors stop it here, before
-   anything is written: a fragment of another model, or two locations with the same `pageName`
-   under the same parent (they would share one page).
-2. Compares the rows with the **published** sheet.
-3. Writes the sheet on Author, then previews and publishes it.
+1. Reads the fragments from Author (Sites API) and builds the rows from the **published** ones: a
+   published fragment as it is, one edited since as its version from the last publish;
+   unpublished and draft ones are left out (`--saved`: every saved fragment). Errors stop it
+   here, before anything is written: a fragment of another model, or two locations with the same
+   `pageName` under the same parent (they would share one page).
+2. Compares the rows with the **published** sheet. If any language would lose more than 20% of
+   its rows, it stops here (`--allow-removals` when that is meant). The location tags are
+   updated next, from every saved fragment.
+3. Writes the sheet on Author, then previews and publishes it (skipped when the live sheet, and
+   Author's copy, are already as wanted).
 4. Previews and publishes the pages that are new or changed (JSON2HTML builds each one).
 5. Unpublishes, and removes from preview, the addresses no longer in the sheet.
 

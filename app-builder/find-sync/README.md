@@ -1,22 +1,49 @@
 # Find sync on App Builder
 
 The find sync (`tools/find-sync`) running on its own in Adobe App Builder: when a location
-Content Fragment is created, changed or deleted on AEM Author, both sites' find sheets, find pages,
-Locations menus and the location tags (Property Filter's Select Location) follow, with no one
-running the sync.
+Content Fragment is **published, unpublished or deleted** on AEM Author, the sites' find sheets,
+find pages, Locations menus and the location tags (Property Filter's Select Location) follow,
+with no one running the sync. Saving a fragment (or the editor's autosave) starts nothing:
+**publish = go live**, as for pages.
 
 ```
 AEM Author ──fragment event──▶ fragment-event ──starts──▶ sync ──▶ tags, 10 sheets, find pages
-(location fragment             (find folder only;          (waits 30 s for more saves,
- created/changed/deleted)       queues the change)          then both sites; again if
-                                                            more changes came meanwhile)
+(location fragment             (find folder only;          (waits 30 s for more publishes,
+ published/unpublished/         queues the change)          then each site; again if
+ deleted)                                                   more came meanwhile)
 ```
+
+## What reaches the sites: published fragments only
+
+| Fragment status on Author | What the sync uses for the sheets and pages |
+| --- | --- |
+| **Published** | its content |
+| **Modified** (edited since its publish) | the version AEM saved when it was last published: the edits wait for the next publish |
+| **New / Draft / Unpublished** | nothing: the location (and everything under it) isn't on the sites |
+
+- **The levels above must be published too:** a lounge shows only when its airport, city,
+  country and region are published (otherwise `problem: … no airport fragment …; left out`).
+  Publish a new branch top down, or the folder with **Manage Publication** (children included).
+- **Active / Show** still work as before, on the published content: switch Active off and
+  **publish** to take a location off the sites; or **unpublish** it.
+- **The location tags** (the authors' Select Location picker) come from every **saved**
+  fragment, so a location can be picked before it's published (the block shows it once it is).
+- **Deleting:** AEM asks to unpublish a published fragment first; the unpublish is what takes it
+  off the sites.
+- **Safety stop:** a run that would remove more than **20%** of a language's locations stops
+  before writing anything (`Stopped: the run would remove more than 20% … (are the fragments
+  published?)`). If that is meant (a region taken off): `aio rt action invoke find-sync/sync -p
+  force true -p allowRemovals true`.
+- **Nothing to change, nothing written:** a sheet that is already as wanted is not written,
+  previewed or published again; such a run takes seconds.
+
+## How it runs
 
 - **The same code as the command line:** `tools/find-sync/lib/run.mjs` does the run;
   `node tools/find-sync/sync.mjs` stays for big jobs (`--all` after a page template change, a
   first full publish) and for a dry run by hand.
-- **One run at a time:** changes saved while a run is going are taken by that run (one more
-  round). Authors saving 20 fragments in a row get one sync, about 30 seconds after the last save.
+- **One run at a time:** publishes made while a run is going are taken by that run (one more
+  round). Publishing 20 fragments (or a folder) gives one sync, about 30 seconds after the last.
 - **Each site on its own:** the sites in `FIND_SYNC_SITES` (ppl-eds; ppl-eds-git for now, it's
   temporary), one after the other; the fragments are read once, the location tags (shared by the
   sites) made with the first. A site that fails (e.g. its key expired) doesn't stop the others:
@@ -54,9 +81,9 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
    - AEM Eventing must be on for the environment (Cloud Manager, or Adobe support).
    - In the project, add an **Events** registration with the **AEM Sites** events provider of that
      Author environment. `app.config.yaml` registers these event types for the
-     `find-sync/fragment-event` action: `aem.sites.contentFragment.created`, `.modified`,
-     `.deleted` (check the names the provider lists in Console; adjust `event_codes` if they
-     differ).
+     `find-sync/fragment-event` action: `aem.sites.contentFragment.published`, `.unpublished`,
+     `.deleted` (check the names the provider lists in Console, e.g. "Content Fragment
+     Published"; adjust `event_codes` if they differ). Created and Modified are not used.
 3. **AEM technical account** (Cloud Manager → the Author environment's **⋯** → Developer
    Console → **Integrations** → **Create new technical account** → **OAuth Server-to-Server
    (S2S)** → **Create**): **Download credentials** (`aem-s2s-credentials.json`; the client
@@ -189,11 +216,11 @@ this workspace. After the deploy, the workspace's event registration in Develope
 1. From this folder, with the App Builder CLI signed in to the workspace (`aio app use`):
    `npm install`, then `aio app deploy`. The deploy bundles the actions with the shared code from
    `tools/find-sync` and registers the events.
-2. **Dry run:** with `FIND_SYNC_MODE=dry-run` (see "The `.env` values"), change a location fragment on Author. The sync's
-   report (`aio rt activation logs`, or `find-sync/runs/…` in the file storage) shows what would
+2. **Dry run:** with `FIND_SYNC_MODE=dry-run` (see "The `.env` values"), publish a location
+   fragment on Author. The sync's report (`aio rt activation logs`, or `find-sync/runs/…` in the file storage) shows what would
    change. Nothing is written. It should match `node tools/find-sync/sync.mjs --dry-run`.
-3. **Live:** set `FIND_SYNC_MODE=live` and deploy again. From then on, fragment changes sync
-   on their own; the manual sync is only needed for the big jobs above.
+3. **Live:** set `FIND_SYNC_MODE=live` and deploy again. From then on, published fragment
+   changes sync on their own; the manual sync is only needed for the big jobs above.
 4. **By hand:** `aio rt action invoke find-sync/sync -p force true` runs a sync now, even with no
    changes waiting.
 
@@ -240,6 +267,26 @@ Replace a key a week or two before it expires; nothing needs to stop meanwhile.
 If a key gets out (pasted, committed, shared), do the same at once: a new key, deploy, delete the
 leaked one.
 
+## Switching from "on save" to "on publish" (once)
+
+Until 2026-12-25 the app synced on every save, from the saved content; almost no fragment was
+ever published (921 of 923 were drafts). Before the switch goes live:
+
+1. **Clean test edits** in the fragments (they go live with the publish), e.g. a "Test …" display
+   name or a "test seo" SEO title.
+2. **Publish every location fragment:** Assets → `/content/dam/ppl-eds/find` → **Manage
+   Publication** → Publish, with all children. (Fragments on AEM Publish aren't served to
+   visitors here; Edge Delivery shows the sites.)
+3. **Dry run:** `node tools/find-sync/sync.mjs --dry-run --site ppl-eds`: `923 saved; 923
+   published`, and 0 new / changed / removed in every language.
+4. **Deploy** this version (`aio app deploy`): the event registration changes to Published,
+   Unpublished, Deleted. In Developer Console, check the registration lists those events.
+5. **Check:** publish one fragment after a small change; about a minute later the change is on
+   the find page and the run's log shows it.
+
+If the app runs before step 2 is done, the safety stop keeps the sites as they are (every run
+stops with `are the fragments published?`).
+
 ## Removing ppl-eds-git
 
 ppl-eds-git (and `EDS_KEY_PPL_EDS_GIT`) is temporary; ppl-eds stays. When ppl-eds-git goes:
@@ -270,4 +317,8 @@ ppl-eds keeps syncing, but every run shows as failed.
   could both run. A sync is safe to run twice (the second finds nothing to change).
 - **Events not delivered** (provider down, app not deployed) are not replayed by the app: run a
   sync by hand after such a gap, or `sync.mjs --dry-run` to see what is missing.
-- Fragments still don't need publishing on Author; the events come on save.
+- **Only published content goes live** (see the top): an edit shows after its fragment (and the
+  levels above it) are published. The command line does the same (`--saved` for the old way).
+- **The CSV import** (`tools/find-sync/import.mjs`) writes saved content only: after an import,
+  publish the changed fragments (Manage Publication on the folder); a published fragment must be
+  unpublished before the import can delete it.

@@ -22,6 +22,41 @@ const MODES = {
  */
 export const edgeKeyName = (site) => `EDS_KEY_${site.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
 
+/** How many days before a key expires each run's report warns. */
+export const KEY_WARN_DAYS = 30;
+
+/**
+ * When an Edge Delivery admin key expires: the `exp` of the key (a JWT), or null when it can't be
+ * read. Only the expiry is read; the key isn't checked or shown.
+ * @param {string} key
+ * @returns {Date|null}
+ */
+export function keyExpiry(key) {
+  try {
+    const payload = JSON.parse(Buffer.from(String(key).split('.')[1], 'base64url').toString('utf8'));
+    return Number.isFinite(payload.exp) ? new Date(payload.exp * 1000) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The warning for a key that expires soon (or has expired), else ''.
+ * @param {string} site
+ * @param {string} key
+ * @param {number} [now] ms
+ * @returns {string}
+ */
+export function keyWarning(site, key, now = Date.now()) {
+  const expires = keyExpiry(key);
+  if (!expires) return '';
+  const days = Math.floor((expires.getTime() - now) / (24 * 60 * 60 * 1000));
+  const date = expires.toISOString().slice(0, 10);
+  if (days < 0) return `WARNING: the ${site} Edge Delivery key (${edgeKeyName(site)}) expired on ${date}: create a new one and deploy it`;
+  if (days > KEY_WARN_DAYS) return '';
+  return `WARNING: the ${site} Edge Delivery key (${edgeKeyName(site)}) expires on ${date} (in ${days} days): create a new one and deploy it`;
+}
+
 /**
  * Syncs the sites the SITES input lists (all of languages.json by default).
  * @param {Object} params The action's inputs: AEM_SERVICE_CREDENTIALS, EDS_KEY_<SITE>, SITES,
@@ -55,6 +90,8 @@ export async function syncSites(params, {
   // eslint-disable-next-line no-restricted-syntax
   for (const [i, site] of sites.entries()) {
     out(`\n=== ${site} (${mode}) ===`);
+    const warning = clients.edge ? '' : keyWarning(site, params[edgeKeyName(site)]);
+    if (warning) out(warning);
     const edge = clients.edge ? clients.edge(settings.sites[site], site)
       : edgeClient(settings.sites[site], {
         token: params[edgeKeyName(site)], contentSourceToken: aemToken, log,
@@ -72,7 +109,11 @@ export async function syncSites(params, {
     });
     ({ fragments } = result);
     done.push({
-      site, tags: result.tags, failed: result.failed, languages: result.languages,
+      site,
+      tags: result.tags,
+      failed: result.failed,
+      languages: result.languages,
+      ...(warning && { warning }),
     });
   }
   return { mode, sites: done };

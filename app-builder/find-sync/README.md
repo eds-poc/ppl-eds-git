@@ -75,6 +75,11 @@ Nothing here is in the repo or in chat: the keys go into the App Builder workspa
      are previewed. So the app sends the technical account's AEM token with each preview
      (`x-content-source-authorization`), and Edge Delivery passes it on to Author. Without it the
      preview fails: `Unable to fetch '/data/…json' from 'markup': (401)`.
+   - Keys expire (a year after they're made). From 30 days before, each run's report starts that
+     site with `WARNING: the <site> Edge Delivery key (EDS_KEY_…) expires on <date>`. To replace
+     one: create a new key, put it in `.env`, deploy, run with `-p force true`, then delete the old
+     key (`DELETE …/apiKeys/<id>.json`). An expired key stops that site's run (the other site
+     still syncs); the changes wait for the next run.
 5. **The workspace's settings** (the deploy reads them from `.env`, never committed):
 
    | Name | Value |

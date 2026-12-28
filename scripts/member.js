@@ -8,9 +8,11 @@
  * checkout's prefill), which keeps nothing.
  */
 import apiUrl from './endpoints.js';
-import { sha256 } from './utility.js';
+import { MEMBER_KEY, sha256 } from './utility.js';
 
-const MEMBER_KEY = 'ppl-member';
+// (kept in utility.js, offered here too)
+export { forgetMember } from './utility.js';
+
 // how long logging in waits for the profile before the page moves on without it
 const PROFILE_TIMEOUT_MS = 5000;
 
@@ -59,15 +61,6 @@ export function readMember(token) {
   } catch {
     return null;
   }
-}
-
-/**
- * Removes the kept details (logout).
- */
-export function forgetMember() {
-  try {
-    localStorage.removeItem(MEMBER_KEY);
-  } catch { /* nothing kept */ }
 }
 
 /**

@@ -19,6 +19,19 @@ export function getToken() {
   }
 }
 
+// where the logged-in member's details are kept (scripts/member.js); they go with the token
+export const MEMBER_KEY = 'ppl-member';
+
+/**
+ * Removes the member's kept details (logout, an expired token). Here, not in member.js, so
+ * auth.js (loaded on every page before the first section) doesn't have to load member.js too.
+ */
+export function forgetMember() {
+  try {
+    localStorage.removeItem(MEMBER_KEY);
+  } catch { /* nothing kept */ }
+}
+
 /**
  * Whether the page is open on the AEM author instance (author-p<program>-e<env>.adobeaemcloud.com),
  * directly or in Universal Editor. Authors edit the page there, so pages that send visitors away

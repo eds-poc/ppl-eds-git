@@ -16,7 +16,7 @@ module.exports = {
   },
   rules: {
     // section settings are section metadata (one row each), not block cells
-    'xwalk/max-cells': ['error', { '*': 4, section: 8 }],
+    'xwalk/max-cells': ['error', { '*': 4, section: 9 }],
     'import/extensions': ['error', { js: 'always' }], // require js file extensions in imports
     'linebreak-style': ['error', 'unix'], // enforce unix linebreaks
     'no-param-reassign': [2, { props: false }], // allow modifying properties of param

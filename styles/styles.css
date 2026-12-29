@@ -1225,7 +1225,7 @@ main>.section.divided:last-child {
   padding-bottom: var(--spacing-bootstrap-5);
 }
 
-main .section.divided .default-content-wrapper>p:has(> strong:only-child) {
+main .section.divided .default-content-wrapper p:has(> strong:only-child) {
   margin-bottom: var(--spacing-stack);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);

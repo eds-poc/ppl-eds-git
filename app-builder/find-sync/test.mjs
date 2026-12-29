@@ -459,4 +459,225 @@ await test('unchanged: a run with nothing to change writes and publishes nothing
   assert.equal(lines.filter((l) => l === '  sheet unchanged').length, 5);
 });
 
+/* ---------- the locations CSV jobs (the Content Fragments console button) ---------- */
+
+const definitions = read('../../tools/find-sync/models.json');
+// Author as the import sees it: fragments that creates and overwrites change, model ids, folders
+function fakeAuthor(start, { failAt = -1 } = {}) {
+  let list = start.map((f) => ({ ...f, fields: { ...f.fields }, status: f.status || 'DRAFT' }));
+  const writes = [];
+  const fieldsOf = (body) => Object.fromEntries(body.fields.map((f) => [f.name, f.values.length > 1 ? f.values : f.values[0] ?? '']));
+  const write = (what) => {
+    writes.push(what);
+    if (writes.length === failAt) throw new Error('HTTP 500 on Author');
+  };
+  return {
+    writes,
+    list: () => list,
+    listFragments: async () => list.map((f) => ({ ...f })),
+    call: async (path) => {
+      if (path.startsWith('/adobe/sites/cf/models')) {
+        return { items: definitions.models.map((m) => ({ path: `${settings.modelsFolder}/${m.technicalName}`, id: m.technicalName })) };
+      }
+      return { 'jcr:title': 'same' };
+    },
+    findPicks: async () => [],
+    ensureFolder: async (path) => write(['folder', path]),
+    setFolderTitle: async (path) => write(['title', path]),
+    createFragment: async (body) => {
+      write(['create', body.name]);
+      list.push({
+        path: `${settings.root}${body.parentPath.slice(settings.root.length - '/content/dam'.length)}/${body.name}`,
+        model: body.modelId,
+        title: body.title,
+        id: `new-${body.name}`,
+        status: 'NEW',
+        fields: fieldsOf(body),
+      });
+    },
+    updateFragment: async (id, body) => {
+      write(['update', id]);
+      list = list.map((f) => (f.id === id ? {
+        ...f, title: body.title, fields: fieldsOf(body), status: 'MODIFIED',
+      } : f));
+    },
+  };
+}
+function fakeFiles() {
+  const map = new Map();
+  return {
+    map,
+    write: async (path, content) => { map.set(path, Buffer.from(content)); },
+    read: async (path) => {
+      if (!map.has(path)) throw new Error(`no file ${path}`);
+      return map.get(path);
+    },
+    generatePresignURL: async (path) => `https://files.example/${path}`,
+  };
+}
+const { gzipSync } = await import('node:zlib');
+const {
+  downloadUrl, getJob, LOCK: CSV_LOCK, RUN_MS, runJob, startJob,
+} = await import('./lib/csv-jobs.mjs');
+const {
+  fragmentsToItems, itemsToCsv, parseCsv, toCsv,
+} = await import('../../tools/find-sync/lib/csv.mjs');
+const { buildSheets } = await import('../../tools/find-sync/lib/build.mjs');
+const zipped = (text) => gzipSync(Buffer.from(text)).toString('base64');
+// the trial as CSV rows: one lounge renamed, one new lounge (update only, lounges only)
+function editedCsv() {
+  const rows = parseCsv(toCsv(itemsToCsv(fragmentsToItems(trial, settings), settings)));
+  const h = rows[0];
+  const lounges = rows.slice(1).filter((r) => r[h.indexOf('lounge')]);
+  const renamed = [...lounges[0]];
+  renamed[h.indexOf('en-uk name')] = 'Renamed Lounge';
+  const added = [...lounges[0]];
+  added[h.indexOf('lounge')] = 'new-lounge';
+  added[h.indexOf('page name')] = 'new-lounge';
+  added[h.indexOf('code')] = 'PRNEW1';
+  return toCsv([h, renamed, added]);
+}
+// one setup: state, files, Author, the live sheets as the trial gives them, a job action that
+// runs when invoked (as I/O Runtime would, later)
+// the trial as Author lists it: with English titles
+const { titleOf } = await import('../../tools/find-sync/lib/seed.mjs');
+const trialItems = read('../../tools/find-sync/seed/trial.json').items;
+const titled = trial.map((f, i) => ({ ...f, title: titleOf(trialItems[i], settings) }));
+function csvSetup(fragments = titled, options = {}) {
+  const state = fakeState();
+  const files = fakeFiles();
+  const author = fakeAuthor(fragments, options);
+  const live = buildSheets(trial, settings).sheets;
+  const liveRows = async (sheet) => live.get(sheet.slice(settings.sheetPrefix.length)) || [];
+  const edge = { publishedRows: liveRows };
+  const invoked = [];
+  const clock = options.clock || { now: Date.now };
+  const deps = {
+    state,
+    files,
+    author,
+    edge,
+    settings,
+    definitions,
+    now: clock.now,
+    invoke: async (p) => { invoked.push(p); },
+  };
+  const start = (kind, input, user = 'author-1') => startJob(kind, input, {
+    state, files, user, invoke: deps.invoke, now: clock.now,
+  });
+  const run = async () => {
+    let job;
+    // eslint-disable-next-line no-await-in-loop
+    while (invoked.length) job = await runJob(invoked.shift(), deps);
+    return job;
+  };
+  return {
+    state, files, author, invoked, start, run, deps,
+  };
+}
+
+await test('csv: export gives every location as a CSV to download', async () => {
+  const t = csvSetup();
+  const job = await t.start('export', {});
+  assert.equal(job.status, 'queued');
+  const done = await t.run();
+  assert.equal(done.status, 'done');
+  assert.equal(done.summary.rows, 48);
+  const text = String(t.files.map.get(done.files.csv));
+  assert.ok(text.startsWith('\uFEFFregion,country,city'));
+  assert.equal(parseCsv(text).length, 49);
+  assert.equal(await downloadUrl(t.state, t.files, { id: done.id, file: 'csv', user: 'author-1' }), `https://files.example/${done.files.csv}`);
+  await assert.rejects(downloadUrl(t.state, t.files, { id: done.id, file: 'csv', user: 'someone-else' }), /No such file/);
+});
+
+await test('csv: a check reads only and lists the changes; problems are listed by row', async () => {
+  const t = csvSetup();
+  await t.start('check', { csv: zipped(editedCsv()), fileName: 'edited.csv' });
+  const done = await t.run();
+  assert.equal(done.status, 'done');
+  const s = done.summary;
+  assert.equal(s.ok, true);
+  assert.deepEqual([s.rows, s.kept, s.createCount, s.updateCount, s.same], [2, 47, 1, 1, 47]);
+  assert.deepEqual(s.update[0].changes, ['displayName', 'title']);
+  assert.deepEqual(s.impact.find((l) => l.language === 'en-uk'), {
+    language: 'en-uk', added: 1, changed: 1, removed: 0,
+  });
+  assert.deepEqual(t.author.writes, []);
+  // a row with a problem: not importable
+  const bad = editedCsv().replace('PRNEW1', '');
+  await t.start('check', { csv: zipped(bad) });
+  const failed = await t.run();
+  assert.equal(failed.summary.ok, false);
+  assert.ok(failed.summary.problems.some((p) => /^Row 3: /.test(p)), failed.summary.problems.join(' | '));
+  // not UTF-8, or not a zipped file: refused before a job starts
+  await assert.rejects(t.start('check', { csv: gzipSync(Buffer.from([0xff, 0xfe, 0x41])).toString('base64') }), /not UTF-8/);
+  await assert.rejects(t.start('check', { csv: 'not zipped' }), /couldn't be read/);
+});
+
+await test('csv: the import writes the checked changes as drafts, reads back, lists what to publish', async () => {
+  const t = csvSetup();
+  const checked = await t.start('check', { csv: zipped(editedCsv()) });
+  await t.run();
+  await assert.rejects(t.start('import', { checkId: checked.id }, 'someone-else'), /Check the file first/);
+  const job = await t.start('import', { checkId: checked.id });
+  const done = await t.run();
+  assert.equal(done.status, 'done', done.error);
+  assert.deepEqual(t.author.writes.map((w) => w[0]), ['create', 'update']);
+  assert.equal(done.summary.readBack.ok, true);
+  assert.equal(done.summary.toPublish.length, 2);
+  assert.ok(done.summary.toPublish[0].endsWith('/new-lounge'));
+  assert.ok(t.files.map.has(done.files.backup));
+  assert.equal(t.state.map.has(CSV_LOCK), false);
+  // a check is imported once
+  await assert.rejects(t.start('import', { checkId: checked.id }), /imported already/);
+  assert.equal((await getJob(t.state, checked.id)).importId, job.id);
+});
+
+await test('csv: an import stops, writing nothing, if Author changed since the check', async () => {
+  const t = csvSetup();
+  const checked = await t.start('check', { csv: zipped(editedCsv()) });
+  await t.run();
+  // a lounge the CSV doesn't hold changes meanwhile: it is kept as it is, the import is the same
+  const { path } = (await getJob(t.state, checked.id)).summary.update[0];
+  const other = t.author.list().find((f) => f.model.endsWith('lounge') && f.path !== path);
+  other.fields.order = 98;
+  // the lounge the CSV overwrites changes meanwhile: the overwrite isn't the checked one any more
+  t.author.list().find((f) => f.path === path).fields.order = 99;
+  await t.start('import', { checkId: checked.id });
+  const done = await t.run();
+  assert.equal(done.status, 'failed');
+  assert.match(done.error, /changed on Author since the check/);
+  assert.deepEqual(t.author.writes, []);
+  assert.equal(t.state.map.has(CSV_LOCK), false);
+});
+
+await test('csv: a long import goes on in a next run; a failed write says how far it got', async () => {
+  // a new fragment takes longer than one run has: the overwrite goes to the next run
+  let t0 = 1e12;
+  const clock = { now: () => t0 };
+  const t = csvSetup(titled, { clock });
+  const realCreate = t.author.createFragment;
+  t.author.createFragment = async (b) => { t0 += RUN_MS + 1; return realCreate(b); };
+  const checked = await t.start('check', { csv: zipped(editedCsv()) });
+  await t.run();
+  await t.start('import', { checkId: checked.id });
+  const first = await runJob(t.invoked.shift(), t.deps);
+  assert.equal(first.status, 'running');
+  assert.deepEqual(first.progress, { done: 1, total: 2 });
+  assert.deepEqual(t.invoked, [{ jobId: first.id, resume: true }]);
+  assert.ok(t.state.map.has(CSV_LOCK));
+  const done = await t.run();
+  assert.equal(done.status, 'done', done.error);
+  assert.match(String(t.files.map.get(done.files.report)), /1 of 2 saved; going on[\s\S]*Read-back matches/);
+  // a write that fails: the job fails, the lock is given back
+  const f = csvSetup(titled, { failAt: 2 });
+  const c2 = await f.start('check', { csv: zipped(editedCsv()) });
+  await f.run();
+  await f.start('import', { checkId: c2.id });
+  const failed = await f.run();
+  assert.equal(failed.status, 'failed');
+  assert.match(failed.error, /HTTP 500 on Author\. 1 of 2 changes were saved/);
+  assert.equal(f.state.map.has(CSV_LOCK), false);
+});
+
 console.log(`\n${passed} passed`);

@@ -1,0 +1,40 @@
+# The "Locations CSV" button in the AEM Content Fragments console (README "Locations CSV in the
+# Content Fragments console"): its dialog (web-src) and its two actions. The actions run as the
+# signed-in author: the dialog sends their AEM sign-in, nothing here holds a credential.
+operations:
+  view:
+    - type: web
+      impl: index.html
+actions: actions
+web: web-src
+runtimeManifest:
+  packages:
+    find-csv:
+      license: Apache-2.0
+      actions:
+        # the dialog's calls: start a job (export, check, import), a job's status, a file to download
+        csv:
+          function: actions/csv/index.js
+          web: 'yes'
+          runtime: nodejs:20
+          inputs:
+            LOG_LEVEL: info
+          annotations:
+            # only callers signed in to Adobe (the console's author)
+            require-adobe-auth: true
+            final: true
+          limits:
+            timeout: 60000
+            memorySize: 256
+        # the job itself, in the background; a long import goes on in a next run
+        csv-job:
+          function: actions/csv-job/index.js
+          web: 'no'
+          runtime: nodejs:20
+          inputs:
+            LOG_LEVEL: info
+            # the site whose live find pages a check compares with
+            SITE: ppl-eds
+          limits:
+            timeout: 600000
+            memorySize: 1024

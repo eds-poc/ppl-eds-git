@@ -45,3 +45,8 @@ application:
               - aem.sites.contentFragment.unpublished
               - aem.sites.contentFragment.deleted
         runtime_action: find-sync/fragment-event
+
+# the "Locations CSV" button in the Content Fragments console (see README)
+extensions:
+  aem/cf-console-admin/1:
+    $include: src/aem-cf-console-admin-1/ext.config.yaml

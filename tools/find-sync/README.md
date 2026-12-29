@@ -244,7 +244,11 @@ it couldn't fill. Send the files back in the chat for a merge and a dry run befo
 
 ### Importing
 
-During the POC, send the CSV in the chat and ask, for example:
+**Authors** use the **Locations CSV** button in the Content Fragments console: download, check,
+import (update only), then publish (see `app-builder/find-sync/README.md`, "Locations CSV in the
+Content Fragments console"). It runs the same check and import as below.
+
+From the command line (developers; also for a full CSV that deletes), or in the chat, e.g.:
 
 > Check this locations CSV against AEM Author (dry run)
 

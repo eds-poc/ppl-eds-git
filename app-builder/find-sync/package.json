@@ -2,11 +2,15 @@
   "name": "ppl-find-sync",
   "version": "0.1.0",
   "private": true,
-  "description": "The find sync (location Content Fragments → find sheets, pages and location tags) as an App Builder app",
+  "description": "The find sync (location Content Fragments → find sheets, pages and location tags) and the Locations CSV button of the Content Fragments console, as an App Builder app",
   "type": "module",
   "dependencies": {
     "@adobe/aio-sdk": "^6.0.0",
-    "openwhisk": "^3.21.8"
+    "openwhisk": "^3.21.8",
+    "@adobe/react-spectrum": "^3.47.0",
+    "@adobe/uix-guest": "^1.1.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "scripts": {
     "test": "node test.mjs"

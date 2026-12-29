@@ -363,6 +363,19 @@ await test('update only: a CSV of some lounges changes them, adds new ones and d
   assert.ok(report.errors.length > 0, 'a page name used twice is an error');
 });
 
+await test('import read-back: fragment ids (which a CSV has none of) are not a difference', async () => {
+  const { readBack } = await import('./lib/import-run.mjs');
+  const after = buildSheets(seedFragments({ items: seed.items }, settings), settings).sheets;
+  const author = { listFragments: async () => onAuthor };
+  const back = await readBack(author, settings, after, seed.items.length);
+  assert.deepEqual(back, { ok: true, fragments: 48, differ: [] });
+  const renamed = onAuthor.map((f, i) => (i ? f : { ...f, fields: { ...f.fields, displayName: 'Other' } }));
+  const other = { listFragments: async () => renamed };
+  const differs = await readBack(other, settings, Object.fromEntries(after), 48);
+  assert.equal(differs.ok, false);
+  assert.ok(differs.differ.includes('en-uk'));
+});
+
 /* ---------- the location tags ---------- */
 
 // the trial's fragments with IDs (as the Sites API gives them): id-<n>

@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { attach } from '@adobe/uix-guest';
 import {
   Button, ButtonGroup, Content, Divider, FileTrigger, Flex, Heading, InlineAlert, ProgressBar,
+  TextField,
   Provider, Text, View, defaultTheme,
 } from '@adobe/react-spectrum';
 import { EXTENSION_ID } from './constants';
@@ -52,18 +53,57 @@ function Impact({ impact }) {
 }
 
 const FILE_LABELS = {
-  csv: 'Download the locations (CSV)',
-  report: 'Download the report',
-  backup: 'Download the backup (fragments before the import)',
+  csv: 'Save the locations file',
+  report: 'Save the report',
+  backup: 'Save the backup (fragments before the import)',
 };
 
-// links to a finished job's files (opened by a click: a browser blocks opening them by itself)
-function Downloads({ links }) {
+const FILE_NAMES = {
+  csv: () => `locations-${new Date().toISOString().slice(0, 10)}.csv`,
+  report: (id) => `${id}-report.txt`,
+  backup: (id) => `${id}-backup.json`,
+};
+
+// saves a file from its link here, in the dialog: the console's dialog frame can't open a file in a
+// new tab (the tab stays blank), but the file storage lets the dialog read it
+async function save(link, jobId) {
+  const response = await fetch(link.url);
+  if (!response.ok) throw new Error(`The file couldn't be read (${response.status}); the link works for 30 minutes`);
+  const url = URL.createObjectURL(await response.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = FILE_NAMES[link.file](jobId);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// a finished job's files: a button that saves each, and its link to copy into a browser tab (if
+// the console doesn't let the dialog save files)
+function Downloads({ links, jobId, onError }) {
   if (!links.length) return null;
   return (
-    <Flex gap="size-300" marginTop="size-200" wrap>
-      {links.map((l) => <a key={l.file} href={l.url} target="_blank" rel="noopener noreferrer" download>{FILE_LABELS[l.file]}</a>)}
-    </Flex>
+    <View marginTop="size-200">
+      <Flex gap="size-150" wrap>
+        {links.map((l) => (
+          <Button key={l.file} variant="secondary" onPress={() => save(l, jobId).catch((e) => onError(e.message))}>
+            {FILE_LABELS[l.file]}
+          </Button>
+        ))}
+      </Flex>
+      {links.map((l) => (
+        <TextField
+          key={l.file}
+          label={`If nothing is saved: copy this link into a new browser tab (${FILE_NAMES[l.file](jobId)}, works for 30 minutes)`}
+          value={l.url}
+          isReadOnly
+          width="100%"
+          marginTop="size-150"
+          onFocus={(e) => e.target.select()}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -85,6 +125,7 @@ export default function CsvDialog() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [links, setLinks] = useState([]);
+  const [linksOf, setLinksOf] = useState('');
 
   useEffect(() => {
     attach({ id: EXTENSION_ID }).then(setConnection).catch((e) => setError(e.message));
@@ -103,6 +144,7 @@ export default function CsvDialog() {
       const done = await waitFor(api, started.id, setJob);
       const files = ['csv', 'report', 'backup'].filter((f) => done.files?.[f] && (f !== 'csv' || op === 'export'));
       setLinks(await Promise.all(files.map(async (f) => ({ file: f, url: await api.link(done.id, f) }))));
+      setLinksOf(done.id);
       return done;
     } catch (e) {
       setError(e.message);
@@ -227,7 +269,7 @@ export default function CsvDialog() {
             <List title={`To publish (${imported.summary.toPublish.length})`} lines={imported.summary.toPublish} total={imported.summary.toPublish.length} />
           </View>
         )}
-        {!busy && <Downloads links={links} />}
+        {!busy && <Downloads links={links} jobId={linksOf} onError={setError} />}
         <Divider size="S" marginTop="size-300" />
         <Flex justifyContent="end" marginTop="size-150">
           <Button variant="secondary" onPress={() => connection.host.modal.close()} isDisabled={busy}>Close</Button>

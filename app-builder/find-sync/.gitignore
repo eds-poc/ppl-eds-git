@@ -2,3 +2,5 @@
 .aio
 node_modules/
 dist/
+# written by the build: the actions' addresses
+src/aem-cf-console-admin-1/web-src/src/config.json

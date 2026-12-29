@@ -1,3 +1,5 @@
 helix-importer-ui
 dompurify.min.js
 *.min.js
+# the Content Fragments console dialog (React, JSX): built and checked by the App Builder build
+app-builder/find-sync/src/aem-cf-console-admin-1/web-src

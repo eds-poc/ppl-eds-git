@@ -13,6 +13,10 @@ AEM Author ──fragment event──▶ fragment-event ──starts──▶ sy
  deleted)                                                   more came meanwhile)
 ```
 
+The same app also adds a **Locations CSV** button to the AEM Content Fragments console, so
+authors can change or add locations in bulk from a CSV file (see "Locations CSV in the Content
+Fragments console").
+
 ## What reaches the sites: published fragments only
 
 | Fragment status on Author | What the sync uses for the sheets and pages |
@@ -64,6 +68,11 @@ AEM Author ──fragment event──▶ fragment-event ──starts──▶ sy
 | `lib/queue.mjs` | Changes waiting, the lock, the quiet moment, more rounds, failures |
 | `lib/sites.mjs` | Both sites with one fragment read: sign-in, Edge Delivery keys, MODE |
 | `lib/settings.mjs` | `tools/find-sync/languages.json`, bundled with the actions |
+| `src/aem-cf-console-admin-1/ext.config.yaml` | The Content Fragments console extension: its dialog and its two actions |
+| `src/aem-cf-console-admin-1/actions/csv/index.js` | The dialog's calls (web action, signed-in callers only): start a job, its status, a download link |
+| `src/aem-cf-console-admin-1/actions/csv-job/index.js` | One CSV job in the background, as the author; a long import goes on in a next run |
+| `src/aem-cf-console-admin-1/web-src/` | The button and the dialog (React Spectrum) |
+| `lib/csv-jobs.mjs` | The CSV jobs: export, check, import (update only), status and files |
 | `test.mjs` | Local tests with stand-ins (no network): `node app-builder/find-sync/test.mjs` |
 
 The sign-in for Author is `tools/find-sync/lib/ims.mjs` (AEM technical account → IMS token).
@@ -224,6 +233,77 @@ this workspace. After the deploy, the workspace's event registration in Develope
 4. **By hand:** `aio rt action invoke find-sync/sync -p force true` runs a sync now, even with no
    changes waiting.
 
+## Locations CSV in the Content Fragments console
+
+### For authors
+
+In the **Content Fragments console** (Experience Cloud → AEM → Content Fragments), the
+**Locations CSV** button above the list opens a dialog:
+
+1. **Download the locations (CSV)**: every location as a CSV, one row per location (the columns
+   are in `tools/find-sync/README.md`, "Locations from a CSV").
+2. Open it in Excel. **Keep only the rows to change or add** (or all of them), edit them, and save
+   with **File → Save As → "CSV UTF-8 (Comma delimited)"**. A new lounge only needs its own row
+   when its airport is already there. An **empty cell clears** its field.
+3. **Choose a CSV file…**, then **Check the file**. Nothing is written. The dialog lists the
+   problems with their row numbers (fix them, save, choose the file again), or what would be
+   created and changed (field by field), and what the find pages would show in each language.
+4. **Import N changes**: the fragments are saved as **drafts**, as you; a backup of every fragment
+   is kept first, and Author is checked against the file afterwards.
+5. **Publish** the listed fragments (select them, Publish; or Manage Publication on the folder).
+   The find pages then update on their own (see "What reaches the sites").
+
+- **Nothing is deleted** from the dialog: a location with no row stays as it is. To take one off
+  the sites, switch Active off and publish it, or unpublish it.
+- **Your AEM permissions apply:** the import runs with your sign-in; the fragments show you as
+  the last editor.
+- **If the fragments change between the check and the import** (someone edits one of the rows'
+  fragments, or another import runs), the import stops without writing anything: check the file
+  again. One import runs at a time.
+- **Downloads** (the CSV, the report, the backup) are links that work for 30 minutes; the jobs and
+  their files are kept 30 days.
+
+### How it works
+
+```
+dialog ──csv (web action)──▶ job saved (state), CSV saved (files) ──starts──▶ csv-job
+  ▲                                                                            │ as the author:
+  └────────────── status every 3 s ◀── state: progress, summary ◀──────────────┘ reads / writes Author
+```
+
+- **The same code as the command line** (`tools/find-sync/lib/import-run.mjs`): the check is
+  `import.mjs --update-only --dry-run`, the import is `import.mjs --update-only`.
+- **Sign-in:** the dialog sends the author's own Adobe sign-in (the console gives it to the
+  extension); `require-adobe-auth` lets only signed-in callers in. It goes with the job and is not
+  kept. No technical account and no key is used for the CSV.
+- **The import re-checks first:** it plans the import again and goes ahead only if it gives the
+  same writes, with the same changed fields, as the check the author saw.
+- **Long imports** (hundreds of rows): a run writes for 7 minutes, then starts the next run to go
+  on from there (I/O Runtime stops an action after 10 minutes).
+- **Only on this AEM:** an approved extension shows in every AEM environment of the
+  organisation; the button registers only when the console is connected to the Author in
+  `tools/find-sync/languages.json` (`author`).
+
+### Setting it up (developers and admins, once)
+
+1. **Deploy** as for the sync (`npm install`, then `aio app deploy` from this folder, on the Stage
+   workspace first). The deploy now also builds the dialog and lists the extension point
+   `aem/cf-console-admin/1`.
+2. **Try it on Stage** before publishing it: open the Content Fragments console with the Stage
+   dialog's address added (the deploy prints it, `https://<namespace>.adobeio-static.net/index.html`):
+
+   ```
+   https://experience.adobe.com/?devMode=true&ext=<that address>&repo=author-p243461-e2407510.adobeaemcloud.com#/@<ims-org>/aem/cf/admin/
+   ```
+
+   The **Locations CSV** button shows only in that browser tab. Download, then check a small CSV
+   (a check writes nothing); import a one-row change and publish it.
+3. **Production:** `aio app use -w Production`, `aio app deploy`, then in Developer Console
+   (Production workspace) **Submit for approval**. An org admin approves it in **Exchange → My
+   Exchange → Experience Cloud Apps → Pending review**. The button then shows for every author of
+   the organisation in the Content Fragments console of this Author. (A published extension can't
+   be deployed to Production again until it is revoked and resubmitted.)
+
 ## Replacing an Edge Delivery key
 
 The admin keys expire **a year after they're made** (the first ones on 2027-12-25). From 30 days
@@ -319,6 +399,8 @@ ppl-eds keeps syncing, but every run shows as failed.
   sync by hand after such a gap, or `sync.mjs --dry-run` to see what is missing.
 - **Only published content goes live** (see the top): an edit shows after its fragment (and the
   levels above it) are published. The command line does the same (`--saved` for the old way).
-- **The CSV import** (`tools/find-sync/import.mjs`) writes saved content only: after an import,
-  publish the changed fragments (Manage Publication on the folder); a published fragment must be
-  unpublished before the import can delete it.
+- **The CSV import** (the console's Locations CSV, or `tools/find-sync/import.mjs`) writes saved
+  content only: after an import, publish the changed fragments (Manage Publication on the
+  folder). The console imports update only; deleting through a full CSV stays a command-line job
+  (a published fragment must be unpublished before it can be deleted).
+- **The CSV file** can be up to 8 MB (today's 923 locations are about 0.7 MB).

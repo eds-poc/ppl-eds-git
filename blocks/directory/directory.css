@@ -124,18 +124,6 @@ main > .section:has(.directory):not(:has(~ .section .directory)) {
     font-weight: var(--font-weight-regular);
   }
 
-  /* pill: a compact pill sized to its label */
-  .buttons {
-    a.button.pill,
-    button.button.pill {
-      min-width: 0;
-      font-size: var(--font-size-md);
-    }
-
-    a.button.primary.pill:not(:hover, :focus-visible),
-    button.button.primary.pill:not(:hover, :focus-visible) {
-      border-color: var(--color-brand-plum);
-      background-color: var(--color-brand-plum);
-    }
-  }
+  /* the jump-link pills of these sections are styled in blocks/buttons/buttons.css, which loads
+     with them (this file loads later, with the first directory, so the pills would resize) */
 }

@@ -19,6 +19,21 @@
   margin-bottom: var(--spacing-4);
 }
 
+/* pills in a `divided` section (the list page's jump links): a compact plum pill sized to its
+   label. Here, not in directory.css: that loads later, with the first directory, and the pills
+   would resize and reflow when it arrives (layout shift) */
+.divided .buttons a.button.pill,
+.divided .buttons button.button.pill {
+  min-width: 0;
+  font-size: var(--font-size-md);
+}
+
+.divided .buttons a.button.primary.pill:not(:hover, :focus-visible),
+.divided .buttons button.button.primary.pill:not(:hover, :focus-visible) {
+  border-color: var(--color-brand-plum);
+  background-color: var(--color-brand-plum);
+}
+
 .buttons > .button-wrapper:has(.full-width) {
   flex-basis: 100%;
 }

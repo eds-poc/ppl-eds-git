@@ -275,6 +275,27 @@
   src: local('Arial');
 }
 
+/* the same for PolySans Medium (500, 600) and Bulky (bold text, 800): without them, medium and
+   bold text use the face above (bold synthesized), whose widths don't match, so lines wrap
+   differently when the font arrives (layout shift, e.g. the list page's bold label lines) */
+@font-face {
+  font-family: polysans-fallback;
+  font-weight: 500 600;
+  size-adjust: 103.8%;
+  ascent-override: 108.67%;
+  descent-override: 26.49%;
+  src: local('Arial');
+}
+
+@font-face {
+  font-family: polysans-fallback;
+  font-weight: 700 900;
+  size-adjust: 99.5%;
+  ascent-override: 113.37%;
+  descent-override: 30.95%;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+}
+
 /* design token overrides (mobile-first: :root holds mobile values) */
 @media (width >=768px) {
   :root {
@@ -1182,6 +1203,36 @@ main>.section.centered-copy .default-content-wrapper>p+p {
 
 main>.section.centered-copy .default-content-wrapper>p:last-child {
   margin-bottom: var(--spacing-campaign-gap);
+}
+
+/* section style divided: the sections of a list page (source Eligible Lounges), use with
+   fixed-width. No section padding (24px above the first, 48px below the last, as the source
+   container); a bold label line 14px, 24px above its buttons and 34px below the buttons before.
+   Here, not in the Divider block's CSS: the first section has no divider, so it would show before
+   these arrive and shift (the headings, only in later sections, stay in divider.css) */
+main>.section.divided {
+  /* the source list page's single container: 15px at the sides (fixed-width alone doubles it) */
+  --fixed-width-padding: var(--spacing-6);
+
+  padding-block: 0;
+}
+
+main>.section.divided:first-child {
+  padding-top: var(--spacing-stack);
+}
+
+main>.section.divided:last-child {
+  padding-bottom: var(--spacing-bootstrap-5);
+}
+
+main .section.divided .default-content-wrapper>p:has(> strong:only-child) {
+  margin-bottom: var(--spacing-stack);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+main .section.divided .buttons-wrapper+.default-content-wrapper {
+  margin-top: var(--spacing-stack);
 }
 
 

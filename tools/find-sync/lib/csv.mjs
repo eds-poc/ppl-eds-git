@@ -101,13 +101,22 @@ export function decodeCsv(bytes) {
 }
 
 /**
+ * A location's address (its folders; a lounge's key): how rows find their parent.
+ * @param {{level: string, key: string}} item
+ * @returns {string}
+ */
+export const addressOf = (item) => (item.level === 'lounge' ? item.key : item.key.slice(0, item.key.lastIndexOf('/')));
+
+/**
  * Checks CSV rows and turns them into seed items (see seed.mjs). Problems are listed with their
  * row number (the header is row 1); with any problem, no items are returned.
  * @param {string[][]} rows Header row first
  * @param {Object} settings languages.json
+ * @param {{known?: Set<string>}} [options] known: the addresses of locations already on Author
+ *   (an update-only import): a row's parent may be one of them instead of a row
  * @returns {{items: Object[], problems: string[]}}
  */
-export function csvToItems(rows, settings) {
+export function csvToItems(rows, settings, { known = new Set() } = {}) {
   const problems = [];
   const columns = csvColumns(settings);
   const header = (rows[0] || []).map((h) => h.trim().toLowerCase());
@@ -195,9 +204,9 @@ export function csvToItems(rows, settings) {
   });
   // every location needs its parent's row
   items.forEach((item) => {
-    const address = item.level === 'lounge' ? item.key : item.key.slice(0, item.key.lastIndexOf('/'));
+    const address = addressOf(item);
     const parent = address.includes('/') ? address.slice(0, address.lastIndexOf('/')) : '';
-    if (parent && !byAddress.has(parent)) {
+    if (parent && !byAddress.has(parent) && !known.has(parent)) {
       problems.push(`Row ${item.row}: no row for its ${LEVELS[LEVELS.indexOf(item.level) - 1]} (${parent})`);
     }
   });
@@ -239,6 +248,21 @@ export function itemsToCsv(items, settings) {
     return columns.map((c) => String(cell[c] ?? ''));
   });
   return [columns, ...rows];
+}
+
+/**
+ * For an update-only import: the locations on Author with the CSV's rows laid over them (a row
+ * replaces the location at its place, a new place is added). Nothing on Author is left out, so
+ * nothing is deleted.
+ * @param {Object[]} current From fragmentsToItems
+ * @param {Object[]} rows From csvToItems
+ * @returns {Object[]} Seed items, the locations on Author first (in their order), then new ones
+ */
+export function mergeItems(current, rows) {
+  const byKey = new Map(rows.map((item) => [item.key, item]));
+  const merged = current.map(({ fragment, ...item }) => byKey.get(item.key) || item);
+  const onAuthor = new Set(current.map((item) => item.key));
+  return [...merged, ...rows.filter((item) => !onAuthor.has(item.key))];
 }
 
 /**

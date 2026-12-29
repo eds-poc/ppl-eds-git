@@ -29,7 +29,7 @@ Content Fragments  ──sync──▶  /data/find-locations-<lang> sheet  ─�
 | `models.mjs` | Regenerates the `location-*` models in `models.json` from `languages.json` (local) |
 | `seed.mjs` | Creates the models (with their tabs), folders and fragments of a seed file on Author |
 | `export.mjs` | Saves the fragments as they are on Author to a local file, JSON or CSV (read only) |
-| `import.mjs` | Makes the fragments on Author match a locations CSV (see "Locations from a CSV") |
+| `import.mjs` | Makes the fragments on Author match a locations CSV, or (`--update-only`) changes and adds its rows only (see "Locations from a CSV") |
 | `seed/locations-template.csv` | The locations CSV template: header and five example rows |
 | `sync.mjs` | Fragments → sheets → preview and publish (each sync) |
 | `test.mjs`, `test/expected/` | Local tests of the build (no network) and the trial's expected sheets |
@@ -157,8 +157,21 @@ is the full list of locations**: importing it makes the fragments on Author matc
 | No fragment at a row's place | **Created** (folders too, with English titles) |
 | A fragment with no row in the CSV | **Deleted**, then any folder it leaves empty |
 
-So a CSV with only some locations deletes all the others. To change a few things, start from the
-current list (`export.mjs --csv`), edit it, and import the whole file back.
+So a CSV with only some locations deletes all the others, unless it is imported **update only**
+(`--update-only`):
+
+| On Author | After an update-only import |
+| --- | --- |
+| A fragment at a row's place | **Overwritten** with the row, as above (an empty cell clears the field) |
+| No fragment at a row's place | **Created** |
+| A fragment with no row in the CSV | **Left as it is**: nothing is deleted |
+
+An update-only CSV can hold just the rows to change or add: a row's parent (its airport, city, …)
+needs a row only if it isn't on Author yet. Only the folders of the CSV's own rows are created or
+retitled (a lounge row doesn't rename its airport's folder). To delete locations, use a full CSV.
+
+To change a few things, start from the current list (`export.mjs --csv`), keep the rows to change
+(or all of them), edit them, and import the file update only.
 
 ### The template
 
@@ -235,15 +248,26 @@ During the POC, send the CSV in the chat and ask, for example:
 
 > Check this locations CSV against AEM Author (dry run)
 
+or, for some rows only:
+
+> Check this locations CSV against AEM Author, update only (dry run)
+
 The dry run (nothing written) lists the problems in the CSV, with their row numbers, then the
 fragments to create, overwrite (with the fields that change and those that become empty) and
-delete, and what the next sync would do to the find pages in each language. Then:
+delete, and what the find pages would show in each language once the changes are published (against
+the live sheets). Then:
 
 > Import the locations CSV into the location fragments on AEM Author
 
 The import saves a backup of every fragment first (`migration-work/find-sync/export/before-import-*.json`),
 makes the changes, and reads the fragments back to check they give the same sheets as the CSV. It
-doesn't change the site: a **sync** then updates the sheets and the find pages.
+**publishes nothing**: the fragments are saved on Author, and it lists the ones it created or
+changed. Review them and publish them (Manage Publication); the sync then runs on its own and
+updates the sheets and the find pages (it reads published fragments only, so until then the site
+keeps the values published last).
+
+A whole CSV, or an update-only one, also stops if the locations it gives don't build: for example a
+page name used twice under one parent.
 
 The import stops before writing anything if the CSV has a problem, a fragment to delete is
 published (unpublish it first), two fragments are at one place, or a location changes level.
@@ -310,6 +334,7 @@ node tools/find-sync/export.mjs [--region china-regions] [--csv]
 # a locations CSV: the dry run reads Author only; without --dry-run it changes the fragments
 node tools/find-sync/import.mjs --csv locations.csv --dry-run
 node tools/find-sync/import.mjs --csv locations.csv
+node tools/find-sync/import.mjs --csv some.csv --update-only [--dry-run]   # its rows only, no deletes
 node tools/find-sync/import.mjs --csv locations.csv --fragments export.json   # local check
 
 # once: models (with their tabs), folders and fragments from the seed (all, or one region);

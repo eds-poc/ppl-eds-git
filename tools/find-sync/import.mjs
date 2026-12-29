@@ -4,12 +4,15 @@
  * Imports a locations CSV (one row per location, see README.md "Locations from a CSV") into the
  * location fragments on AEM Author. The CSV is the full list: a fragment at a row's place is
  * overwritten (empty cells clear fields), a missing one is created, and fragments with no row
- * are deleted, then the folders they leave empty. A backup of the fragments is saved first.
- * Without --dry-run it writes to AEM Author: run it only when asked. It doesn't touch the find
- * pages: run sync.mjs after it.
+ * are deleted, then the folders they leave empty. With --update-only the CSV may hold only some
+ * locations: its rows are overwritten or created, and nothing is deleted. A backup of the
+ * fragments is saved first. Without --dry-run it writes to AEM Author: run it only when asked.
+ * It publishes nothing: the find pages show the changes once the fragments are published (the
+ * sync then runs on its own), so it lists the fragments to publish.
  *
  *   node tools/find-sync/import.mjs --csv locations.csv --dry-run   checks and what would change
  *   node tools/find-sync/import.mjs --csv locations.csv             import
+ *   node tools/find-sync/import.mjs --csv some.csv --update-only    only the CSV's rows
  *   node tools/find-sync/import.mjs --csv l.csv --fragments f.json  check against an export
  *                                                                   (no Author, nothing written)
  */
@@ -19,7 +22,9 @@ import { fileURLToPath } from 'node:url';
 import { authorClient } from './lib/aem.mjs';
 import { edgeClient } from './lib/edge.mjs';
 import { buildSheets, diffRows, LEVELS } from './lib/build.mjs';
-import { csvToItems, decodeCsv, parseCsv } from './lib/csv.mjs';
+import {
+  addressOf, csvToItems, decodeCsv, fragmentsToItems, mergeItems, parseCsv,
+} from './lib/csv.mjs';
 import { importPlan, placeLabel, unneededFolders } from './lib/import.mjs';
 import { seedFragments } from './lib/seed.mjs';
 import { pickedFragments } from './lib/tags.mjs';
@@ -28,13 +33,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 function args(argv) {
   const out = {
-    csv: '', dryRun: false, fragments: '', site: 'ppl-eds-git', out: resolve(here, '../../migration-work/find-sync/export'),
+    csv: '', dryRun: false, updateOnly: false, fragments: '', site: 'ppl-eds-git', out: resolve(here, '../../migration-work/find-sync/export'),
   };
   // anything unknown (e.g. --help) stops here, before any call to Author
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dry-run') out.dryRun = true;
-    else if (a === '--csv' && argv[i + 1]) { out.csv = resolve(argv[i + 1]); i += 1; } else if (a === '--fragments' && argv[i + 1]) { out.fragments = resolve(argv[i + 1]); i += 1; } else if (a === '--site' && argv[i + 1]) { out.site = argv[i + 1]; i += 1; } else throw new Error(`Unknown option ${a}. Options: --csv <file>, --dry-run, --fragments <file>, --site <site>`);
+    else if (a === '--update-only') out.updateOnly = true;
+    else if (a === '--csv' && argv[i + 1]) { out.csv = resolve(argv[i + 1]); i += 1; } else if (a === '--fragments' && argv[i + 1]) { out.fragments = resolve(argv[i + 1]); i += 1; } else if (a === '--site' && argv[i + 1]) { out.site = argv[i + 1]; i += 1; } else throw new Error(`Unknown option ${a}. Options: --csv <file>, --dry-run, --update-only, --fragments <file>, --site <site>`);
   }
   if (!out.csv) throw new Error('Give the CSV: --csv <file>');
   return out;
@@ -52,14 +58,8 @@ async function main() {
   const local = Boolean(opts.fragments);
   const writes = !opts.dryRun && !local;
 
-  // 1. the CSV, checked
-  const { items, problems } = csvToItems(parseCsv(decodeCsv(readFileSync(opts.csv))), settings);
-  if (problems.length) {
-    problems.forEach((p) => console.log(`  ${p}`));
-    throw new Error(`Stopped: ${problems.length} problem(s) in the CSV; nothing was written`);
-  }
-  const count = (list) => LEVELS.map((l) => `${list.filter((i) => i.level === l).length} ${l}`).join(', ');
-  console.log(`CSV: ${items.length} locations (${count(items)})`);
+  // 1. the CSV (read first: a broken file stops before any call to Author)
+  const rows = parseCsv(decodeCsv(readFileSync(opts.csv)));
 
   // 2. the fragments now, and the models' ids
   const author = authorClient(settings.author, { log: (m) => console.log(`  ${m}`) });
@@ -67,6 +67,25 @@ async function main() {
     ? [].concat(JSON.parse(readFileSync(opts.fragments, 'utf8')).fragments || JSON.parse(readFileSync(opts.fragments, 'utf8')))
     : await author.listFragments(settings.root);
   console.log(`Fragments on Author: ${fragments.length}`);
+
+  // the CSV, checked; with --update-only a row's parent may be a location already on Author,
+  // and the locations with no row stay as they are
+  const current = opts.updateOnly ? fragmentsToItems(fragments, settings) : [];
+  const known = new Set(current.map(addressOf));
+  const { items: csvItems, problems } = csvToItems(rows, settings, { known });
+  if (problems.length) {
+    problems.forEach((p) => console.log(`  ${p}`));
+    throw new Error(`Stopped: ${problems.length} problem(s) in the CSV; nothing was written`);
+  }
+  const count = (list) => LEVELS.map((l) => `${list.filter((i) => i.level === l).length} ${l}`).join(', ');
+  const items = opts.updateOnly ? mergeItems(current, csvItems) : csvItems;
+  console.log(`CSV: ${csvItems.length} locations (${count(csvItems)})${opts.updateOnly ? `; update only: ${items.length - csvItems.length} other locations kept as they are` : ''}`);
+  // the whole list must still build: e.g. a page name used twice under one parent
+  const built = buildSheets(seedFragments({ items }, settings), settings);
+  if (built.report.errors.length) {
+    built.report.errors.forEach((e) => console.log(`  ERROR: ${e}`));
+    throw new Error(`Stopped: ${built.report.errors.length} error(s) in the locations the CSV gives; nothing was written`);
+  }
   const models = {};
   const ids = {};
   if (!local) {
@@ -86,6 +105,16 @@ async function main() {
 
   // 3. the plan
   const plan = importPlan(items, fragments, settings, models);
+  if (opts.updateOnly && plan.remove.length) {
+    // can't happen (every fragment is in the merged list): never delete in this mode
+    throw new Error(`Stopped: update only, but ${plan.remove.length} fragment(s) would be deleted; nothing was written`);
+  }
+  if (opts.updateOnly) {
+    // only the folders of the CSV's own rows are created or retitled (a lounge has none): the
+    // others are on Author, and a lounge row doesn't rename its airport's folder
+    const own = new Set(csvItems.filter((i) => i.level !== 'lounge').map((i) => `${settings.root}/${addressOf(i)}`));
+    plan.folders = plan.folders.filter((f) => own.has(f.path));
+  }
   const titles = [];
   if (!local) {
     // folder titles (English) that change
@@ -121,9 +150,9 @@ async function main() {
   if (plan.errors.length) throw new Error(`Stopped: ${plan.errors.length} error(s); nothing was written`);
 
   // 4. what a sync would then change on the find pages, per language
-  const after = sheetsOf(seedFragments({ items }, settings), settings);
+  const after = built.sheets;
   const edge = edgeClient(site, {});
-  console.log('\nFind pages after the next sync (against the live sheets):');
+  console.log('\nFind pages once these fragments are published (against the live sheets):');
   // eslint-disable-next-line no-restricted-syntax
   for (const language of settings.languages) {
     // eslint-disable-next-line no-await-in-loop
@@ -197,7 +226,14 @@ async function main() {
   if (differ.length || now.length !== items.length) {
     throw new Error(`Read-back differs from the CSV (${differ.map((l) => l.site).join(', ') || `${now.length} fragments for ${items.length} rows`}). The backup is ${backup}`);
   }
-  console.log('Read-back matches the CSV in every language. Run sync.mjs to update the find pages.');
+  console.log('Read-back matches the CSV in every language.');
+  // 7. nothing is published: the fragments to publish (Manage Publication), for the find pages
+  const toPublish = [
+    ...plan.create.map((b) => `/content/dam${b.parentPath}/${b.name}`),
+    ...plan.update.map((u) => u.fragment.path),
+  ];
+  console.log(`\nTo publish (${toPublish.length}), then the find pages update on their own:`);
+  toPublish.forEach((p) => console.log(`  ${p}`));
 }
 
 main().catch((e) => {

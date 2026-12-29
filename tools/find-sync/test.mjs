@@ -18,7 +18,7 @@ import {
 import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
 import { fieldName } from './lib/models.mjs';
 import {
-  csvColumns, csvToItems, fragmentsToItems, itemsToCsv, parseCsv, toCsv,
+  addressOf, csvColumns, csvToItems, fragmentsToItems, itemsToCsv, mergeItems, parseCsv, toCsv,
 } from './lib/csv.mjs';
 import { importPlan, unneededFolders } from './lib/import.mjs';
 import {
@@ -326,6 +326,41 @@ await test('import plan: a published fragment to delete, or two fragments at one
   const twice = [...onAuthor, { ...onAuthor[0], path: `${onAuthor[0].path}-copy`, id: 'x' }];
   assert.ok(importPlan(csvToItems(trialCsv, settings).items, twice, settings, models)
     .errors.some((e) => /Two fragments/.test(e)));
+});
+
+await test('update only: a CSV of some lounges changes them, adds new ones and deletes nothing', () => {
+  const lounges = trialCsv.slice(1).filter((x) => x[at('lounge')]);
+  const changed = [...lounges[0]];
+  changed[at('en-uk name')] = 'Renamed Lounge';
+  const added = [...lounges[0]];
+  added[at('lounge')] = 'new-lounge';
+  added[at('page name')] = 'new-lounge';
+  added[at('code')] = 'PRNEW1';
+  // only lounges: their airports, cities, … have no row, they are on Author
+  const rows = [header, changed, added];
+  assert.ok(problemsOf(rows).some((p) => /no row for its airport/.test(p)));
+  const current = fragmentsToItems(onAuthor, settings);
+  const known = new Set(current.map(addressOf));
+  const { items, problems } = csvToItems(rows, settings, { known });
+  assert.deepEqual(problems, []);
+  const merged = mergeItems(current, items);
+  assert.equal(merged.length, 49);
+  assert.ok(merged.every((i) => !i.fragment));
+  const plan = importPlan(merged, onAuthor, settings, models);
+  assert.deepEqual(plan.errors, []);
+  const counts = [plan.create.length, plan.update.length, plan.remove.length, plan.same];
+  assert.deepEqual(counts, [1, 1, 0, 47]);
+  assert.ok(plan.update[0].changes.length > 0);
+  assert.equal(plan.create[0].name, 'new-lounge');
+  // the merged list builds; a page name used twice under one parent doesn't
+  assert.deepEqual(build(seedFragments({ items: merged }, settings)).report.errors, []);
+  const twice = [...added];
+  twice[at('lounge')] = 'other-lounge';
+  twice[at('page name')] = lounges[0][at('page name')];
+  const clash = csvToItems([header, twice], settings, { known });
+  assert.deepEqual(clash.problems, []);
+  const { report } = build(seedFragments({ items: mergeItems(current, clash.items) }, settings));
+  assert.ok(report.errors.length > 0, 'a page name used twice is an error');
 });
 
 /* ---------- the location tags ---------- */

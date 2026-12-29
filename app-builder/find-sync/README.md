@@ -260,8 +260,9 @@ In the **Content Fragments console** (Experience Cloud → AEM → Content Fragm
 - **If the fragments change between the check and the import** (someone edits one of the rows'
   fragments, or another import runs), the import stops without writing anything: check the file
   again. One import runs at a time.
-- **Downloads** (the CSV, the report, the backup) are links that work for 30 minutes; the jobs and
-  their files are kept 30 days.
+- **Downloads** (the CSV, the report, the backup): when a job has finished, **Save …** saves the
+  file from the dialog. If your browser doesn't save it, copy the link shown under the buttons into
+  a new browser tab (each link works for 30 minutes). The jobs and their files are kept 30 days.
 
 ### How it works
 

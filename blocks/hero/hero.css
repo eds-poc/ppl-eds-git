@@ -212,6 +212,32 @@
   margin-top: var(--spacing-4);
 }
 
+/* the lounge card's place until it comes (hero.js): its skeleton's height and look
+   (booking-widget-lounge-card.css), so the page below doesn't move when it does */
+.hero.booking .hero-products-placeholder {
+  min-height: 724px;
+  margin-top: var(--spacing-4);
+  border-radius: var(--radius-campaign);
+}
+
+@media (width >= 768px) {
+  .hero.booking .hero-products-placeholder {
+    min-height: 408px;
+  }
+}
+
+@media (width >= 992px) {
+  .hero.booking .hero-products-placeholder {
+    min-height: 354px;
+  }
+}
+
+@media (width >= 1200px) {
+  .hero.booking .hero-products-placeholder {
+    min-height: 328px;
+  }
+}
+
 /* while the widget loads: its place kept, nothing shown (no unstyled form, no jump) */
 .hero.booking .booking-widget-wrapper:has(> .booking-widget:not([data-block-status='loaded'])) {
   min-height: var(--hero-booking-widget-height);

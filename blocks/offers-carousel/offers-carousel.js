@@ -26,13 +26,14 @@ function el(tag, className) {
 }
 
 /**
- * Rebuilds an offer's image as an optimized picture.
- * @param {HTMLImageElement} img
+ * An offer's image as an optimized picture, at the card's sizes. Decorative: the card's title
+ * says what it is, as on the offers page.
+ * @param {string} src The image's address (the offers JSON's, at its own size)
  * @param {boolean} eager
  * @returns {HTMLPictureElement}
  */
-function optimize(img, eager) {
-  return createOptimizedPicture(img.src, img.alt, eager, [
+function optimize(src, eager) {
+  return createOptimizedPicture(src, '', eager, [
     { media: '(width >= 650px)', width: '750' },
     { width: '500' },
   ]);
@@ -74,10 +75,10 @@ function buildBody(cell) {
 function buildCard(row, eager) {
   const [mediaCell, textCell] = row.children;
   const card = el('div', 'offers-carousel-card');
-  const img = mediaCell.querySelector('img');
-  if (img) {
+  const { image } = mediaCell.dataset;
+  if (image) {
     const media = el('div', 'offers-carousel-media');
-    media.append(optimize(img, eager));
+    media.append(optimize(image, eager));
     card.append(media);
   }
   card.append(buildBody(textCell));
@@ -121,13 +122,9 @@ function readFields(block) {
 function offerRow(offer, linkText) {
   const row = el('div');
   const media = el('div');
-  if (offer.image) {
-    // (decorative: the card's title says what it is, as on the offers page)
-    const img = el('img');
-    img.src = offer.image;
-    img.alt = '';
-    media.append(img);
-  }
+  // the image's address only: an <img> with it would start loading the JSON's full-size image
+  // (1200px) before the card's optimized picture replaces it (see buildCard)
+  if (offer.image) media.dataset.image = offer.image;
   const text = el('div');
   const title = el('h3');
   const link = el('a');

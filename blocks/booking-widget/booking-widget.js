@@ -4,7 +4,8 @@ import buildDatePicker from '../../scripts/date-picker.js';
 import {
   DAY_MINUTES, SLOT_MINUTES, chooseSlot, fitGuests, formatDate, readLeadTime, readTimeZone, toTime,
 } from '../../scripts/booking.js';
-import { el, fetchJson, getApiLanguage } from '../../scripts/properties.js';
+import { el, getApiLanguage } from '../../scripts/properties.js';
+import { fetchJsonOnce } from '../../scripts/utility.js';
 
 // the locations service answers in about 1-4s (a 130KB list, not cached: its nearest airport is
 // the visitor's)
@@ -210,7 +211,7 @@ function loadLocations() {
   if (!loads.has(language)) {
     const url = apiUrl('geoLocation');
     url.searchParams.set('languageCode', language);
-    const load = Promise.all([fetchJson(url, LOCATIONS_TIMEOUT_MS), readCityPages()])
+    const load = Promise.all([fetchJsonOnce(url, LOCATIONS_TIMEOUT_MS), readCityPages()])
       .then(([json, pages]) => {
         if (!Array.isArray(json?.data) || !json.data.length) throw new Error('no locations in the answer');
         const locations = readLocations(json.data, pages);
@@ -751,7 +752,13 @@ export default function decorate(block) {
   submit.disabled = true;
   let started = null;
   const start = () => {
-    started ||= where.load().finally(() => { submit.disabled = false; });
+    started ||= where.load().finally(() => {
+      submit.disabled = false;
+      // the locations are in (the nearest airport chosen, when there is one) or failed: the lounge
+      // card lets go of its kept place when nothing was chosen
+      block.setAttribute('data-locations-settled', '');
+      block.dispatchEvent(new CustomEvent('booking-widget:locations'));
+    });
   };
   ['pointerover', 'focusin', 'touchstart'].forEach((type) => form.addEventListener(type, start, { once: true, passive: true }));
   // outside a dialog (the homepage hero), once its photo has loaded (so the request doesn't
@@ -832,6 +839,8 @@ export default function decorate(block) {
       .catch((error) => {
         // eslint-disable-next-line no-console
         console.error('booking-widget: the lounge card did not load', error);
+        // (no card: the place its host kept for it goes)
+        block.closest('[data-booking-products-host]')?.querySelector('[data-booking-products-placeholder]')?.remove();
       });
   }
 }

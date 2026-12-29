@@ -183,3 +183,26 @@ export async function fetchJson(url, timeout, { body, signal } = {}) {
     clearTimeout(timer);
   }
 }
+
+// the shared answers of fetchJsonOnce, by address
+const sharedAnswers = new Map();
+
+/**
+ * fetchJson for a GET answer that several scripts of a page need, asked once per page and
+ * address: e.g. the locations service (getGeoLocation, about 100KB, not cacheable), which the
+ * booking widget and consenTag's country check both read. A failed answer is forgotten, so the
+ * next call asks again. The answer is shared: callers read it, they don't change it.
+ * @param {string|URL} url
+ * @param {number} timeout See fetchJson (the first call's applies)
+ * @returns {Promise<Object>}
+ */
+export function fetchJsonOnce(url, timeout) {
+  const key = String(url);
+  if (!sharedAnswers.has(key)) {
+    sharedAnswers.set(key, fetchJson(key, timeout).catch((error) => {
+      sharedAnswers.delete(key);
+      throw error;
+    }));
+  }
+  return sharedAnswers.get(key);
+}

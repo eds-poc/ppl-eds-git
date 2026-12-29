@@ -606,7 +606,22 @@ export default async function decorateLoungeCard(block, { current }) {
   section.append(status, list, moreWrap);
   // the place its host gives it (the hero's, after the photo card), else after the widget's place
   const slot = block.closest('[data-booking-products-host]')?.querySelector('[data-booking-products]');
-  (slot || block.closest('.booking-widget-wrapper')?.parentElement || block.parentElement).append(section);
+  const placeholder = slot?.querySelector('[data-booking-products-placeholder]');
+  if (placeholder) {
+    // the host kept the card's place from the start: the skeleton takes it over until the
+    // visitor's nearest airport is known (then the card), so the page doesn't move; it goes when
+    // no airport is chosen once the locations have loaded (or failed to)
+    section.hidden = false;
+    list.replaceChildren(buildSkeleton());
+    placeholder.replaceWith(section);
+    const release = () => {
+      if (!current() && list.querySelector('.booking-widget-card-skeleton')) section.hidden = true;
+    };
+    if (block.hasAttribute('data-locations-settled')) release();
+    else block.addEventListener('booking-widget:locations', release, { once: true });
+  } else {
+    (slot || block.closest('.booking-widget-wrapper')?.parentElement || block.parentElement).append(section);
+  }
 
   /**
    * The button to the airport's lounges: "View more properties in …" under a card (when the

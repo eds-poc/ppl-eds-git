@@ -20,7 +20,7 @@ import { installVideoLinks } from './video.js';
 import { checkPartnerAccess, checkSession, logout } from './auth.js';
 import { STALE_EVENT, needsRead } from './cart-state.js';
 import apiUrl from './endpoints.js';
-import { fetchJson, isAuthorInstance } from './utility.js';
+import { fetchJsonOnce, isAuthorInstance } from './utility.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -563,9 +563,11 @@ async function visitorCountry() {
     const kept = sessionStorage.getItem(COUNTRY_KEY);
     if (kept) return kept;
   } catch { /* storage blocked: asked on every page */ }
+  // (the booking widget's request in the page's language when it has one, so a page with the
+  // widget asks the service once: the country is the same in every language)
   const url = apiUrl('geoLocation');
-  url.searchParams.set('languageCode', 'en');
-  const json = await fetchJson(url, GEO_TIMEOUT_MS);
+  url.searchParams.set('languageCode', getMetadata('language-code').trim() || 'en');
+  const json = await fetchJsonOnce(url, GEO_TIMEOUT_MS);
   const country = String(json?.defaultOption?.countryCode || '').trim().toUpperCase();
   if (!country) throw new Error('no country in the answer');
   try {

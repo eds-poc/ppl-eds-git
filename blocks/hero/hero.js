@@ -1,5 +1,4 @@
 import { buildBlock, decorateBlock, loadBlock } from '../../scripts/aem.js';
-import { buildButton, readNestedButtons } from '../../scripts/buttons.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import apiUrl from '../../scripts/endpoints.js';
 import { labelBareVideoLink, toVideoDialogButton } from '../../scripts/video.js';
@@ -46,9 +45,10 @@ function moveTextInstrumentation(cells, content) {
  * Builds the buttons of a nested Buttons table (same rules as the Buttons block). Option video
  * dialog (`Buttons (video dialog)`) makes every button open its link in the video popup.
  * @param {HTMLTableElement} table
+ * @param {Function} readNestedButtons scripts/buttons.js's
  * @returns {HTMLElement[]}
  */
-function buildNestedButtons(table) {
+function buildNestedButtons(table, readNestedButtons) {
   const header = table.querySelector('tr')?.textContent.trim() || '';
   const videoDialog = /video[\s-]*dialog/i.test(header.match(BUTTONS_HEADER)?.[1] || '');
   if (videoDialog) table.querySelectorAll('a[href]').forEach(labelBareVideoLink);
@@ -66,10 +66,12 @@ function buildNestedButtons(table) {
  * 5:2 with a "Watch Video" button centred near the bottom. Authored in any cells: the photo, any
  * text (shown centred over the photo; a heading before the title is a smaller line above it),
  * and the buttons, as a nested Buttons (video dialog) table or lines holding only a link.
- * Missing parts are left out; without a photo the banner is maroon.
+ * Missing parts are left out; without a photo the banner is maroon. The buttons' script loads
+ * only here (option booking, the homepage's hero, doesn't wait for it).
  * @param {Element} block
  */
-function decorateVideoPlayback(block) {
+async function decorateVideoPlayback(block) {
+  const { buildButton, readNestedButtons } = await import('../../scripts/buttons.js');
   const cells = [...block.querySelectorAll(':scope > div > div')];
   const picture = block.querySelector('picture');
   const content = el('div', 'hero-content');
@@ -79,11 +81,12 @@ function decorateVideoPlayback(block) {
   cells.forEach((cell) => {
     [...cell.children].forEach((node) => {
       if (node.matches('table')) {
-        actions.append(...buildNestedButtons(node));
+        actions.append(...buildNestedButtons(node, readNestedButtons));
         return;
       }
       if (node.querySelector('table')) {
-        node.querySelectorAll('table').forEach((t) => actions.append(...buildNestedButtons(t)));
+        node.querySelectorAll('table')
+          .forEach((t) => actions.append(...buildNestedButtons(t, readNestedButtons)));
         return;
       }
       if (node.querySelector('picture') || !node.textContent.trim()) return;
@@ -169,7 +172,10 @@ function decorateBooking(block) {
   const picture = block.querySelector('picture');
   // (else it would start only once the section's blocks, the widget too, are in)
   const photo = picture?.querySelector('img');
-  if (photo) photo.loading = 'eager';
+  if (photo) {
+    photo.loading = 'eager';
+    photo.fetchPriority = 'high';
+  }
   const content = el('div', 'hero-content');
   const cells = [...block.querySelectorAll(':scope > div > div')];
   moveTextInstrumentation(cells, content);
@@ -200,6 +206,13 @@ function decorateBooking(block) {
   frame.append(media, content);
   const products = el('div', 'hero-products');
   products.dataset.bookingProducts = '';
+  // the lounge card's place, kept from the start: it comes seconds after the hero shows (once the
+  // visitor's nearest airport is known), and the page below mustn't move then. The card replaces
+  // it with its own skeleton; without a card to show (no airport chosen) it goes
+  const placeholder = el('div', 'hero-products-placeholder skeleton');
+  placeholder.dataset.bookingProductsPlaceholder = '';
+  placeholder.setAttribute('aria-hidden', 'true');
+  products.append(placeholder);
   block.dataset.bookingProductsHost = '';
   block.replaceChildren(frame, products);
   decorateBlock(widget);
@@ -213,6 +226,6 @@ function decorateBooking(block) {
  * @param {Element} block The hero block element
  */
 export default async function decorate(block) {
-  if (block.classList.contains('video-playback')) decorateVideoPlayback(block);
+  if (block.classList.contains('video-playback')) await decorateVideoPlayback(block);
   if (block.classList.contains('booking')) decorateBooking(block);
 }

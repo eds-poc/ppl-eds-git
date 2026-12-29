@@ -46,7 +46,7 @@
   margin-top: calc(var(--spacing-stack) - var(--form-row-gap));
 }
 
-/* option group-form: the services one under the other with no gap from 768px; the captcha 24px
+/* option group-form: the services one under the other 2px apart from 768px; the captcha 24px
    under the last field (only the row gap from 768px), the button 20px under it */
 .booking-form.group-form .form-fields > .form-captcha {
   margin-top: var(--spacing-stack);
@@ -100,7 +100,8 @@
   }
 
   .booking-form.group-form .form-fields .form-checks {
-    gap: 0;
+    /* 2px more than the source's 0, so each checkbox has a 24px tap target */
+    gap: var(--spacing-1);
   }
 
   .booking-form.group-form .form-fields > :is(.form-captcha, .form-submit),

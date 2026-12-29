@@ -200,10 +200,16 @@ header .header-utilities {
   align-items: center;
 }
 
+/* each a 24px target (WCAG 2.2 target size), its icon in the middle; the margins take back the
+   extra width, so the icons sit 8px apart and from the menu button, as the source (within 1px) */
 header .header-utility:is(:any-link, button) {
   position: relative;
   display: inline-flex;
-  margin: 0 0 0 var(--spacing-3);
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0 0 0 var(--spacing-2);
   color: var(--header-maroon);
   font-size: var(--font-size-md);
   line-height: 1;
@@ -212,7 +218,8 @@ header .header-utility:is(:any-link, button) {
 
 /* the first icon (right-most, the user icon) is 14px on phones, 8px from the menu button */
 header .header-utility:first-child {
-  margin-right: var(--spacing-3);
+  margin-right: var(--spacing-1);
+  margin-left: 0;
   font-size: var(--font-size-sm);
 }
 
@@ -1205,6 +1212,8 @@ header .header-cart-dropdown p {
   header .header-utility:is(:any-link, button),
   header .header-utility.is-in-menu-footer {
     display: inline-block;
+    min-width: 0;
+    min-height: 0;
     margin: 0;
     padding: 0 var(--spacing-2);
     color: var(--header-link-color);

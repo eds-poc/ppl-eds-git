@@ -5,9 +5,48 @@
  * `/modals/` folder open as modals too. The dialog itself (modal-dialog.js) loads on first use.
  */
 
+import { loadBlock } from './aem.js';
+import whenPageSettled from './page-settled.js';
+
 const sources = new Map();
 const waiters = new Map();
 const SETTLE_TIMEOUT = 5000;
+// blocks in a fragment's modal sections that wait for the page to settle (or for their modal to
+// open) before they load: heavy, and hidden until then (the Book Now dialog's Booking Widget)
+const DEFERRED_BLOCKS = ['booking-widget'];
+const deferred = new Set();
+
+/**
+ * Loads a modal section's deferred blocks (at once; each only once).
+ * @param {Element} [root] The section, else every deferred block
+ * @returns {Promise<void>}
+ */
+function loadDeferredBlocks(root) {
+  const blocks = [...deferred].filter((block) => !root || root.contains(block));
+  blocks.forEach((block) => {
+    deferred.delete(block);
+    block.classList.add('block');
+  });
+  return Promise.all(blocks.map((block) => loadBlock(block))).then(() => {});
+}
+
+/**
+ * Holds back the heavy blocks of a fragment's modal sections (DEFERRED_BLOCKS) when the fragment
+ * loads: they load once the page has settled, or when their modal opens first. Call it after the
+ * fragment is decorated, before its sections load.
+ * @param {Element} root The decorated fragment
+ */
+export function deferModalBlocks(root) {
+  const selector = DEFERRED_BLOCKS.map((name) => `.section[data-modal] div.block.${name}`).join(', ');
+  const blocks = [...root.querySelectorAll(selector)];
+  if (!blocks.length) return;
+  blocks.forEach((block) => {
+    // out of the section's loading (aem.js loadSection loads its div.block elements)
+    block.classList.remove('block');
+    deferred.add(block);
+  });
+  whenPageSettled().then(() => loadDeferredBlocks());
+}
 
 /**
  * Normalises a modal name, so "#Book Now" matches section metadata "book-now".
@@ -146,7 +185,10 @@ export function whenModal(name) {
 export async function openNamedModal(name, trigger) {
   const section = sources.get(name);
   if (!section) return;
-  const { openModal } = await import('./modal-dialog.js');
+  // its blocks held back until the page settles (deferModalBlocks), now
+  const [{ openModal }] = await Promise.all([
+    import('./modal-dialog.js'), loadDeferredBlocks(section),
+  ]);
   openModal({ key: `#${name}`, content: () => [...section.children], trigger });
 }
 

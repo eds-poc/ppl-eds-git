@@ -21,6 +21,7 @@ import { checkPartnerAccess, checkSession, logout } from './auth.js';
 import { STALE_EVENT, needsRead } from './cart-state.js';
 import apiUrl from './endpoints.js';
 import { fetchJson, isAuthorInstance } from './utility.js';
+import { markPageSettled } from './page-settled.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -588,6 +589,8 @@ function loadConsenTag() {
  * without impacting the user experience.
  */
 function loadDelayed() {
+  // what waits for the page to settle (the captcha, the Book Now dialog's Booking Widget)
+  markPageSettled();
   // the back to top button, on every page
   import('./back-to-top.js').then(({ default: initBackToTop }) => initBackToTop());
   // nothing else on the AEM author instance (Universal Editor)

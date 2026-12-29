@@ -380,6 +380,12 @@
   margin-top: 0;
 }
 
+/* the captcha's space kept from the start (hCaptcha's normal widget, 80px with its line), so
+   nothing below moves when it draws after the page has settled */
+.form-fields .form-captcha-widget {
+  min-height: 80px;
+}
+
 .form-fields .form-submit .button:disabled {
   opacity: 0.7;
 }

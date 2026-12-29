@@ -7,6 +7,7 @@
  */
 import { loadScript } from './aem.js';
 import { getLanguage, translate } from './i18n.js';
+import whenPageSettled from './page-settled.js';
 
 // the token's key in the data sent (hCaptcha's own field name)
 export const CAPTCHA_KEY = 'h-captcha-response';
@@ -64,7 +65,8 @@ function load() {
 }
 
 /**
- * A captcha for a form: drawn when it comes near the screen (or the form is used). check() gives
+ * A captcha for a form: drawn when it comes near the screen once the page has settled (or when
+ * the form is used). check() gives
  * its token, or shows why the send has to wait (not ticked or expired, or hCaptcha couldn't load)
  * and gives ''; a token works once, so reset() after a refused send.
  * @param {HTMLFormElement} form
@@ -75,6 +77,7 @@ export function addCaptcha(form, { message } = {}) {
   const element = document.createElement('div');
   element.className = 'form-captcha';
   const widget = document.createElement('div');
+  widget.className = 'form-captcha-widget';
   const error = document.createElement('p');
   error.className = 'form-error';
   error.setAttribute('aria-live', 'polite');
@@ -101,10 +104,12 @@ export function addCaptcha(form, { message } = {}) {
     }).catch(() => { failed = true; });
   };
 
+  // near the screen, once the page has settled (hCaptcha's frames are heavy while it loads); at
+  // once when the form is used first (below)
   const observer = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
-    draw();
+    whenPageSettled().then(draw);
   }, { rootMargin: '200px' });
   observer.observe(element);
   form.addEventListener('focusin', draw, { once: true });

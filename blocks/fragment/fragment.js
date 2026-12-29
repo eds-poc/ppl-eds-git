@@ -11,6 +11,7 @@ import {
 import {
   loadSections,
 } from '../../scripts/aem.js';
+import { deferModalBlocks } from '../../scripts/modal.js';
 
 /**
  * Loads a fragment.
@@ -42,6 +43,8 @@ export async function loadFragment(path) {
       });
 
       decorateMain(main);
+      // heavy blocks of hidden modal sections (e.g. the nav's Book Now dialog) load later
+      deferModalBlocks(main);
       await loadSections(main);
       return main;
     }

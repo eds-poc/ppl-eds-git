@@ -298,10 +298,6 @@
             "value": "fine-print"
           },
           {
-            "name": "Divided",
-            "value": "divided"
-          },
-          {
             "name": "Divider",
             "value": "divider"
           },
@@ -2202,6 +2198,22 @@
         "value": "",
         "label": "Entries (per entry: a bold title line, then a bulleted list)",
         "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "divider",
+    "fields": [
+      {
+        "component": "multiselect",
+        "name": "classes",
+        "label": "Style",
+        "options": [
+          {
+            "name": "Divided",
+            "value": "divided"
+          }
+        ]
       }
     ]
   },

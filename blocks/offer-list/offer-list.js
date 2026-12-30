@@ -259,8 +259,10 @@ async function renderCards(offers, container, prefix) {
     heading.id = `${prefix}-offer-${i + 1}`;
     const link = el('a', 'offer-list-link', translate('offerLearnMore'));
     link.href = offer.path;
-    // the offer's name for screen readers, so each Learn more is told apart
-    link.setAttribute('aria-describedby', heading.id);
+    // the offer's name in the link, hidden from view, so each Learn more is told apart: screen
+    // readers and search engines read "Learn more: <offer>" (Lighthouse SEO's descriptive link
+    // text); the page shows "Learn more"
+    link.append(el('span', 'visually-hidden', `: ${offer.title}`));
     const more = el('p', 'offer-list-more');
     more.append(link);
     const text = offer.description ? el('p', '', offer.description) : '';

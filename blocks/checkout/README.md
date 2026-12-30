@@ -25,7 +25,7 @@ the cart's terms, and beside them (a third of the row, from 992px) the **Booking
 
 **A logged-in member** (the login pop-up's session, `scripts/auth.js`): the form is filled with
 their details, as on the source (its server fills the form for a member). Nothing to author.
-- Read once from GetProfile with the member's login (`readProfile` in `scripts/member.js`) and kept
+- Read once from GetProfile with the member's login (`readProfile` in `scripts/utility.js`) and kept
   nowhere.
 - **Title** ← `salutation` (matched to the authored options, "Mr" = "Mr."; on the other
   languages' pages by its place: author the options in the order Mr., Mrs., Ms., Miss), **First Name**,

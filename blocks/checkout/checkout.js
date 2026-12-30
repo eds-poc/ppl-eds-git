@@ -2,8 +2,7 @@ import {
   buildForm, fieldElement, findCountryByName, getCountries, isFieldValid,
 } from '../../scripts/forms.js';
 import { isTokenValid } from '../../scripts/auth.js';
-import { getToken, isAuthorInstance } from '../../scripts/utility.js';
-import { readProfile } from '../../scripts/member.js';
+import { getToken, isAuthorInstance, readProfile } from '../../scripts/utility.js';
 import safeDescription from '../../scripts/safe-description.js';
 import { formatAmount } from '../../scripts/cart-summary.js';
 import { buildSummaryBox } from '../../scripts/booking-summary.js';

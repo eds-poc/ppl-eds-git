@@ -117,7 +117,7 @@ export function setToken(token) {
 }
 
 /**
- * Removes the token (logout), and the member's details kept with it (scripts/member.js), and tells
+ * Removes the token (logout), and the member's details kept with it (scripts/utility.js), and tells
  * the page (`auth:change`).
  */
 export function clearToken() {

@@ -86,10 +86,9 @@ export function moveInstrumentation(from, to) {
 
 /**
  * Shows the full-page loader (the source's #spinner-overlay, styled in styles.css), creating it on
- * first use, for links that leave the page, a partner page going to its password page, and blocks
- * and scripts that wait for a service (e.g. the cart, the lounges); not while a page loads itself.
- * With a modal dialog open, the loader goes inside it: a modal dialog sits in the browser's top
- * layer, above anything in the page.
+ * first use, for the page's first load, links that leave the page, and blocks and scripts that wait
+ * for a service (e.g. the cart). With a modal dialog open, the loader goes inside it: a modal
+ * dialog sits in the browser's top layer, above anything in the page.
  */
 export function showLoader() {
   if (!loader) {
@@ -489,12 +488,8 @@ async function loadEager(doc) {
   // a logged-in visitor's token: an expired or broken one logs out and goes home (nothing is
   // checked when nobody is logged in)
   checkSession();
-  // a partner page without its partner's login goes to the partner's password page (auth.js):
-  // the loader stays up until it does
-  if (!checkPartnerAccess()) {
-    showLoader();
-    return false;
-  }
+  // a partner page without its partner's login goes to the partner's password page (auth.js)
+  if (!checkPartnerAccess()) return false;
   // the header's account menu Logout (#logout): log out and go home
   document.addEventListener('header:action', (e) => {
     if (e.detail?.name === 'logout') logout();
@@ -619,11 +614,10 @@ function loadDelayed() {
 }
 
 async function loadPage() {
-  // no full-page loader while the page itself loads: it covered the first section until its first
-  // image had loaded, and its animation (154KB) competed with the page's own text and images.
-  // It's still shown for links that leave the page and for blocks and scripts waiting for a service
-  // false: a partner page is going to its password page (with the loader, see loadEager)
+  showLoader();
+  // false: a partner page is going to its password page (the loader stays up until it does)
   if (!await loadEager(document)) return;
+  hideLoader();
   await loadLazy(document);
   installNavigationLoader();
   // the tags and the rest 3 seconds after the page shows (as the boilerplate), so they don't

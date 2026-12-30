@@ -32,7 +32,6 @@ loop round; there are no arrows or dots, and nothing moves on its own.
 
 ## Icons
 
-Icons come from the **icon library** (`/docs/library/icons`, listed in `/docs/library/icons.json`
-and in the editor's Icons panel) first; if an icon isn't there, the code `/icons` folder is used.
-Coloured variants carry a suffix: `:facebook:` is the plain glyph used here, `:facebook-white:` the
+Icons come from the code `/icons` folder (`/icons/<name>.svg`, see `scripts/icons.js`). Coloured
+variants carry a suffix: `:facebook:` is the plain glyph used here, `:facebook-white:` the
 white footer icon.

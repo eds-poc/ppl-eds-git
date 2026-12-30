@@ -346,9 +346,11 @@
   object-fit: cover;
 }
 
-/* card artwork near the frame's shape: shown whole */
+/* card artwork near the frame's shape: shown whole, in its own shape (not stretched: at most a
+   few pixels of the card's background show beside it; a stretched image fails Lighthouse's
+   "Displays images with incorrect aspect ratio") */
 .pass-finder-media img.pass-finder-image-whole {
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .pass-finder-body {

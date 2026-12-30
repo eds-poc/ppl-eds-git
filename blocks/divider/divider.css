@@ -10,10 +10,11 @@
   opacity: 0.5;
 }
 
-/* section style divided (its section spacing and label line are in styles/styles.css, so the
-   first section, which has no divider, doesn't shift): headings 26px regular maroon. The line
-   between sections is a Divider block, added by authors */
-main .section.divided .default-content-wrapper h2 {
+/* divided (the Divider's Divided style, or the older section style; see styles/styles.css, which
+   also has its section spacing and label line, so the first section, which has no divider,
+   doesn't shift): headings 26px regular maroon. The line between sections is a Divider block,
+   added by authors */
+main .section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))) .default-content-wrapper h2 {
   margin: 0 0 var(--spacing-stack);
   color: var(--color-brand-plum);
 

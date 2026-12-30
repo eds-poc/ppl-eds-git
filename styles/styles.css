@@ -1205,33 +1205,39 @@ main>.section.centered-copy .default-content-wrapper>p:last-child {
   margin-bottom: var(--spacing-campaign-gap);
 }
 
-/* section style divided: the sections of a list page (source Eligible Lounges), use with
-   fixed-width. No section padding (24px above the first, 48px below the last, as the source
-   container); a bold label line 14px, 24px above its buttons and 34px below the buttons before.
-   Here, not in the Divider block's CSS: the first section has no divider, so it would show before
-   these arrive and shift (the headings, only in later sections, stay in divider.css) */
-main>.section.divided {
+/* divided: the sections of a list page (source Eligible Lounges), use with fixed-width. Set as the
+   Divider block's Divided style, the line between two list sections: it marks its own section and
+   the one before (so the first section, above the first line, needs no divider); a section with
+   the older section style divided still counts. In every rule the section is
+   `:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided)))`, so the
+   rule's specificity stays a single class. No section padding (24px above the first, 48px below
+   the last, as the source container); a bold label line 14px, 24px above its buttons and 34px
+   below the buttons before. Here, not in the Divider block's CSS: the first section has no
+   divider, so it would show before these arrive and shift (the headings, only in later sections,
+   stay in divider.css) */
+/* stylelint-disable-next-line no-descending-specificity -- other sections than the divider style's */
+main>.section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))) {
   /* the source list page's single container: 15px at the sides (fixed-width alone doubles it) */
   --fixed-width-padding: var(--spacing-6);
 
   padding-block: 0;
 }
 
-main>.section.divided:first-child {
+main>.section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))):first-child {
   padding-top: var(--spacing-stack);
 }
 
-main>.section.divided:last-child {
+main>.section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))):last-child {
   padding-bottom: var(--spacing-bootstrap-5);
 }
 
-main .section.divided .default-content-wrapper p:has(> strong:only-child) {
+main .section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))) .default-content-wrapper p:has(> strong:only-child) {
   margin-bottom: var(--spacing-stack);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);
 }
 
-main .section.divided .buttons-wrapper+.default-content-wrapper {
+main .section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))) .buttons-wrapper+.default-content-wrapper {
   margin-top: var(--spacing-stack);
 }
 

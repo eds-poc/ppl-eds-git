@@ -504,6 +504,8 @@ async function loadEager(doc) {
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
+    // the first image (usually the page's largest paint, e.g. the offer banner) is fetched first
+    main.querySelector('.section img')?.setAttribute('fetchpriority', 'high');
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }

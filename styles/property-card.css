@@ -15,6 +15,7 @@
   --property-card-chevron: 32px;
   --property-card-dot: 8px;
   --property-card-dot-hit: 28px;
+  --property-card-dot-hit-width: 24px;
   --property-card-feature-icon: 50px;
   --property-card-promo-height: 32px;
   --property-card-tip-width: 220px;
@@ -23,7 +24,6 @@
   --property-card-tag-padding: 6px 12px;
   --property-card-tag-row-gap: 9px;
   --property-card-tag-spacing: 1px;
-  --property-card-dot-gap: 3px;
   --property-card-tip-shadow: 0 4px 16px rgb(0 0 0 / 20%);
   --property-card-more-width: 300px;
   --property-card-more-shadow: 0 6px 15px -6px rgb(0 0 0 / 20%);
@@ -459,11 +459,12 @@
   pointer-events: none;
 }
 
+/* each dot a 24 x 28 tap target (WCAG 2.2 target size), the 8px dot centred in it */
 .property-slider-dot {
   position: relative;
-  width: var(--property-card-dot);
+  width: var(--property-card-dot-hit-width);
   height: var(--property-card-dot-hit);
-  margin: 0 var(--property-card-dot-gap);
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -476,12 +477,12 @@
   content: '';
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 0;
+  inset-inline-start: 50%;
   width: var(--property-card-dot);
   height: var(--property-card-dot);
   border-radius: var(--radius-circle);
   background-color: var(--color-background);
-  translate: 0 -50%;
+  translate: -50% -50%;
 }
 
 .property-slider-dot[aria-current='true'] {

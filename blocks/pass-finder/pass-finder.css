@@ -348,7 +348,7 @@
 
 /* card artwork near the frame's shape: shown whole */
 .pass-finder-media img.pass-finder-image-whole {
-  object-fit: fill;
+  object-fit: contain;
 }
 
 .pass-finder-body {

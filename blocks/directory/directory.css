@@ -100,7 +100,8 @@ main .section.fixed-width>div {
 
 
 
-main .section.divided .default-content-wrapper h2 {
+/* a divided section (the Divider's Divided style, or the older section style; see styles.css) */
+main .section:is(.divided, :where(:has(.divider.divided), :has(+ .section .divider.divided))) .default-content-wrapper h2 {
   font-weight: var(--font-weight-medium);
 }
 
@@ -119,23 +120,11 @@ main > .section:has(.directory):not(:has(~ .section .directory)) {
   margin-bottom: var(--margin-bottom-100);
 }
 
-.divided {
+:is(.divided, :where(.section:has(.divider.divided), .section:has(+ .section .divider.divided))) {
   .title.plum .title-heading {
     font-weight: var(--font-weight-regular);
   }
 
-  /* pill: a compact pill sized to its label */
-  .buttons {
-    a.button.pill,
-    button.button.pill {
-      min-width: 0;
-      font-size: var(--font-size-md);
-    }
-
-    a.button.primary.pill:not(:hover, :focus-visible),
-    button.button.primary.pill:not(:hover, :focus-visible) {
-      border-color: var(--color-brand-plum);
-      background-color: var(--color-brand-plum);
-    }
-  }
+  /* the jump-link pills of these sections are styled in blocks/buttons/buttons.css, which loads
+     with them (this file loads later, with the first directory, so the pills would resize) */
 }

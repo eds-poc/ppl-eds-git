@@ -15,6 +15,8 @@
 // The page is the split one (Booking Steps, Title (back), Promo (card), Checkout): serve the local
 // content (aem up --html-folder content --html-mount / --prefer-plain-html) until it's in DA.
 // Usage: BW_HOST=http://localhost:3000 PLAYWRIGHT=… [AXE_CORE=…] node checkout.test.mjs
+// The checks run one after another in loops, waiting on the page each time (as the other tests)
+/* eslint-disable no-await-in-loop, no-restricted-syntax */
 import { readFileSync } from 'node:fs';
 
 const HOST = process.env.BW_HOST || 'http://localhost:3000';
@@ -39,8 +41,8 @@ const json = (body, status = 200) => ({
  * answers 500), `stored` keeps the cart's data in the tab already.
  */
 async function open({
-  cart = LOUNGE_CART, width = 1440, height = 900, stored = false, path = PATH, html, host = HOST, setup,
-  cartDelay = 0, wait = true,
+  cart = LOUNGE_CART, width = 1440, height = 900, stored = false, path = PATH, html, host = HOST,
+  setup, cartDelay = 0, wait = true,
 } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, userAgent: UA });
   // (the test's own routes and storage, before the page loads)
@@ -366,12 +368,16 @@ for (const width of [375, 576, 768, 992, 1440]) {
   await page.mouse.move(1, 1);
   await page.waitForTimeout(300);
   const L = await page.evaluate(() => {
-    const cs = (sel, pseudo) => { const n = document.querySelector(sel); return n && getComputedStyle(n, pseudo || null); };
+    const cs = (sel, pseudo) => {
+      const n = document.querySelector(sel);
+      return n && getComputedStyle(n, pseudo || null);
+    };
     const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
     const arrow = box('main .title.back .title-back-arrow');
     const range = document.createRange();
     const link = document.querySelector('main .title.back .title-back');
-    range.selectNodeContents([...link.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || link);
+    const text = [...link.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    range.selectNodeContents(text || link);
     const email = document.querySelector('.checkout .form-field[data-key="emailAddress"]');
     const control = email.querySelector('.form-input').getBoundingClientRect();
     const message = email.querySelector('.form-error');
@@ -390,7 +396,11 @@ for (const width of [375, 576, 768, 992, 1440]) {
     };
   });
   const phone = width < 768;
-  check(`${width} look: ${phone ? 25 : width < 992 ? 35 : 50}px under the steps band; the title's text ${phone ? 20 : 23}px after its arrow`, L.stepsAfter === `${phone ? 25 : width < 992 ? 35 : 50}px` && L.titleGap === (phone ? 20 : 23), JSON.stringify([L.stepsAfter, L.titleGap]));
+  // the space under the steps band: 25px on phones, 35px on tablets, 50px from 992px
+  let stepsGap = 50;
+  if (phone) stepsGap = 25;
+  else if (width < 992) stepsGap = 35;
+  check(`${width} look: ${stepsGap}px under the steps band; the title's text ${phone ? 20 : 23}px after its arrow`, L.stepsAfter === `${stepsGap}px` && L.titleGap === (phone ? 20 : 23), JSON.stringify([L.stepsAfter, L.titleGap]));
   check(`${width} look: the dropdown arrow 12px in, 25px of room`, L.select[0] === 'calc(100% - 12px)' && L.select[1] === '25px', JSON.stringify(L.select));
   check(`${width} look: a ticked box filled maroon (no inner ring) with the white check`, L.ticked[0] === 'rgb(83, 14, 42)' && L.ticked[1] === 'none' && L.ticked[2], JSON.stringify(L.ticked));
   check(`${width} look: an invalid field without the red ring, the "!" in it, its message ${phone ? 1 : 4}px under it`, L.invalid[0] === 'none' && L.invalid[1] && L.invalid[2] === (phone ? 1 : 4) && L.invalid[3] === 'Please enter a valid email address', JSON.stringify(L.invalid));
@@ -418,7 +428,9 @@ for (const width of [375, 576, 768, 992, 1440]) {
     serviceResponseCode: 200, salutation: 'Mr', firstName: 'Kai', lastName: 'Chan', userName: 'kai.chan@example.com', phone: '07700 900123', countryPhoneCode: '852', countryName: 'United Kingdom', membershipID: 'ST0001',
   };
   // routes GetProfile (its answer, a status, or a delay) and stores a login before the page loads
-  const member = ({ token = VALID, profile = PROFILE, status = 200, delay = 0 } = {}) => async (page) => {
+  const member = ({
+    token = VALID, profile = PROFILE, status = 200, delay = 0,
+  } = {}) => async (page) => {
     page.profileCalls = 0;
     await page.route(/\/GetProfile/, async (r) => {
       page.profileCalls += 1;
@@ -432,9 +444,17 @@ for (const width of [375, 576, 768, 992, 1440]) {
     const v = (k) => document.querySelector(`.checkout .form-field[data-key="${k}"] .form-input:not(.form-phone-code)`)?.value;
     const code = document.querySelector('.checkout .form-field[data-key="contactNumber"] .form-phone-code');
     return {
-      title: v('title'), first: v('firstName'), last: v('lastName'), email: v('emailAddress'), confirm: v('confirmEmailAddress'), number: v('contactNumber'), country: v('countryOfResidence'),
-      code: code?.selectedOptions[0]?.textContent, dial: document.querySelector('.checkout .checkout-dial')?.textContent,
-      flight: v('arrivalDepartureFlight'), partner: v('partnerId'),
+      title: v('title'),
+      first: v('firstName'),
+      last: v('lastName'),
+      email: v('emailAddress'),
+      confirm: v('confirmEmailAddress'),
+      number: v('contactNumber'),
+      country: v('countryOfResidence'),
+      code: code?.selectedOptions[0]?.textContent,
+      dial: document.querySelector('.checkout .checkout-dial')?.textContent,
+      flight: v('arrivalDepartureFlight'),
+      partner: v('partnerId'),
       locked: [...document.querySelectorAll('.checkout .form-field .form-input')].filter((i) => i.disabled && !i.closest('[hidden]') && !i.matches('select')).map((i) => i.closest('.form-field').dataset.key),
       errors: [...document.querySelectorAll('.checkout .form-field.has-error')].map((n) => n.dataset.key),
     };
@@ -462,7 +482,12 @@ for (const width of [375, 576, 768, 992, 1440]) {
   const lockedLook = await first.evaluate((i) => {
     const cs = getComputedStyle(i);
     return {
-      value: i.value, opacity: cs.opacity, color: cs.color, cursor: cs.cursor, bg: cs.backgroundColor, hover: getComputedStyle(i).cursor,
+      value: i.value,
+      opacity: cs.opacity,
+      color: cs.color,
+      cursor: cs.cursor,
+      bg: cs.backgroundColor,
+      hover: getComputedStyle(i).cursor,
     };
   });
   await first.hover({ force: true });
@@ -503,7 +528,13 @@ for (const width of [375, 576, 768, 992, 1440]) {
   check('member: Payment sends the filled details', sent?.firstName === 'Kai' && sent.emailAddress === 'kai.chan@example.com' && sent.contactNumber === '07700900123' && sent.phoneCountryCode === '+44' && String(sent.countryOfResidence) === '41', JSON.stringify(sent));
   await page.close();
 
-  page = await open({ setup: member({ profile: { ...PROFILE, countryName: 'Canada', countryPhoneCode: '44', salutation: 'ms', phone: '4165550100' } }) });
+  page = await open({
+    setup: member({
+      profile: {
+        ...PROFILE, countryName: 'Canada', countryPhoneCode: '44', salutation: 'ms', phone: '4165550100',
+      },
+    }),
+  });
   await settle(page);
   f = await filled(page);
   check('member: a shared +1 by the country (+1 (CA), not the profile\'s +44), "ms" as Ms.', f.code === '+1 (CA)' && f.dial === '+1' && f.country === '38' && f.title === 'Ms.', JSON.stringify(f));
@@ -581,7 +612,9 @@ for (const width of [375, 576, 768, 992, 1440]) {
     page = await open({ width, height: 900, setup: member() });
     await settle(page);
     f = await filled(page);
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
     check(`${width} member: filled, nothing wider than the screen`, f.first === 'Kai' && f.dial === '+44' && !wide, JSON.stringify([f.first, f.dial, wide]));
     await page.close();
   }
@@ -614,9 +647,10 @@ for (const width of [375, 576, 768, 992, 1440]) {
       }).catch(() => ({ shown: false, text: '', loader: false }));
       loader = s.loader;
       if (s.loader && Date.now() - page.started > 2500) loaderLate = true;
-      if (s.shown) { shownAt = Date.now(); shownText = s.text; }
-      // eslint-disable-next-line no-await-in-loop
-      else await page.waitForTimeout(100);
+      if (s.shown) {
+        shownAt = Date.now();
+        shownText = s.text;
+      } else await page.waitForTimeout(100);
     }
     return {
       shownAt, shownText, loader, loaderLate,
@@ -629,13 +663,20 @@ for (const width of [375, 576, 768, 992, 1440]) {
 
   let page = await open({ stored: true, cartDelay: DELAY, wait: false });
   let w = await watch(page);
-  check('timing, a tab with the cart: the page and its header show before the booking system answers, with the stored summary, no loader', w.shownAt && w.shownAt < answered(page) && /Stored Lounge/.test(w.shownText) && !w.loader, JSON.stringify({ shownAfter: w.shownAt - page.started, answerAfter: DELAY, text: w.shownText.slice(0, 60), loader: w.loader }));
+  check('timing, a tab with the cart: the page and its header show before the booking system answers, with the stored summary, no loader', w.shownAt && w.shownAt < answered(page) && /Stored Lounge/.test(w.shownText) && !w.loader, JSON.stringify({
+    shownAfter: w.shownAt - page.started,
+    answerAfter: DELAY,
+    text: w.shownText.slice(0, 60),
+    loader: w.loader,
+  }));
   await page.waitForTimeout(Math.max(0, DELAY + 1500 - (Date.now() - page.started)));
   let text = await page.locator('.checkout .checkout-summary').innerText();
   check('timing, a tab with the cart: then the booking system\'s summary', /HKD 787\.50/.test(text) && !/Stored Lounge/.test(text), text.replace(/\s+/g, ' ').slice(0, 80));
   await page.close();
 
-  page = await open({ cart: 'fail', stored: true, cartDelay: DELAY, wait: false });
+  page = await open({
+    cart: 'fail', stored: true, cartDelay: DELAY, wait: false,
+  });
   w = await watch(page);
   await page.waitForTimeout(Math.max(0, DELAY + 1500 - (Date.now() - page.started)));
   text = await page.locator('.checkout .checkout-summary').innerText();
@@ -651,7 +692,12 @@ for (const width of [375, 576, 768, 992, 1440]) {
   await until(page, DELAY + 1200);
   const after = await loaderUp(page);
   text = await page.locator('.checkout .checkout-summary').innerText();
-  check('timing, a tab without the cart: the page and its header load before the cart answers, under the loader', w.shownAt && w.shownAt < answered(page) && early && late, JSON.stringify({ shownAfter: w.shownAt - page.started, answerAfter: DELAY, loaderAt2500: early, loaderAt3700: late }));
+  check('timing, a tab without the cart: the page and its header load before the cart answers, under the loader', w.shownAt && w.shownAt < answered(page) && early && late, JSON.stringify({
+    shownAfter: w.shownAt - page.started,
+    answerAfter: DELAY,
+    loaderAt2500: early,
+    loaderAt3700: late,
+  }));
   check('timing, a tab without the cart: once the cart is in, the loader gone and its summary', !after && /HKD 787\.50/.test(text), JSON.stringify({ loaderAfter: after, text: text.replace(/\s+/g, ' ').slice(0, 80) }));
   await page.close();
 
@@ -754,7 +800,8 @@ for (const width of [375, 576, 768, 992, 1440]) {
   await page.close();
 }
 
-// no cart on the live site: the language's homepage (address replaced); on the preview the page stays
+// no cart on the live site: the language's homepage (address replaced); on the preview the page
+// stays
 {
   const LIVE_HOST = 'http://checkout.test';
   const none = await open({ cart: null, host: LIVE_HOST });
@@ -795,9 +842,13 @@ for (const width of [375, 576, 768, 992, 1440]) {
   const fit = await page.evaluate(() => {
     const f = document.querySelector('.checkout .form-field[data-key="contactNumber"]');
     const box = f.querySelector('.checkout-dial-box').getBoundingClientRect();
-    const dial = f.querySelector('.checkout-dial').getBoundingClientRect();
+    const code = f.querySelector('.checkout-dial').getBoundingClientRect();
     const input = f.querySelector('input').getBoundingClientRect();
-    return { box: Math.round(box.width), inside: dial.right <= box.right - 10, after: Math.round(input.left - box.right) };
+    return {
+      box: Math.round(box.width),
+      inside: code.right <= box.right - 10,
+      after: Math.round(input.left - box.right),
+    };
   });
   check('a 3-digit dial code fits: its box wider than +1\'s 55px (about 76px), the code inside it, the number after the line', fit.box >= 74 && fit.box <= 79 && fit.inside && fit.after === 0, JSON.stringify(fit));
   // the promo field: capitals, an empty code, stage's BKNG048
@@ -814,7 +865,8 @@ for (const width of [375, 576, 768, 992, 1440]) {
   await page.close();
 }
 
-// the Arrival / Departure Flight list, as the source's (its 136 airlines, from the Placeholder cell)
+// the Arrival / Departure Flight list, as the source's (its 136 airlines, from the Placeholder
+// cell)
 for (const width of [1440, 375]) {
   const page = await open({ width, height: width < 768 ? 812 : 900 });
   const flight = page.locator(`${field('arrivalDepartureFlight')} input`);
@@ -826,8 +878,17 @@ for (const width of [1440, 375]) {
     const ir = i.getBoundingClientRect();
     const o = shown[0]?.getBoundingClientRect();
     return {
-      open: !l.hidden, expanded: i.getAttribute('aria-expanded'), role: i.getAttribute('role'), count: l.children.length, shown: shown.map((x) => x.textContent), value: i.value,
-      under: Math.round(r.top - ir.bottom), sameWidth: Math.round(r.width) === Math.round(ir.width), height: Math.round(r.height), item: o ? Math.round(o.height) : 0, border: getComputedStyle(l).borderTopStyle + '/' + getComputedStyle(l).borderBottomWidth,
+      open: !l.hidden,
+      expanded: i.getAttribute('aria-expanded'),
+      role: i.getAttribute('role'),
+      count: l.children.length,
+      shown: shown.map((x) => x.textContent),
+      value: i.value,
+      under: Math.round(r.top - ir.bottom),
+      sameWidth: Math.round(r.width) === Math.round(ir.width),
+      height: Math.round(r.height),
+      item: o ? Math.round(o.height) : 0,
+      border: `${getComputedStyle(l).borderTopStyle}/${getComputedStyle(l).borderBottomWidth}`,
     };
   });
   await flight.scrollIntoViewIfNeeded();

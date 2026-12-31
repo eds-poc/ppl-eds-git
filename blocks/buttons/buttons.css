@@ -19,6 +19,22 @@
   margin-bottom: var(--spacing-4);
 }
 
+/* pills in a divided section (the list page's jump links; the section with a Divided Divider, the
+   one before it, or with the older section style divided, see styles.css): a compact plum pill
+   sized to its label. Here, not in directory.css: that loads later, with the first directory, and
+   the pills would resize and reflow when it arrives (layout shift) */
+:is(.divided, :where(.section:has(.divider.divided), .section:has(+ .section .divider.divided))) .buttons a.button.pill,
+:is(.divided, :where(.section:has(.divider.divided), .section:has(+ .section .divider.divided))) .buttons button.button.pill {
+  min-width: 0;
+  font-size: var(--font-size-md);
+}
+
+:is(.divided, :where(.section:has(.divider.divided), .section:has(+ .section .divider.divided))) .buttons a.button.primary.pill:not(:hover, :focus-visible),
+:is(.divided, :where(.section:has(.divider.divided), .section:has(+ .section .divider.divided))) .buttons button.button.primary.pill:not(:hover, :focus-visible) {
+  border-color: var(--color-brand-plum);
+  background-color: var(--color-brand-plum);
+}
+
 .buttons > .button-wrapper:has(.full-width) {
   flex-basis: 100%;
 }

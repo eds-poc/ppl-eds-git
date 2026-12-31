@@ -251,6 +251,51 @@ function injectStyles(styles) {
   });
 }
 
+// what the keyboard can reach (Tab)
+const FOCUSABLE = 'a[href], area[href], button, input, select, textarea, iframe, summary, '
+  + '[tabindex], [contenteditable]:not([contenteditable="false"]), audio[controls], video[controls]';
+
+/**
+ * Keeps what the embedded HTML hides from screen readers (`aria-hidden="true"`) out of the
+ * keyboard's reach too, now and as its scripts add or change content (e.g. carousel dots built
+ * in a hidden container). A control screen readers can't see but Tab can reach is an
+ * accessibility error (Lighthouse "aria-hidden elements contain focusable descendents"). Mouse
+ * clicks are unchanged; a control that is shown to screen readers again gets its tab stop back.
+ * @param {Element} block
+ */
+function keepHiddenOutOfTabOrder(block) {
+  const sync = () => {
+    block.querySelectorAll('[data-embed-tabindex]').forEach((node) => {
+      if (node.closest('[aria-hidden="true"]')) return;
+      const kept = node.dataset.embedTabindex;
+      if (kept) node.setAttribute('tabindex', kept);
+      else node.removeAttribute('tabindex');
+      delete node.dataset.embedTabindex;
+    });
+    block.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => {
+      [hidden, ...hidden.querySelectorAll(FOCUSABLE)].forEach((node) => {
+        if (!node.matches(FOCUSABLE) || node.hasAttribute('data-embed-tabindex')
+          || node.getAttribute('tabindex') === '-1') return;
+        node.dataset.embedTabindex = node.getAttribute('tabindex') || '';
+        node.setAttribute('tabindex', '-1');
+      });
+    });
+  };
+  sync();
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    // once per batch of changes (a script building a carousel changes many nodes at once)
+    queueMicrotask(() => {
+      queued = false;
+      sync();
+    });
+  }).observe(block, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden'],
+  });
+}
+
 /**
  * Decorates the embed code block: scripts and styles go to the document head, HTML stays
  * where the block is. A block without HTML takes no space on the page.
@@ -272,6 +317,7 @@ export default function decorate(block) {
   injectStyles(items.filter((item) => item.type === 'style'));
   block.replaceChildren(...content);
   if (!content.length) (block.closest('.embed-code-wrapper') || block).hidden = true;
+  else keepHiddenOutOfTabOrder(block);
 
   // not awaited: slow third-party scripts don't hold up the page
   injectScripts(items.filter((item) => item.type === 'script'));

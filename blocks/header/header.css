@@ -1369,7 +1369,7 @@ header .header-cart-dropdown p {
   background-color: var(--color-background);
 }
 
-.cookie-consent > div > p {
+.cookie-consent div p {
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);

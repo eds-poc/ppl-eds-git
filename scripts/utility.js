@@ -118,6 +118,44 @@ export async function readProfile(token) {
 }
 
 /**
+ * The SHA-256 of a text, as lowercase hex.
+ * @param {string} text
+ * @returns {Promise<string>}
+ */
+export async function sha256(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Reads the member's profile (GetProfile) with a token and keeps their details for it: called on
+ * login. Gives up after PROFILE_TIMEOUT_MS; nothing is kept when the profile can't be read.
+ * @param {string} token A valid login token
+ * @returns {Promise<object|null>} the kept details, or null
+ */
+export async function storeMember(token) {
+  const profile = await readProfile(token);
+  if (!profile) return null;
+  try {
+    const email = normalizeEmail(profile.userName);
+    const phone = normalizePhone(profile.countryPhoneCode, profile.phone);
+    const points = Number(profile.points);
+    const member = {
+      stMemberId: profile.membershipID ? String(profile.membershipID) : '',
+      currentPoints: profile.points === null || profile.points === undefined
+        || Number.isNaN(points) ? undefined : points,
+      hashedEmail: email ? await sha256(email) : '',
+      hashedPhone: phone ? await sha256(phone) : '',
+    };
+    localStorage.setItem(MEMBER_KEY, JSON.stringify({ key: tokenKey(token), member }));
+    return member;
+  } catch {
+    // the hashing or the storage failed (e.g. storage blocked)
+    return null;
+  }
+}
+
+/**
  * Whether the page is open on the AEM author instance (author-p<program>-e<env>.adobeaemcloud.com),
  * directly or in Universal Editor. Authors edit the page there, so pages that send visitors away
  * (no cart, members only, a partner's login) stay put.
@@ -186,44 +224,6 @@ export function daysUntil(date, timeZone) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date());
   const dayMs = 24 * 60 * 60 * 1000;
   return Math.round((Date.parse(date) - Date.parse(today)) / dayMs);
-}
-
-/**
- * The SHA-256 of a text, as lowercase hex.
- * @param {string} text
- * @returns {Promise<string>}
- */
-export async function sha256(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Reads the member's profile (GetProfile) with a token and keeps their details for it: called on
- * login. Gives up after PROFILE_TIMEOUT_MS; nothing is kept when the profile can't be read.
- * @param {string} token A valid login token
- * @returns {Promise<object|null>} the kept details, or null
- */
-export async function storeMember(token) {
-  const profile = await readProfile(token);
-  if (!profile) return null;
-  try {
-    const email = normalizeEmail(profile.userName);
-    const phone = normalizePhone(profile.countryPhoneCode, profile.phone);
-    const points = Number(profile.points);
-    const member = {
-      stMemberId: profile.membershipID ? String(profile.membershipID) : '',
-      currentPoints: profile.points === null || profile.points === undefined
-        || Number.isNaN(points) ? undefined : points,
-      hashedEmail: email ? await sha256(email) : '',
-      hashedPhone: phone ? await sha256(phone) : '',
-    };
-    localStorage.setItem(MEMBER_KEY, JSON.stringify({ key: tokenKey(token), member }));
-    return member;
-  } catch {
-    // the hashing or the storage failed (e.g. storage blocked)
-    return null;
-  }
 }
 
 // the months as the GA4 events write a date (see toCheckInDate)

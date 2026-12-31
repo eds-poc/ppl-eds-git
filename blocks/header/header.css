@@ -200,19 +200,26 @@ header .header-utilities {
   align-items: center;
 }
 
+/* each icon is a 24 x 24 tap target (WCAG 2.2 target size), its glyph centred in it; the margins
+   are the source's 8px gaps less the extra target around the glyphs, so the icons stay in place */
 header .header-utility:is(:any-link, button) {
   position: relative;
   display: inline-flex;
-  margin: 0 0 0 var(--spacing-3);
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0 0 0 5px;
   color: var(--header-maroon);
   font-size: var(--font-size-md);
   line-height: 1;
   text-decoration: none;
 }
 
-/* the first icon (right-most, the user icon) is 14px on phones, 8px from the menu button */
+/* the first icon (right-most, the user icon) is 14px on phones, 8px from the menu button, its
+   target right against the next icon's */
 header .header-utility:first-child {
-  margin-right: var(--spacing-3);
+  margin: 0 1px 0 0;
   font-size: var(--font-size-sm);
 }
 
@@ -816,7 +823,9 @@ header .header-cart-dropdown p {
     margin-right: var(--spacing-3);
   }
 
+  /* the 16px user icon, 8px from the menu button: 3px past its 24px target */
   header .header-utility:first-child {
+    margin-right: 3px;
     font-size: var(--font-size-md);
   }
 
@@ -1202,9 +1211,13 @@ header .header-cart-dropdown p {
     vertical-align: middle;
   }
 
+  /* the desktop icons keep the source's size: their padding and gaps already space them out
+     enough for the target size rule */
   header .header-utility:is(:any-link, button),
   header .header-utility.is-in-menu-footer {
     display: inline-block;
+    min-width: 0;
+    min-height: 0;
     margin: 0;
     padding: 0 var(--spacing-2);
     color: var(--header-link-color);

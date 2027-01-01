@@ -47,8 +47,8 @@ Content Fragments  ──sync──▶  /data/find-locations-<lang> sheet  ─�
 
 Each location is **one fragment** in its **region's tree**. Its form has a **Details** tab for the
 shared values and **one tab per language**:
-**Details · English (en-uk) · Chinese - Simplified (zh-cn) · Chinese - Traditional (zh-hk) ·
-Japanese (ja-jp) · Portuguese - Brazil (pt-br)**.
+**Details · en-uk · zh-cn · zh-hk · ja-jp · pt-br** (each language's `tab` in `languages.json`;
+its `languageName`, e.g. "Japanese (ja-jp)", is used in the Show switch's note).
 
 ```
 /content/dam/ppl-eds/find/            linked to the models in /conf/ppl-eds-git (cq:conf)

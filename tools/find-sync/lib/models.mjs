@@ -133,7 +133,8 @@ export function locationModels(settings) {
         name: fieldName(SHOW_FIELD, suffix),
         label: 'Show in this language',
         defaultValue: true,
-        description: `Off hides this item and everything under it in ${language.tab} only.`,
+        // (the tab is the short site code; the note names the language in full)
+        description: `Off hides this item and everything under it in ${language.languageName || language.tab} only.`,
       };
       tabs.push({ node: `tab-${language.site}`, label: language.tab, before: show.name });
       languageFields.push(show);

@@ -112,27 +112,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English (en-uk)",
+          "label": "en-uk",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "Chinese - Simplified (zh-cn)",
+          "label": "zh-cn",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "Chinese - Traditional (zh-hk)",
+          "label": "zh-hk",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "Japanese (ja-jp)",
+          "label": "ja-jp",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Portuguese - Brazil (pt-br)",
+          "label": "pt-br",
           "before": "show_pt_br"
         }
       ]
@@ -247,27 +247,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English (en-uk)",
+          "label": "en-uk",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "Chinese - Simplified (zh-cn)",
+          "label": "zh-cn",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "Chinese - Traditional (zh-hk)",
+          "label": "zh-hk",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "Japanese (ja-jp)",
+          "label": "ja-jp",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Portuguese - Brazil (pt-br)",
+          "label": "pt-br",
           "before": "show_pt_br"
         }
       ]
@@ -480,27 +480,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English (en-uk)",
+          "label": "en-uk",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "Chinese - Simplified (zh-cn)",
+          "label": "zh-cn",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "Chinese - Traditional (zh-hk)",
+          "label": "zh-hk",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "Japanese (ja-jp)",
+          "label": "ja-jp",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Portuguese - Brazil (pt-br)",
+          "label": "pt-br",
           "before": "show_pt_br"
         }
       ]
@@ -691,27 +691,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English (en-uk)",
+          "label": "en-uk",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "Chinese - Simplified (zh-cn)",
+          "label": "zh-cn",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "Chinese - Traditional (zh-hk)",
+          "label": "zh-hk",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "Japanese (ja-jp)",
+          "label": "ja-jp",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Portuguese - Brazil (pt-br)",
+          "label": "pt-br",
           "before": "show_pt_br"
         }
       ]
@@ -931,27 +931,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English (en-uk)",
+          "label": "en-uk",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "Chinese - Simplified (zh-cn)",
+          "label": "zh-cn",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "Chinese - Traditional (zh-hk)",
+          "label": "zh-hk",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "Japanese (ja-jp)",
+          "label": "ja-jp",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Portuguese - Brazil (pt-br)",
+          "label": "pt-br",
           "before": "show_pt_br"
         }
       ]

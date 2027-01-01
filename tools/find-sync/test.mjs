@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildSheets, COLUMNS, diffRows, PAGE_TYPES, UNSHOWN_COLUMNS,
+  buildSheets, COLUMNS, diffRows, PAGE_TYPES, schemaMembers, UNSHOWN_COLUMNS,
 } from './lib/build.mjs';
 import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
 import { fieldName } from './lib/models.mjs';
@@ -448,6 +448,37 @@ await test('sheets: the SEO image path (empty when none is picked), headings and
   // a picked image is a page change: that page is published again
   const changed = diffRows(build().sheets.get('en-uk'), build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: image }))).sheets.get('en-uk'));
   assert.deepEqual(changed.publish, [city(en).path]);
+});
+
+await test('sheets: the JSON-LD text (schema), escaped for JSON, and unsafe SEO image paths', () => {
+  // quotes, backslash, a script end, Chinese; an empty description is left out
+  const members = schemaMembers({
+    title: 'Beijing (PEK/PKX) "Best" | A & B </script>', description: '', heading: 'Lounges in 北京 \\ x',
+  });
+  assert.ok(!members.includes('<'), 'no < in the JSON text');
+  assert.ok(members.endsWith(','));
+  const parsed = JSON.parse(`{${members}"url":"u"}`);
+  assert.deepEqual(parsed, {
+    name: 'Beijing (PEK/PKX) "Best" | A & B </script>', headline: 'Lounges in 北京 \\ x', url: 'u',
+  });
+  // every page row has it and it parses; regions and countries have none
+  const result = build();
+  sites.forEach((site) => result.sheets.get(site).forEach((r) => {
+    if (!PAGE_TYPES.includes(r.type)) {
+      assert.equal(r.schema, '', r.path);
+      return;
+    }
+    const json = JSON.parse(`{${r.schema}"url":"u"}`);
+    assert.equal(json.name, r.title, r.path);
+    assert.equal(json.headline, r.heading, r.path);
+  }));
+  // an SEO image with a space: reported once (not per language), and the page uses the default
+  const bad = '/content/dam/ppl-eds/metadata/beijing city.jpg';
+  const withBad = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: bad })));
+  assert.equal(withBad.report.problems.filter((p) => p.includes(bad)).length, 1);
+  assert.ok(sites.every((site) => withBad.sheets.get(site).every((r) => r.image === '')));
+  const good = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: '/content/dam/ppl-eds/metadata/beijing_city-1.jpg' })));
+  assert.deepEqual(good.report.problems, []);
 });
 
 await test('import read-back: fragment ids (which a CSV has none of) are not a difference', async () => {

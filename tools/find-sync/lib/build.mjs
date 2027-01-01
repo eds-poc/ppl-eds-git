@@ -18,7 +18,7 @@ export const PAGE_TYPES = ['city', 'airport', 'lounge'];
 // the sheet's columns, in order
 export const COLUMNS = [
   'type', 'path', 'parent', 'name', 'code', 'iataCode', 'cityCode', 'propertyCode', 'icon',
-  'title', 'description', 'keywords', 'heading', 'image', 'order', 'id',
+  'title', 'description', 'keywords', 'heading', 'image', 'schema', 'order', 'id',
 ];
 // columns no page shows: a change to them alone doesn't republish a page (`id`: the fragment's
 // ID, the name of its location tag, for the Property Filter block)
@@ -31,6 +31,9 @@ const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(va
 // the page image on city, airport and lounge pages (the SEO image's DAM path; empty: the find
 // template's default image)
 export const IMAGE_FIELD = 'seoImage';
+// an SEO image path the find template can write as it is (in a URL and in JSON): no spaces,
+// quotes, backslashes or angle brackets
+const SAFE_IMAGE = /^\/content\/dam\/[^\s"\\<>]+$/;
 // a lounge's page title without an SEO title (the language's loungeTitle, else this)
 const LOUNGE_TITLE = '{name} | Plaza Premium Lounge';
 
@@ -189,17 +192,34 @@ function fill(pattern, name) {
 }
 
 /**
+ * The text part of a find page's JSON-LD (schema.org WebPage): name, description and headline as
+ * JSON members, each followed by a comma, for the find template to put between its own `{` and
+ * its url and image (the template's escaping is for HTML, so the JSON is escaped here; `<` too,
+ * so no text can close the script). Empty values are left out.
+ * @param {{title: string, description: string, heading: string}} row
+ * @returns {string} e.g. `"name":"…","headline":"…",`
+ */
+export function schemaMembers(row) {
+  return [['name', row.title], ['description', row.description], ['headline', row.heading]]
+    .filter(([, value]) => text(value))
+    .map(([key, value]) => `"${key}":${JSON.stringify(text(value)).replace(/</g, '\\u003c')},`)
+    .join('');
+}
+
+/**
  * One language's rows: every item shown in that language, top down, regions first.
  * @param {Object[]} roots From buildTree
  * @param {{site: string, fields?: string, missing?: string, cityTitle?: string,
  *   airportTitle?: string, loungeTitle?: string}} language English has no `fields` suffix
  * @param {string} [findFolder] The address folder, `find`
- * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[]}}
+ * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[],
+ *   badImages: string[]}} badImages: SEO images left out (see SAFE_IMAGE)
  */
 export function languageRows(roots, language, findFolder = 'find') {
   const rows = [];
   const hidden = [];
   const fallbacks = [];
+  const badImages = [];
   const visit = (item, parentRow, parentPath, cityCode) => {
     const { fields } = item.fragment;
     const path = `${parentPath}/${urlPart(item)}`;
@@ -242,6 +262,7 @@ export function languageRows(roots, language, findFolder = 'find') {
       heading: name,
       // the picked SEO image only: the template has the default
       image: PAGE_TYPES.includes(item.level) ? text(fields[IMAGE_FIELD]) : '',
+      schema: '',
       order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
       id: text(item.fragment.id).toLowerCase(),
     };
@@ -260,12 +281,20 @@ export function languageRows(roots, language, findFolder = 'find') {
       row.heading = text(lang.displayName) || text(lang.seoTitle).replace(/\s+\|[^|]*$/, '') || name;
       row.title = row.title || fill(language.loungeTitle || LOUNGE_TITLE, row.heading);
     } else row.heading = '';
+    // an image path the template can't write as it is: left out (the page gets the default)
+    if (row.image && !SAFE_IMAGE.test(row.image)) {
+      badImages.push(`${item.key}: SEO image "${row.image}" has a space, quote, backslash or angle bracket; the default image is used. Rename the image (or pick another) and publish the fragment`);
+      row.image = '';
+    }
+    if (PAGE_TYPES.includes(item.level)) row.schema = schemaMembers(row);
     rows.push(row);
     item.children.forEach((child) => visit(child, row, path, ownCity));
   };
   const top = `/${language.site}/${findFolder}`;
   roots.forEach((root) => visit(root, null, top, ''));
-  return { rows, hidden, fallbacks };
+  return {
+    rows, hidden, fallbacks, badImages,
+  };
 }
 
 /**
@@ -312,6 +341,8 @@ export function buildSheets(fragments, settings) {
   };
   settings.languages.forEach((language) => {
     const result = languageRows(roots, language, settings.findFolder);
+    // (the same image is in every language: reported once)
+    result.badImages.forEach((p) => { if (!problems.includes(p)) problems.push(p); });
     sheets.set(language.site, result.rows);
     report.languages[language.site] = {
       rows: result.rows.length,

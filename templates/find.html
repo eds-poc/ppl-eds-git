@@ -8,18 +8,23 @@
   metadata block in the body would stay on the page as text, since JSON2HTML pages are markup.
 
   Social tags (as the live site's): og:/twitter: title, description and heading from the row;
-  og:url and twitter:site on the production domain, www.plazapremiumlounge.com (written out in 4
-  places below). No tag is written with empty content.
+  og:url and twitter:site on the production domain, www.plazapremiumlounge.com (written out in 6
+  places below, the JSON-LD's 2 included). No tag is written with empty content.
 
   The page image: the row's `image` (the fragment's SEO image, a DAM path), else the default image
-  /content/dam/ppl-eds/metadata/meta_image_default.jpg (in the 2 tags of the "no image" section:
-  change it there, then republish the pages). No template tags in this comment: they would run.
+  /content/dam/ppl-eds/metadata/meta_image_default.jpg (in the 3 "no image" sections, the
+  JSON-LD's included: change it there, then republish the pages). No template tags in this
+  comment: they would run.
   The default image must be published on Edge Delivery (once, by hand; the sync doesn't).
   `image` is the Edge Delivery page image: preview downloads it, so it must be an address that
   answers now, the site's published DAM copy (the sync previews and publishes each SEO image in
   use). Edge Delivery then writes og:image, og:image:secure_url and twitter:image on the page's
-  own domain. twitter:image:src is text, on the production domain. itemprop tags can't come from here (Edge Delivery drops them): the
-  page's script adds them from these tags (scripts.js addFindSchemaTags).
+  own domain. twitter:image:src is text, on the production domain.
+
+  Schema.org (the live site has itemprop tags, which Edge Delivery drops from a template head):
+  one JSON-LD WebPage instead. The row's `schema` holds its name, description and headline,
+  already escaped for JSON by the sync; url and image are written here. The triple-brace values
+  are not HTML-escaped (that would spoil the JSON): the sync only allows safe image paths.
 -->
 <html>
   <head>
@@ -43,6 +48,7 @@
     {{#keywords}}<meta name="keywords" content="{{keywords}}">{{/keywords}}
     {{#propertyCode}}<meta name="property-code" content="{{propertyCode}}">{{/propertyCode}}
     <meta name="find-type" content="{{type}}">
+    {{#schema}}<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage",{{{schema}}}"url":"https://www.plazapremiumlounge.com{{{path}}}","image":"https://www.plazapremiumlounge.com{{#image}}{{{image}}}{{/image}}{{^image}}/content/dam/ppl-eds/metadata/meta_image_default.jpg{{/image}}"}</script>{{/schema}}
   </head>
   <body>
     <header></header>

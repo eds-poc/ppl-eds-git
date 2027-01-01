@@ -297,7 +297,8 @@ folder on Author, like `/data/area-of-service`), with one row per item shown in 
 | `icon` | City badge: `railway-lounge` or `airport-dining` |
 | `title`, `description`, `keywords` | SEO text (cities, airports and lounges fall back to `cityTitle` / `airportTitle` / `loungeTitle`) |
 | `heading` | The page heading for `og:heading`: a city's `cityTitle` wording ("Lounges in Beijing"), an airport's `airportTitle` (its name), a lounge's name in this language |
-| `image` | The SEO image's DAM path; **empty when none is picked** (the template then uses the default image) |
+| `image` | The SEO image's DAM path; **empty when none is picked** (the template then uses the default image). A path with a space, quote, backslash or angle bracket is left out and reported (the template writes it into a URL and JSON as it is) |
+| `schema` | Pages only: the text of the page's JSON-LD, `"name":…,"description":…,"headline":…,` (the title, description and heading, escaped for JSON; empty ones left out). The template adds the rest |
 | `order` | From the Details tab |
 | `id` | The fragment's ID (lower case): the name of its location tag. No page shows it, so a change to it alone republishes no page |
 
@@ -444,21 +445,21 @@ As on the live site, every find page has these in its head:
 | `twitter:card` | `summary_large_image` |
 | `og:image`, `og:image:secure_url`, `twitter:image` | The SEO image, else the default image, on the page's own domain (Edge Delivery writes them from the template's `image` tag) |
 | `twitter:image:src` | The same image on `https://www.plazapremiumlounge.com` |
-| `itemprop` `name`, `description`, `heading`, `image` | Copied from the `og:` tags in the browser (`scripts/scripts.js`): Edge Delivery drops `itemprop` tags from a template's head |
+| JSON-LD (`<script type="application/ld+json">`) | A schema.org `WebPage`: `name`, `description`, `headline` from the row's `schema`; `url` and `image` (the SEO image, else the default) on `https://www.plazapremiumlounge.com`, written by the template. In place of the live site's `itemprop` tags, which Edge Delivery drops from a template's head (the `heading` there is `headline` in schema.org) |
 
 A tag whose value is empty is left out.
 
 - **The default image** is `/content/dam/ppl-eds/metadata/meta_image_default.jpg`, written in the
-  template's two "no image" tags, and nowhere else. It must be published on Edge Delivery once,
-  by hand (the sync doesn't publish it). To change it: publish the new image, change those two
-  lines, then sync with `--all`.
+  template's three "no image" sections (the two image tags and the JSON-LD), and nowhere else.
+  It must be published on Edge Delivery once, by hand (the sync doesn't publish it). To change
+  it: publish the new image, change those three places, then sync with `--all`.
 - **Why `image` and not `og:image`:** on preview, Edge Delivery downloads the page image and
   serves it from the site itself, so its address has to answer at preview time. The template
   gives the ppl-eds site's published copy (`https://main--ppl-eds--…aem.live/content/dam/…`).
   The sync publishes each SEO image in use on its site before the pages, so
   run the ppl-eds site's sync first when a new image is picked (ppl-eds-git's pages use ppl-eds's
-  copy). The production domain in `og:url`, `twitter:site` and `twitter:image:src` is written
-  out in the template: it answers once the domain points at Edge Delivery. At go-live, the page
+  copy). The production domain in `og:url`, `twitter:site`, `twitter:image:src` and the
+  JSON-LD's `url` and `image` is written out in the template: it answers once the domain points at Edge Delivery. At go-live, the page
   image host can move to the production domain too (the two `image` tags).
 - **Lounges:** the SEO title, else the lounge's name + " | Plaza Premium Lounge", so `og:title`
   is set (Property Detail then leaves the title as it is, and doesn't replace the page image

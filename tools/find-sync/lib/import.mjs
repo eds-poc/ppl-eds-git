@@ -4,7 +4,7 @@
  * folders) and the fragments are created, overwritten or deleted to match. No network.
  */
 import { fragmentValues, seedRequests, titleOf } from './seed.mjs';
-import { fragmentsToItems } from './csv.mjs';
+import { fragmentsToItems, keepFields } from './csv.mjs';
 
 // a field value as text, to compare a fragment with a CSV row
 const asText = (v) => (v === undefined || v === null ? '' : String(v).trim());
@@ -19,7 +19,7 @@ const apiValues = (value) => (isEmpty(value) ? [] : [value]);
 
 /**
  * What an import of CSV items would do to the fragments on Author.
- * @param {Object[]} items Seed items from the CSV (csvToItems)
+ * @param {Object[]} csvItems Seed items from the CSV (csvToItems)
  * @param {Object[]} fragments The fragments on Author (with id, title and status)
  * @param {Object} settings languages.json
  * @param {Object<string, {id: string, fields: Object[]}>} models By level: id and field
@@ -29,9 +29,11 @@ const apiValues = (value) => (isEmpty(value) ? [] : [value]);
  *   create: Sites API bodies (seed.mjs seedRequests); update: {fragment, item, body, changes,
  *   emptied}; remove: fragments
  */
-export function importPlan(items, fragments, settings, models) {
+export function importPlan(csvItems, fragments, settings, models) {
   const errors = [];
   const current = fragmentsToItems(fragments, settings);
+  // a column the CSV hasn't got (e.g. seo image): its field stays as it is
+  const items = keepFields(csvItems, current);
   const byKey = new Map();
   current.forEach((item) => {
     if (byKey.has(item.key)) {

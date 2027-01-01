@@ -481,6 +481,24 @@ function installCart() {
 }
 
 /**
+ * A find page (city, airport, lounge; `find-type` in its head): the schema.org itemprop tags
+ * (name, description, heading, image), as the live site's, copied from the page's og: tags.
+ * Edge Delivery drops itemprop tags from the find template's head, so they're added here.
+ */
+function addFindSchemaTags() {
+  if (!getMetadata('find-type')) return;
+  [['name', 'og:title'], ['description', 'og:description'], ['heading', 'og:heading'], ['image', 'og:image']]
+    .forEach(([prop, from]) => {
+      const value = getMetadata(from);
+      if (!value || document.head.querySelector(`meta[itemprop="${prop}"]`)) return;
+      const meta = document.createElement('meta');
+      meta.setAttribute('itemprop', prop);
+      meta.content = value;
+      document.head.append(meta);
+    });
+}
+
+/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
@@ -496,6 +514,7 @@ async function loadEager(doc) {
   });
   // the page language: page metadata `language`, else the site folder (e.g. /zh-cn/ → zh-CN)
   document.documentElement.lang = getLanguage();
+  addFindSchemaTags();
   decorateTemplateAndTheme();
   installModalLinks();
   // YouTube, Vimeo and video file links play in the video popup, wherever they are authored

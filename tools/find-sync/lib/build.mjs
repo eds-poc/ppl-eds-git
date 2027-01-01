@@ -18,7 +18,7 @@ export const PAGE_TYPES = ['city', 'airport', 'lounge'];
 // the sheet's columns, in order
 export const COLUMNS = [
   'type', 'path', 'parent', 'name', 'code', 'iataCode', 'cityCode', 'propertyCode', 'icon',
-  'title', 'description', 'keywords', 'order', 'id',
+  'title', 'description', 'keywords', 'heading', 'image', 'order', 'id',
 ];
 // columns no page shows: a change to them alone doesn't republish a page (`id`: the fragment's
 // ID, the name of its location tag, for the Property Filter block)
@@ -27,6 +27,15 @@ const dirname = (path) => path.slice(0, path.lastIndexOf('/')) || '';
 const basename = (path) => path.slice(path.lastIndexOf('/') + 1);
 const text = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(value ?? '').trim());
+
+// the page image on city, airport and lounge pages (the SEO image's DAM path; empty: the find
+// template's default image)
+export const IMAGE_FIELD = 'seoImage';
+// the page image when a location has no SEO image: as in templates/find.html (the template
+// writes it; the sync only makes sure it is published)
+export const DEFAULT_IMAGE = '/content/dam/ppl-eds/metadata/meta_image_default.jpg';
+// a lounge's page title without an SEO title (the language's loungeTitle, else this)
+const LOUNGE_TITLE = '{name} | Plaza Premium Lounge';
 
 /**
  * A URL part: lower case, letters and digits joined by dashes.
@@ -186,7 +195,7 @@ function fill(pattern, name) {
  * One language's rows: every item shown in that language, top down, regions first.
  * @param {Object[]} roots From buildTree
  * @param {{site: string, fields?: string, missing?: string, cityTitle?: string,
- *   airportTitle?: string}} language English has no `fields` suffix
+ *   airportTitle?: string, loungeTitle?: string}} language English has no `fields` suffix
  * @param {string} [findFolder] The address folder, `find`
  * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[]}}
  */
@@ -231,6 +240,11 @@ export function languageRows(roots, language, findFolder = 'find') {
       title: own('seoTitle'),
       description: own('seoDescription'),
       keywords: item.level === 'lounge' ? own('seoKeywords') : '',
+      // the page's heading (og:heading): as the page's built title (city: "Lounges in {name}"),
+      // else the name
+      heading: name,
+      // the picked SEO image only: the template has the default
+      image: PAGE_TYPES.includes(item.level) ? text(fields[IMAGE_FIELD]) : '',
       order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
       id: text(item.fragment.id).toLowerCase(),
     };
@@ -238,11 +252,17 @@ export function languageRows(roots, language, findFolder = 'find') {
     if (item.level === 'city') {
       ownCity = text(fields.cityCode).toUpperCase();
       row.cityCode = ownCity;
-      row.title = row.title || fill(language.cityTitle, name);
+      row.heading = fill(language.cityTitle, name) || name;
+      row.title = row.title || row.heading;
     } else if (item.level === 'airport') {
       row.cityCode = cityCode;
-      row.title = row.title || fill(language.airportTitle, name);
-    }
+      row.heading = fill(language.airportTitle, name) || name;
+      row.title = row.title || row.heading;
+    } else if (item.level === 'lounge') {
+      // this language's own name when it has one (the sheet's name falls back to English)
+      row.heading = text(lang.displayName) || text(lang.seoTitle).replace(/\s+\|[^|]*$/, '') || name;
+      row.title = row.title || fill(language.loungeTitle || LOUNGE_TITLE, row.heading);
+    } else row.heading = '';
     rows.push(row);
     item.children.forEach((child) => visit(child, row, path, ownCity));
   };
@@ -304,6 +324,25 @@ export function buildSheets(fragments, settings) {
     };
   });
   return { sheets, report, roots };
+}
+
+/**
+ * The page images to check before the pages are published: each SEO image in use and the
+ * default image. A page's preview downloads its image from the live site (templates/find.html),
+ * so they must be live first. An image already in a published sheet was published then; `all`
+ * checks them all (e.g. after an image file was replaced).
+ * @param {{rows: Object[], before: Object[]}[]} plans Per language: the new and published rows
+ * @param {boolean} [all]
+ * @returns {{used: string[], check: string[]}}
+ */
+export function pageImages(plans, all = false) {
+  const used = new Set([DEFAULT_IMAGE]);
+  const known = new Set();
+  plans.forEach(({ rows, before }) => {
+    rows.forEach((r) => { if (text(r.image)) used.add(text(r.image)); });
+    before.forEach((r) => { if (text(r.image)) known.add(text(r.image)); });
+  });
+  return { used: [...used], check: [...used].filter((image) => all || !known.has(image)) };
 }
 
 /**

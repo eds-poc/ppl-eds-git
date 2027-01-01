@@ -12,6 +12,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": "2"
  },
  {
@@ -27,6 +29,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": ""
  },
  {
@@ -42,6 +46,8 @@
   "title": "釜山（PUS） | Plaza Premium Lounge",
   "description": "釜山（PUS）",
   "keywords": "",
+  "heading": "釜山 (PUS)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -57,6 +63,8 @@
   "title": "金海国際空港（PUS） | Plaza Premium Lounge",
   "description": "金海国際空港（PUS）",
   "keywords": "",
+  "heading": "金海国際空港（PUS）",
+  "image": "",
   "order": ""
  },
  {
@@ -72,6 +80,8 @@
   "title": "N Skyhub Lounge（国際線出発、国際線ターミナル） | Plaza Premium Lounge",
   "description": "N Skyhub Lounge（国際線出発、国際線ターミナル）",
   "keywords": "",
+  "heading": "N Skyhub Lounge（国際線出発、国際線ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -87,6 +97,8 @@
   "title": "Skyhub Lounge（国際線出発、国際線ターミナル） | Plaza Premium Lounge",
   "description": "Skyhub Lounge（国際線出発、国際線ターミナル）",
   "keywords": "",
+  "heading": "Skyhub Lounge（国際線出発、国際線ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -102,6 +114,8 @@
   "title": "ソウル（ICN/GMP）（GMP） | Plaza Premium Lounge",
   "description": "ソウル（ICN/GMP）",
   "keywords": "",
+  "heading": "ソウル (ICN/GMP)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -117,6 +131,8 @@
   "title": "金浦国際空港（GMP） | Plaza Premium Lounge",
   "description": "金浦国際空港（GMP）",
   "keywords": "",
+  "heading": "金浦国際空港（GMP）",
+  "image": "",
   "order": ""
  },
  {
@@ -132,6 +148,8 @@
   "title": "Sky Hub Lounge Premium（国際線出発） | Plaza Premium Lounge",
   "description": "Sky Hub Lounge Premium",
   "keywords": "",
+  "heading": "Sky Hub Lounge Premium（国際線出発）",
+  "image": "",
   "order": ""
  },
  {
@@ -147,6 +165,8 @@
   "title": "Skyhub Lounge（国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "Skyhub Lounge（国際線出発、第1ターミナル）",
   "keywords": "",
+  "heading": "Skyhub Lounge（国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -162,6 +182,8 @@
   "title": "仁川国際空港（ICN） | Plaza Premium Lounge",
   "description": "仁川国際空港（ICN）",
   "keywords": "",
+  "heading": "仁川国際空港（ICN）",
+  "image": "",
   "order": ""
  },
  {
@@ -177,6 +199,8 @@
   "title": "Matina Lounge（東ウィング、国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "Matina Lounge（東ウィング、国際線出発、第1ターミナル）",
   "keywords": "",
+  "heading": "Matina Lounge（東ウィング、国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -192,6 +216,8 @@
   "title": "Skyhub Lounge（東ウィング、国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "Skyhub Lounge（東ウィング、国際線出発、第1ターミナル）",
   "keywords": "",
+  "heading": "Skyhub Lounge（東ウィング、国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -207,6 +233,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": ""
  },
  {
@@ -222,6 +250,8 @@
   "title": "バンコク（BKK/DMK）（BKK） | Plaza Premium Lounge",
   "description": "バンコク（BKK/DMK）",
   "keywords": "",
+  "heading": "バンコク (BKK/DMK)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -237,6 +267,8 @@
   "title": "ドンムアン国際空港（DMK） | Plaza Premium Lounge",
   "description": "ドンムアン国際空港（DMK）",
   "keywords": "",
+  "heading": "ドンムアン国際空港（DMK）",
+  "image": "",
   "order": ""
  },
  {
@@ -252,6 +284,8 @@
   "title": "The Coral Executive Lounge（国内線出発、第2ターミナル） | Plaza Premium Lounge",
   "description": "The Coral Executive Lounge（国内線出発、第2ターミナル）",
   "keywords": "",
+  "heading": "The Coral Executive Lounge（国内線出発、第2ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -267,6 +301,8 @@
   "title": "The Coral Executive Lounge（国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "The Coral Finest Business Class Lounge（国際線出発、第1ターミナル）",
   "keywords": "",
+  "heading": "The Coral Executive Lounge（国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -282,6 +318,8 @@
   "title": "スワンナプーム国際空港（BKK） | Plaza Premium Lounge",
   "description": "スワンナプーム国際空港（BKK）",
   "keywords": "",
+  "heading": "スワンナプーム国際空港（BKK）",
+  "image": "",
   "order": ""
  },
  {
@@ -297,6 +335,8 @@
   "title": "The Coral Cosmo Lounge（国際線出発） | Plaza Premium Lounge",
   "description": "The Coral Lounge スワンナプームでは、「イースト・ミーツ・ウエスト」をコンセプトにしたお料理をご用意しています。本格的なタイ料理や西洋料理の数々に加え、クリエイティブなミクソロジーメニュー、輸入プレミアムコーヒー、紅茶をお楽しみいただけます。",
   "keywords": "",
+  "heading": "The Coral Cosmo Lounge（国際線出発）",
+  "image": "",
   "order": ""
  },
  {
@@ -312,6 +352,8 @@
   "title": "The Coral First Class Lounge（国際線出発） | Plaza Premium Lounge",
   "description": "スワンナプーム国際空港のラウンジを予約して、即時確認をご利用ください。The Coral First Class Loungeは、スワンナプーム国際空港国際線出発エリア、国際線コンコースD制限エリア内の3階、D1A番ゲートの向かいの便利な場所にあります。",
   "keywords": "",
+  "heading": "The Coral First Class Lounge（国際線出発）",
+  "image": "",
   "order": ""
  },
  {
@@ -327,6 +369,8 @@
   "title": "プーケット（HKT） | Plaza Premium Lounge",
   "description": "プーケット（HKT）",
   "keywords": "",
+  "heading": "プーケット (HKT)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -342,6 +386,8 @@
   "title": "プーケット国際空港（HKT） | Plaza Premium Lounge",
   "description": "プーケット国際空港（HKT）",
   "keywords": "",
+  "heading": "プーケット国際空港（HKT）",
+  "image": "",
   "order": ""
  },
  {
@@ -357,6 +403,8 @@
   "title": "Coral Executive Lounge（国際線出発、国際線ターミナル） | Plaza Premium Lounge",
   "description": "The Coral Executive Lounge（国際線出発）",
   "keywords": "",
+  "heading": "Coral Executive Lounge（国際線出発、国際線ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -372,6 +420,8 @@
   "title": "Coral Executive Lounge（Beach）（国内線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "The Coral Beach Lounge（国内線出発）",
   "keywords": "",
+  "heading": "Coral Executive Lounge（Beach）（国内線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -387,6 +437,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": "1"
  },
  {
@@ -402,6 +454,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": ""
  },
  {
@@ -417,6 +471,8 @@
   "title": "香港国際空港（HKG） | Plaza Premium Lounge",
   "description": "香港（HKG）",
   "keywords": "",
+  "heading": "香港 (HKG)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -432,6 +488,8 @@
   "title": "高速鉄道 香港西九龍駅（WEK） | Plaza Premium Lounge",
   "description": "高速鉄道 香港西九龍駅（WEK）",
   "keywords": "",
+  "heading": "高速鉄道 香港西九龍駅（WEK）",
+  "image": "",
   "order": ""
  },
  {
@@ -447,6 +505,8 @@
   "title": "プラザプレミアムラウンジ（西九龍駅） | Plaza Premium Lounge",
   "description": "プラザプレミアムラウンジ（西九龍駅）",
   "keywords": "",
+  "heading": "プラザプレミアムラウンジ（西九龍駅）",
+  "image": "",
   "order": ""
  },
  {
@@ -462,6 +522,8 @@
   "title": "香港国際空港（HKG） | Plaza Premium Lounge",
   "description": "香港国際空港（HKG）のラウンジのご予約はこちらから。新たなオンライン決済方法として、WeChat Pay*とAlipay*を追加しました。",
   "keywords": "",
+  "heading": "香港国際空港（HKG）",
+  "image": "",
   "order": ""
  },
  {
@@ -477,6 +539,8 @@
   "title": "プラザプレミアムラウンジ（1番ゲート付近、出発） | Plaza Premium Lounge",
   "description": "香港国際空港のラウンジを予約して、即時確認をご利用ください。香港国際空港のプラザプレミアムラウンジ（1番ゲート付近、出発）は、1番ゲート付近の便利な場所にあり、広々とした心地よい空間でお寛ぎいただけます。快適な座席、シャワールーム、ダイニングエリア、Wi-Fi、海外のテレビチャンネルなど、充実した設備を備えています。",
   "keywords": "",
+  "heading": "プラザプレミアムラウンジ（1番ゲート付近、出発）",
+  "image": "",
   "order": ""
  },
  {
@@ -492,6 +556,8 @@
   "title": "プラザプレミアムラウンジ（60番ゲート付近、出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "香港国際空港のラウンジを予約して、即時確認をご利用ください。香港国際空港のプラザプレミアムラウンジ（60番ゲート付近、出発）は、60番ゲート付近の便利な場所にあり、心地よい空間でお寛ぎいただけます。快適な座席、アメニティ付きシャワールーム、ダイニングエリア、無料Wi-Fiを備え、駐機場の魅力的な眺めもお楽しみいただけます。",
   "keywords": "",
+  "heading": "プラザプレミアムラウンジ（60番ゲート付近、出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -507,6 +573,8 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
   "order": ""
  },
  {
@@ -522,6 +590,8 @@
   "title": "北京（PEK/PKX）（PKX） | Plaza Premium Lounge",
   "description": "北京（PEK/PKX）",
   "keywords": "",
+  "heading": "北京 (PEK/PKX)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -537,6 +607,8 @@
   "title": "北京首都国際空港（PEK） | Plaza Premium Lounge",
   "description": "北京首都国際空港（PEK）",
   "keywords": "",
+  "heading": "北京首都国際空港（PEK）",
+  "image": "",
   "order": ""
  },
  {
@@ -552,6 +624,8 @@
   "title": "Joy Lounge（国際線出発、第3ターミナルE） | Plaza Premium Lounge",
   "description": "Joy Lounge（国際線出発、第3ターミナルE）",
   "keywords": "",
+  "heading": "Joy Lounge（国際線出発、第3ターミナルE）",
+  "image": "",
   "order": ""
  },
  {
@@ -567,6 +641,8 @@
   "title": "V2 中国東方航空ラウンジ（国内線出発、第2ターミナル） | Plaza Premium Lounge",
   "description": "中国東方航空が自社運営する空港ラウンジで、ゆったりとお寛ぎいただくことも、お仕事をしていただくこともできる2時間のラウンジ体験をご提供します。静かで快適な環境をつくるため、ラウンジ内では搭乗案内のアナウンスは行っておりません。",
   "keywords": "",
+  "heading": "V2 中国東方航空ラウンジ（国内線出発、第2ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -582,6 +658,8 @@
   "title": "北京大興国際空港（PKX） | Plaza Premium Lounge",
   "description": "北京大興国際空港（PKX）",
   "keywords": "",
+  "heading": "北京大興国際空港（PKX）",
+  "image": "",
   "order": ""
  },
  {
@@ -597,6 +675,8 @@
   "title": "中国東方航空 V2 VIPラウンジ（国内線出発、メインターミナル） | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "中国東方航空 V2 VIPラウンジ（国内線出発、メインターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -612,6 +692,8 @@
   "title": "中国東方航空 V5 VIPラウンジ（国際線出発、メインターミナル） | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "中国東方航空 V5 VIPラウンジ（国際線出発、メインターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -627,6 +709,8 @@
   "title": "上海（PVG/SHA）（PVG） | Plaza Premium Lounge",
   "description": "上海（PVG/SHA）",
   "keywords": "",
+  "heading": "上海 (PVG/SHA)のラウンジ",
+  "image": "",
   "order": ""
  },
  {
@@ -642,6 +726,8 @@
   "title": "上海虹橋国際空港（SHA） | Plaza Premium Lounge",
   "description": "上海虹橋国際空港（SHA）",
   "keywords": "",
+  "heading": "上海虹橋国際空港（SHA）",
+  "image": "",
   "order": ""
  },
  {
@@ -657,6 +743,8 @@
   "title": "V01 VIP国際線ラウンジ（国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "V01 VIP国際線ラウンジ（国際線出発、第1ターミナル）",
   "keywords": "",
+  "heading": "V01 VIP国際線ラウンジ（国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -672,6 +760,8 @@
   "title": "V1 VIPラウンジ（国内線出発、第2ターミナル） | Plaza Premium Lounge",
   "description": "V1 VIPラウンジ（国内線出発、第2ターミナル）",
   "keywords": "",
+  "heading": "V1 VIPラウンジ（国内線出発、第2ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -687,6 +777,8 @@
   "title": "上海浦東国際空港（PVG） | Plaza Premium Lounge",
   "description": "上海浦東国際空港（PVG）",
   "keywords": "",
+  "heading": "上海浦東国際空港（PVG）",
+  "image": "",
   "order": ""
  },
  {
@@ -702,6 +794,8 @@
   "title": "No. 77 中国東方航空ラウンジ（国際線出発、第2ターミナル） | Plaza Premium Lounge",
   "description": "No. 77 中国東方航空ラウンジ（国際線出発、第2ターミナル）",
   "keywords": "",
+  "heading": "No. 77 中国東方航空ラウンジ（国際線出発、第2ターミナル）",
+  "image": "",
   "order": ""
  },
  {
@@ -717,6 +811,8 @@
   "title": "No. 36 中国東方航空ラウンジ（国際線出発、第1ターミナル） | Plaza Premium Lounge",
   "description": "中国東方航空が自社運営する空港ラウンジで、ゆったりとお寛ぎいただくことも、お仕事をしていただくこともできる2時間のラウンジ体験をご提供します。静かで快適な環境をつくるため、ラウンジ内では搭乗案内のアナウンスは行っておりません。",
   "keywords": "",
+  "heading": "No. 36 中国東方航空ラウンジ（国際線出発、第1ターミナル）",
+  "image": "",
   "order": ""
  }
 ]

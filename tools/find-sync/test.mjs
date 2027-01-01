@@ -199,8 +199,8 @@ const onAuthor = fragments.map((f, i) => ({
   ...f, id: `id-${i}`, title: titleOf(seed.items[i], settings), status: 'DRAFT',
 }));
 
-await test('the trial as a CSV: 35 columns, 48 rows, and it gives the expected sheets', () => {
-  assert.equal(header.length, 35);
+await test('the trial as a CSV: 36 columns, 48 rows, and it gives the expected sheets', () => {
+  assert.equal(header.length, 36);
   assert.deepEqual(header, csvColumns(settings));
   const { items, problems } = csvToItems(trialCsv, settings);
   assert.deepEqual(problems, []);
@@ -243,6 +243,9 @@ await test('CSV checks: columns, places, codes, values and parents', () => {
     [(r) => { r[1][at('en-uk seo title')] = 'x'; }, /only for city, airport and lounge rows/],
     [(r) => { cityRow(r, 'bangkok')[at('en-uk seo keywords')] = 'x'; }, /only for lounge rows/],
     [(r) => { cityRow(r, 'bangkok')[at('en-uk name')] = ''; }, /"en-uk name" is empty/],
+    [(r) => { r[1][at('seo image')] = '/content/dam/ppl-eds/metadata/asia.jpg'; }, /seo image is only for city, airport and lounge rows/],
+    [(r) => { cityRow(r, 'bangkok')[at('seo image')] = 'https://example.com/a.jpg'; }, /must be an image path in AEM Assets/],
+    [(r) => { cityRow(r, 'bangkok')[at('seo image')] = '/content/dam/ppl-eds/metadata/a.pdf'; }, /must be an image path in AEM Assets/],
     [(r) => { r.splice(r.indexOf(cityRow(r, 'bangkok')), 1); }, /no row for its city \(asia\/thailand\/bangkok\)/],
     [(r) => {
       const lounge = r.slice(1).find((x) => x[at('lounge')]);
@@ -361,6 +364,90 @@ await test('update only: a CSV of some lounges changes them, adds new ones and d
   assert.deepEqual(clash.problems, []);
   const { report } = build(seedFragments({ items: mergeItems(current, clash.items) }, settings));
   assert.ok(report.errors.length > 0, 'a page name used twice is an error');
+});
+
+await test('seo image: set, cleared, or left as it is by a CSV without the column', async () => {
+  const image = '/content/dam/ppl-eds/metadata/bangkok.jpg';
+  const bangkokKey = 'asia/thailand/bangkok/bangkok';
+  // a CSV with an image: the city's fragment gets it
+  const rows = withRows((r) => { cityRow(r, 'bangkok')[at('seo image')] = image; });
+  const { items, problems } = csvToItems(rows, settings);
+  assert.deepEqual(problems, []);
+  const plan = importPlan(items, onAuthor, settings, models);
+  assert.deepEqual([plan.update.length, plan.update[0].changes], [1, ['seoImage']]);
+  const sent = plan.update[0].body.fields.find((f) => f.name === 'seoImage');
+  assert.deepEqual(sent, { name: 'seoImage', type: 'content-reference', values: [image] });
+  // on Author now: the same CSV changes nothing, the CSV export has it
+  const withImage = onAuthor.map((f) => (f.path.endsWith('/bangkok/bangkok') ? { ...f, fields: { ...f.fields, seoImage: image } } : f));
+  assert.equal(importPlan(items, withImage, settings, models).update.length, 0);
+  const exported = itemsToCsv(fragmentsToItems(withImage, settings), settings);
+  assert.equal(exported.find((r) => r[at('city')] === 'bangkok' && !r[at('airport')])[at('seo image')], image);
+  // an empty cell clears it; an older CSV without the column leaves it (both import modes)
+  const cleared = importPlan(csvToItems(trialCsv, settings).items, withImage, settings, models);
+  assert.deepEqual(cleared.update.map((u) => u.changes), [['seoImage']]);
+  const col = at('seo image');
+  const older = trialCsv.map((r) => r.filter((c, i) => i !== col));
+  const old = csvToItems(older, settings);
+  assert.deepEqual(old.problems, []);
+  assert.equal(importPlan(old.items, withImage, settings, models).update.length, 0);
+  const current = fragmentsToItems(withImage, settings);
+  const merged = mergeItems(current, old.items.filter((i) => i.key === bangkokKey));
+  assert.equal(merged.find((i) => i.key === bangkokKey).shared.seoImage, image);
+  assert.equal(importPlan(merged, withImage, settings, models).update.length, 0);
+  // a model on Author without the field yet: left out of the writes, and an image is an error
+  const { checkImport, locationModels } = await import('./lib/import-run.mjs');
+  const author = {
+    call: async () => ({
+      items: definitions.models.map((m) => ({
+        id: m.technicalName,
+        path: `${settings.modelsFolder}/settings/dam/cfm/models/${m.technicalName}`,
+        fields: m.fields.filter((f) => f.name !== 'seoImage'),
+      })),
+    }),
+  };
+  const { models: authorModels } = await locationModels(settings, definitions, author);
+  assert.ok(!authorModels.city.fields.some((f) => f.name === 'seoImage'));
+  const check = await checkImport({
+    csv: toCsv(rows), settings, definitions, author, fragments: onAuthor,
+  });
+  assert.ok(check.plan.errors.some((e) => /no SEO image field yet/.test(e)), check.plan.errors.join(' | '));
+  const none = await checkImport({
+    csv: toCsv(trialCsv), settings, definitions, author, fragments: onAuthor,
+  });
+  assert.deepEqual(none.plan.errors, []);
+});
+
+await test('sheets: the SEO image path (empty when none is picked), headings and lounge titles', () => {
+  const image = '/content/dam/ppl-eds/metadata/beijing.jpg';
+  const lounges = fragments.filter((f) => f.path.includes(`${BEIJING}/`) && f.model.endsWith('-lounge'));
+  const lounge = lounges[0].path.slice(lounges[0].path.indexOf(BEIJING));
+  let list = edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: image }));
+  // a lounge without an SEO title in English, and without any text in Japanese
+  list = list.map((f) => (f.path.endsWith(lounge) ? {
+    ...f,
+    fields: {
+      ...f.fields, seoTitle: '', [fieldName('seoTitle', 'ja_jp')]: '', [fieldName('displayName', 'ja_jp')]: '',
+    },
+  } : f));
+  const result = build(list);
+  const en = result.sheets.get('en-uk');
+  const ja = result.sheets.get('ja-jp');
+  const city = (rows) => rows.find((r) => r.path.endsWith(BEIJING));
+  assert.equal(city(en).image, image);
+  assert.equal(city(ja).image, image, 'one image for every language');
+  assert.ok(en.filter((r) => r !== city(en)).every((r) => r.image === ''), 'no image: empty (the template has the default)');
+  // headings: a city's is the language's "Lounges in {name}" wording, the others their name
+  assert.equal(city(en).heading, `Lounges in ${city(en).name}`);
+  assert.equal(city(ja).heading, `${city(ja).name}のラウンジ`);
+  en.filter((r) => r.type === 'airport').forEach((r) => assert.equal(r.heading, r.name));
+  en.filter((r) => r.type === 'region' || r.type === 'country').forEach((r) => assert.equal(r.heading, ''));
+  // a lounge without an SEO title: its name and the brand
+  const enLounge = en.find((r) => r.path.endsWith(lounge));
+  assert.equal(enLounge.title, `${enLounge.name} | Plaza Premium Lounge`);
+  assert.equal(ja.find((r) => r.path.endsWith(lounge)).title, `${enLounge.name} | Plaza Premium Lounge`);
+  // a picked image is a page change: that page is published again
+  const changed = diffRows(build().sheets.get('en-uk'), build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: image }))).sheets.get('en-uk'));
+  assert.deepEqual(changed.publish, [city(en).path]);
 });
 
 await test('import read-back: fragment ids (which a CSV has none of) are not a difference', async () => {

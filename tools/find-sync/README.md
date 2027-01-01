@@ -93,6 +93,7 @@ shared values and **one tab per language**:
 | Property code | | | | | required | e.g. `PRPRTY1073` |
 | pageName | required | required | required | required | required | Its part of the page address: lower-case letters, digits and hyphens |
 | Icon | | | ✓ | | | None, Railway lounge or Airport dining (menu badge) |
+| SEO image | | | optional | optional | optional | The image shown when the page is shared (Facebook, X…), in every language: pick an image in AEM Assets (`/content/dam/ppl-eds`). Empty: the default image (see "Social tags" below). It shows once the fragment is published and the sync has run |
 | Order | ✓ | ✓ | ✓ | ✓ | ✓ | Lower numbers first |
 | Active | ✓ | ✓ | ✓ | ✓ | ✓ | Off: hidden in **every** language |
 
@@ -102,7 +103,7 @@ shared values and **one tab per language**:
 | --- | :-: | :-: | :-: | :-: | :-: | --- |
 | Show in this language | ✓ | ✓ | ✓ | ✓ | ✓ | Off: hidden in **this** language only |
 | Display name | ✓ | ✓ | ✓ | ✓ | optional | Required in English only (not for lounges) |
-| SEO title | | | optional | ✓ | ✓ | Empty city title: the language's "Lounges in {name}" (`cityTitle`); airport: its display name |
+| SEO title | | | optional | ✓ | ✓ | Empty city title: the language's "Lounges in {name}" (`cityTitle`); airport: its display name; lounge: its name + " \| Plaza Premium Lounge" (`loungeTitle`) |
 | SEO description | | | optional | ✓ | ✓ | Plain text |
 | SEO keywords | | | | | ✓ | |
 
@@ -199,15 +200,19 @@ in the same way, with no gaps.
 | `icon` | Cities only: `none` (or empty), `railway-lounge`, `airport-dining` |
 | `order` | A number, lower first; empty: sorted by name |
 | `active` | `yes` / `no` (empty is yes). `no` hides it in every language |
+| `seo image` | Cities, airports and lounges only, optional: the SEO image's path in AEM Assets, e.g. `/content/dam/ppl-eds/metadata/beijing.jpg` (a JPEG, PNG, GIF or WebP). Empty: no SEO image (the default image is used) |
 | `<lang> show` | `yes` / `no` (empty is yes). `no` hides it in that language |
 | `<lang> name` | Display name. English (`en-uk name`) is required, except for lounges |
 | `<lang> seo title`, `<lang> seo description` | Cities, airports and lounges only |
 | `<lang> seo keywords` | Lounges only |
 
-`<lang>` is each site language: `en-uk`, `zh-cn`, `zh-hk`, `ja-jp`, `pt-br` (5 columns each, 35
+`<lang>` is each site language: `en-uk`, `zh-cn`, `zh-hk`, `ja-jp`, `pt-br` (5 columns each, 36
 columns in all). An empty language cell falls back to English, as in the fragments. Column order
 doesn't matter; the names must be as in the template. A CSV without the `page name` column (an
-older export) still imports: every page name is then its place value.
+older export) still imports: every page name is then its place value. A CSV without the
+`seo image` column also imports, and leaves every SEO image as it is on Author (with the column,
+an empty cell clears it). An SEO image needs the SEO image field on the models on Author (the
+seed step adds it, see Commands): until then, a CSV that sets one is refused.
 
 To change an address, change the `page name` and keep the place value: the fragment stays in its
 folder and is overwritten. Changing the place value instead deletes the fragment and creates a
@@ -290,7 +295,9 @@ folder on Author, like `/data/area-of-service`), with one row per item shown in 
 | `code` | Region or country code |
 | `iataCode`, `cityCode`, `propertyCode` | Airport, city and lounge codes (airport rows get their city's code too) |
 | `icon` | City badge: `railway-lounge` or `airport-dining` |
-| `title`, `description`, `keywords` | SEO text (cities and airports fall back to `cityTitle` / `airportTitle`) |
+| `title`, `description`, `keywords` | SEO text (cities, airports and lounges fall back to `cityTitle` / `airportTitle` / `loungeTitle`) |
+| `heading` | The page heading for `og:heading`: a city's `cityTitle` wording ("Lounges in Beijing"), an airport's `airportTitle` (its name), a lounge's name in this language |
+| `image` | The SEO image's DAM path; **empty when none is picked** (the template then uses the default image) |
 | `order` | From the Details tab |
 | `id` | The fragment's ID (lower case): the name of its location tag. No page shows it, so a change to it alone republishes no page |
 
@@ -423,6 +430,39 @@ One template for every language. The row's codes choose the variant:
   `property-code` on lounge pages and `find-type`. (Not a metadata block: JSON2HTML pages are
   markup, so a metadata block in the body would show on the page.)
 
+### Social tags
+
+As on the live site, every find page has these in its head:
+
+| Tag | Value |
+| --- | --- |
+| `og:title`, `twitter:title` | The row's `title` |
+| `og:description`, `twitter:description` | The row's `description` |
+| `og:heading`, `twitter:heading` | The row's `heading` |
+| `og:url`, `twitter:site` | `https://www.plazapremiumlounge.com` + the page's `path` |
+| `og:site_name`, `twitter:creator` | Plaza Premium Lounge |
+| `twitter:card` | `summary_large_image` |
+| `og:image`, `og:image:secure_url`, `twitter:image` | The SEO image, else the default image, on the page's own domain (Edge Delivery writes them from the template's `image` tag) |
+| `twitter:image:src` | The same image on `https://www.plazapremiumlounge.com` |
+| `itemprop` `name`, `description`, `heading`, `image` | Copied from the `og:` tags in the browser (`scripts/scripts.js`): Edge Delivery drops `itemprop` tags from a template's head |
+
+A tag whose value is empty is left out.
+
+- **The default image** is `/content/dam/ppl-eds/metadata/meta_image_default.jpg`, written in the
+  template's two "no image" tags (and `DEFAULT_IMAGE` in `lib/build.mjs`, so the sync publishes
+  it). To change it, change those lines, then sync with `--all`.
+- **Why `image` and not `og:image`:** on preview, Edge Delivery downloads the page image and
+  serves it from the site itself, so its address has to answer at preview time. The template
+  gives the ppl-eds site's published copy (`https://main--ppl-eds--…aem.live/content/dam/…`).
+  The sync publishes each SEO image in use and the default image on its site before the pages, so
+  run the ppl-eds site's sync first when a new image is picked (ppl-eds-git's pages use ppl-eds's
+  copy). The production domain in `og:url`, `twitter:site` and `twitter:image:src` is written
+  out in the template: it answers once the domain points at Edge Delivery. At go-live, the page
+  image host can move to the production domain too (the two `image` tags).
+- **Lounges:** the SEO title, else the lounge's name + " | Plaza Premium Lounge", so `og:title`
+  is set (Property Detail then leaves the title as it is, and doesn't replace the page image
+  on find pages).
+
 As on the source pages, the page holds the block alone: the block shows the breadcrumb, the names
 and the lounges from the properties service (so the template has no heading of its own). A change
 to the template reaches existing pages only after a sync with `--all`.
@@ -431,6 +471,8 @@ to the template reaches existing pages only after a sync with `--all`.
 
 1. Add one line to `languages.json`:
    `{ "site": "fr-fr", "seedKey": "fr-fr", "fields": "fr_fr", "tab": "Français", "missing": "fallback", "cityTitle": "Salons à {name}", "airportTitle": "{name}" }`
+   (optional: `"loungeTitle"`, a lounge's title without an SEO title; default
+   `"{name} | Plaza Premium Lounge"`)
 2. `node tools/find-sync/models.mjs`: adds the `fr_fr` fields and the Français tab to the five
    `location-*` models in `models.json`.
 3. On request: `seed.mjs` adds the new fields to the five models on Author (in their place; the

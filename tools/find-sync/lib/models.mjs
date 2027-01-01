@@ -16,9 +16,9 @@ export const TEXT_FIELDS = {
 export const DETAIL_FIELDS = {
   region: ['regionCode', 'pageName'],
   country: ['countryCode', 'pageName'],
-  city: ['cityCode', 'pageName', 'icon'],
-  airport: ['iataCode', 'pageName'],
-  lounge: ['propertyCode', 'pageName'],
+  city: ['cityCode', 'pageName', 'icon', 'seoImage'],
+  airport: ['iataCode', 'pageName', 'seoImage'],
+  lounge: ['propertyCode', 'pageName', 'seoImage'],
 };
 // the fields a language's tab holds, besides its text
 export const SHOW_FIELD = 'show';
@@ -97,6 +97,14 @@ const DETAIL = {
       { key: 'Airport dining', value: 'airport-dining' },
     ],
     description: 'The badge after the city in the Locations menu.',
+  },
+  seoImage: {
+    type: 'content-reference',
+    label: 'SEO image',
+    root: '/content/dam/ppl-eds',
+    allowedContentTypes: ['image'],
+    showThumbnail: true,
+    description: 'Optional: the image shown when the page is shared (Facebook, X…), in every language. Empty: the default image.',
   },
   order: {
     type: 'number', label: 'Order', description: 'Optional. Lower numbers come first; without one, items sort by name in each language.',

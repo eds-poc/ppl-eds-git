@@ -5,10 +5,10 @@
  * process: the clients (lib/aem.mjs, lib/edge.mjs) and the report (`out`) are passed in.
  */
 import {
-  buildSheets, diffRows, LEVELS, UNSHOWN_COLUMNS,
+  buildSheets, diffRows, IMAGE_FIELD, LEVELS, UNSHOWN_COLUMNS,
 } from './build.mjs';
 import {
-  addressOf, csvToItems, decodeCsv, fragmentsToItems, mergeItems, parseCsv,
+  addressOf, csvToItems, decodeCsv, fragmentsToItems, keepFields, mergeItems, parseCsv,
 } from './csv.mjs';
 import { importPlan, placeLabel, unneededFolders } from './import.mjs';
 import { seedFragments } from './seed.mjs';
@@ -25,16 +25,25 @@ const count = (list) => LEVELS.map((l) => `${list.filter((i) => i.level === l).l
  */
 export async function locationModels(settings, definitions, author) {
   const ids = {};
+  // the field names of each model on Author: a field models.json has but the model doesn't yet
+  // (e.g. seoImage before the seed step adds it) is left out of the writes
+  const onAuthor = {};
   if (author) {
     const list = await author.call('/adobe/sites/cf/models?limit=50', { headers: { Accept: 'application/json' } });
     (list.items || []).filter((m) => (m.path || '').startsWith(settings.modelsFolder))
-      .forEach((m) => { ids[(m.path || '').split('/').pop()] = m.id; });
+      .forEach((m) => {
+        const name = (m.path || '').split('/').pop();
+        ids[name] = m.id;
+        if (Array.isArray(m.fields)) onAuthor[name] = new Set(m.fields.map((f) => f.name));
+      });
   }
   const models = {};
   LEVELS.forEach((level) => {
     const name = `${settings.modelPrefix}${level}`;
     const def = definitions.models.find((m) => m.technicalName === name);
-    models[level] = { id: ids[name] || `(${name})`, fields: def.fields };
+    const fields = onAuthor[name]
+      ? def.fields.filter((f) => onAuthor[name].has(f.name)) : def.fields;
+    models[level] = { id: ids[name] || `(${name})`, fields };
   });
   const missing = LEVELS.map((l) => `${settings.modelPrefix}${l}`).filter((n) => !ids[n]);
   return { models, missing };
@@ -68,15 +77,16 @@ export async function checkImport({
   };
 
   // the CSV, checked; update only: a row's parent may be on Author, the others stay as they are
-  const current = updateOnly ? fragmentsToItems(fragments, settings) : [];
-  const known = new Set(current.map(addressOf));
+  // (the locations on Author also give the fields of columns the CSV hasn't got, e.g. seo image)
+  const current = fragmentsToItems(fragments, settings);
+  const known = new Set(updateOnly ? current.map(addressOf) : []);
   const { items: csvItems, problems } = csvToItems(rows, settings, { known });
   result.problems = problems;
   if (problems.length) {
     problems.forEach((p) => out(`  ${p}`));
     return result;
   }
-  const items = updateOnly ? mergeItems(current, csvItems) : csvItems;
+  const items = updateOnly ? mergeItems(current, csvItems) : keepFields(csvItems, current);
   result.counts = { rows: csvItems.length, kept: items.length - csvItems.length };
   out(`CSV: ${csvItems.length} locations (${count(csvItems)})${updateOnly ? `; update only: ${result.counts.kept} other locations kept as they are` : ''}`);
   // the whole list must still build: e.g. a page name used twice under one parent
@@ -93,6 +103,12 @@ export async function checkImport({
   const { models, missing } = await locationModels(settings, definitions, author);
   result.missingModels = author ? missing : [];
   const plan = importPlan(items, fragments, settings, models);
+  // an SEO image for a model that hasn't got the field yet would be lost
+  const noField = csvItems.filter((i) => i.shared.seoImage
+    && !models[i.level].fields.some((f) => f.name === IMAGE_FIELD));
+  if (noField.length) {
+    plan.errors.push(`${noField.length} row(s) have an seo image, but the ${[...new Set(noField.map((i) => `${settings.modelPrefix}${i.level}`))].join(', ')} model(s) on Author have no SEO image field yet`);
+  }
   if (updateOnly && plan.remove.length) {
     plan.errors.push(`Update only, but ${plan.remove.length} fragment(s) would be deleted`);
   }

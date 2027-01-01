@@ -317,6 +317,17 @@
           "description": "The badge after the city in the Locations menu."
         },
         {
+          "name": "seoImage",
+          "type": "content-reference",
+          "label": "SEO image",
+          "root": "/content/dam/ppl-eds",
+          "allowedContentTypes": [
+            "image"
+          ],
+          "showThumbnail": true,
+          "description": "Optional: the image shown when the page is shared (Facebook, X…), in every language. Empty: the default image."
+        },
+        {
           "name": "order",
           "type": "number",
           "label": "Order",
@@ -517,6 +528,17 @@
           "description": "The last part of the page address: lower-case letters, digits and hyphens."
         },
         {
+          "name": "seoImage",
+          "type": "content-reference",
+          "label": "SEO image",
+          "root": "/content/dam/ppl-eds",
+          "allowedContentTypes": [
+            "image"
+          ],
+          "showThumbnail": true,
+          "description": "Optional: the image shown when the page is shared (Facebook, X…), in every language. Empty: the default image."
+        },
+        {
           "name": "order",
           "type": "number",
           "label": "Order",
@@ -715,6 +737,17 @@
           "customValidationRegex": "^[a-z0-9]+(-[a-z0-9]+)*$",
           "customErrorMessage": "Lower case letters and digits joined by dashes, e.g. mainland-china or beijing-daxing-international-airport",
           "description": "The last part of the page address: lower-case letters, digits and hyphens."
+        },
+        {
+          "name": "seoImage",
+          "type": "content-reference",
+          "label": "SEO image",
+          "root": "/content/dam/ppl-eds",
+          "allowedContentTypes": [
+            "image"
+          ],
+          "showThumbnail": true,
+          "description": "Optional: the image shown when the page is shared (Facebook, X…), in every language. Empty: the default image."
         },
         {
           "name": "order",

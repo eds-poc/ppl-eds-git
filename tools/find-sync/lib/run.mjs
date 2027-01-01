@@ -7,7 +7,9 @@
  * (app-builder/find-sync). No file or console access here: what it says goes to `out`, a backup
  * of the old tags to `saveBackup`.
  */
-import { buildSheets, diffRows, sameRows } from './build.mjs';
+import {
+  buildSheets, diffRows, pageImages, sameRows,
+} from './build.mjs';
 import {
   applyTags, currentTags, desiredTags, picksToCheck, planTags, tagTreeContent, TAG_ROOT,
 } from './tags.mjs';
@@ -146,7 +148,35 @@ export async function runSync({
     }
   }
 
-  // 5. per language: the sheet (only when it changed), then its pages
+  // 5. the page images (the SEO images in use, the default image): live before any page is
+  // previewed, as a page's preview downloads its image from the live site. Published even in a
+  // preview-only run (an image isn't a page).
+  const images = pageImages(plans, opts.all);
+  const toPreview = plans.some((p) => p.diff.publish.length);
+  let imageFailed = [];
+  out(`\nPage images: ${images.used.length} in use (the default one too); ${images.check.length} to check${toPreview ? '' : ' (no page to publish: not checked)'}`);
+  if (write && toPreview && images.check.length) {
+    let missing = images.check;
+    if (!opts.all) {
+      missing = [];
+      // a few at a time
+      for (let i = 0; i < images.check.length; i += 10) {
+        const batch = images.check.slice(i, i + 10);
+        // eslint-disable-next-line no-await-in-loop
+        const live = await Promise.all(batch.map((path) => edge.isLive(path)));
+        missing.push(...batch.filter((path, j) => !live[j]));
+      }
+    }
+    missing.forEach((path) => out(`  publish   ${path}`));
+    const done = missing.length ? await edge.publishPages(missing) : { ok: [], failed: [] };
+    imageFailed = done.failed;
+    imageFailed.forEach((f) => out(`  FAILED ${f} (its pages show no image until it is published)`));
+    out(`  ${done.ok.length} published, ${images.check.length - missing.length} already live`);
+  } else if (!write) {
+    images.check.forEach((path) => out(`  check     ${path}`));
+  }
+
+  // 6. per language: the sheet (only when it changed), then its pages
   const results = [];
   // eslint-disable-next-line no-restricted-syntax
   for (const {
@@ -200,7 +230,7 @@ export async function runSync({
     ? `${r.site}: ${r.published} ${opts.previewOnly ? 'previewed (not live)' : 'published'}, ${r.unpublished} unpublished, ${r.failed.length} failed`
     : `${r.site}: would publish ${r.publish}, unpublish ${r.unpublish}`));
   out(`\n${write ? 'Done' : 'Dry run, nothing written'}:\n  ${summary.join('\n  ')}`);
-  const failed = results.reduce((n, r) => n + r.failed.length, 0);
+  const failed = results.reduce((n, r) => n + r.failed.length, imageFailed.length);
   return {
     fragments, published, tags: tags.changes, languages: results, failed,
   };

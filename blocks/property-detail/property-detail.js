@@ -1509,7 +1509,8 @@ function setHead(lounge, description) {
     meta('name', 'description', text);
     meta('property', 'og:description', text);
   }
-  if (lounge.images[0]) meta('property', 'og:image', lounge.images[0].src);
+  // a find page has its page image (the location's SEO image, else the default) in its head
+  if (lounge.images[0] && !getMetadata('find-type')) meta('property', 'og:image', lounge.images[0].src);
   let canonical = document.head.querySelector('link[rel="canonical"]');
   if (!canonical) {
     canonical = el('link');

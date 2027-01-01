@@ -4,7 +4,9 @@
    airport its title, its service tabs and its cards (styles/property-card.css) */
 .property-filter {
   --property-filter-divider: #dddacf;
-  --property-filter-service-bg: #9b9b9b;
+
+  /* the source's #9b9b9b, darkened so its white text reads (WCAG AA 4.5:1; #9b9b9b is 2.8:1) */
+  --property-filter-service-bg: var(--color-text-muted);
   --property-filter-service-shadow: 0 0 5px rgb(0 0 0 / 20%);
   --property-filter-service-width: 120px;
   --property-filter-service-line: 24px;

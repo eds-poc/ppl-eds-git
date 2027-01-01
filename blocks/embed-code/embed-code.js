@@ -1,11 +1,15 @@
 import { loadScript } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
+import { isAuthorInstance } from '../../scripts/utility.js';
 
 const TYPES = ['script', 'style', 'iframe', 'html'];
 const SNIPPET = /<[a-z][^\s/>]*(?:\s[^>]*|\/?)>/i;
 const URL_TEXT = /^(https?:\/\/|\/)[^\s;()]+$/i;
 const SCRIPT_FILE = /\.m?js(\?|#|$)/i;
 const STYLE_FILE = /\.css(\?|#|$)/i;
+const IMAGE_FILE = /\.(jpe?g|png|webp)$/i;
+const IMAGE_WIDTHS = [750, 1500];
+const MIN_PHOTO_WIDTH = 300;
 
 /**
  * The text of a cell, keeping the author's line breaks (paragraphs and <br>), so that
@@ -80,6 +84,33 @@ function buildIframe(attrs) {
 }
 
 /**
+ * The site's own photos in pasted HTML (e.g. `<img src="/content/dam/…/photo.jpg">`) come
+ * resized and as WebP from Edge Delivery's image service, as authored images do, instead of the
+ * full-size file (often several hundred KB). Small images (icons: a height, or a width under
+ * 300px, in the code) and other sites' images are left as they are, and so is everything on the
+ * author instance, which has no image service.
+ * @param {HTMLImageElement} img
+ */
+function optimizeImage(img) {
+  if (isAuthorInstance() || img.hasAttribute('srcset')) return;
+  const width = /^\d+(\.\d+)?px$/.test(img.style.width) ? parseFloat(img.style.width) : 0;
+  if ((img.style.height && !width) || (width && width < MIN_PHOTO_WIDTH)) return;
+  let url;
+  try {
+    url = new URL(img.getAttribute('src'), window.location.href);
+  } catch {
+    return;
+  }
+  if (url.origin !== window.location.origin || url.search || !IMAGE_FILE.test(url.pathname)) return;
+  const at = (w) => `${url.pathname}?width=${w}&format=webply&optimize=medium`;
+  img.src = at(IMAGE_WIDTHS[0]);
+  img.srcset = IMAGE_WIDTHS.map((w) => `${at(w)} ${w}w`).join(', ');
+  // shown at most as wide as the code says (the page's `max-width: 100%` shrinks it to fit)
+  img.sizes = width ? `min(${width}px, 100vw)` : '100vw';
+  if (!img.hasAttribute('loading')) img.loading = 'lazy';
+}
+
+/**
  * Extracts scripts and styles for the head, keeping the remaining HTML and its nesting
  * for the block. Parsing doesn't run or apply anything.
  * @param {string} code
@@ -118,6 +149,7 @@ function parseSnippet(code) {
     if (size('width')) img.style.width = size('width');
     else if (size('height')) img.style.height = size('height');
   });
+  doc.querySelectorAll('img[src]').forEach(optimizeImage);
   [...doc.head.childNodes, ...doc.body.childNodes].forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE && !node.textContent.trim()) return;
     items.push({ type: 'html', node });

@@ -237,6 +237,9 @@ this workspace. After the deploy, the workspace's event registration in Develope
 
 ### For authors
 
+To find and edit one location instead, filter the console by level (Model, or Exclude sub-folder
+items): see `tools/find-sync/README.md`, "Finding a location in the console".
+
 In the **Content Fragments console** (Experience Cloud → AEM → Content Fragments), the
 **Locations CSV** button above the list opens a dialog:
 

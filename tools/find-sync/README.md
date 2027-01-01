@@ -80,6 +80,32 @@ shared values and **one tab per language**:
 - **New items:** create the fragment with the `Location: …` model of its level, in the right
   folder. A fragment of another model stops the sync with an error.
 
+### Finding a location in the console
+
+By default, the Content Fragments console shows the fragments of the selected folder **and of every
+folder below it**. Selecting **Find locations** or a region such as **americas** therefore lists
+every country, city, airport and lounge under it. Two options in the console's filter panel show
+one level at a time, and nothing in the fragments or folders needs to change:
+
+- **Model** shows one kind of location only (e.g. **Location: Country**). It still looks in the
+  folders below.
+- **Exclude sub-folder items** shows only the fragments stored in the selected folder itself.
+
+| To see… | Select folder | Filter |
+| --- | --- | --- |
+| All regions | Find locations | Model = **Location: Region** |
+| The countries of a region | the region's folder (e.g. americas) | Model = **Location: Country** |
+| The cities of a country | the country's folder | Model = **Location: City** |
+| The airports of a city | the city's folder | Model = **Location: Airport** |
+| The lounges of an airport | the airport's folder | **Exclude sub-folder items** (the airport and its lounges) |
+| One location's own fragment | its folder | **Exclude sub-folder items** |
+
+The folder tree on the left follows the same levels (regions → countries → cities → airports), so
+click down the tree, then filter. **Save** the filter once per level (Regions, Countries, Cities,
+Airports, Lounges) to pick it again in one click; saved filters belong to each user. To change many
+locations at once, the **Locations CSV** button in the same console is quicker (see "Locations
+from a CSV" below).
+
 ### Fields
 
 **Details tab** (shared, once per fragment):

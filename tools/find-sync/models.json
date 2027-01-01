@@ -42,7 +42,7 @@
           "name": "show",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in English only."
+          "description": "Off hides this item and everything under it in English (en-uk) only."
         },
         {
           "type": "text",
@@ -56,7 +56,7 @@
           "name": "show_zh_cn",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 简体中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Simplified (zh-cn) only."
         },
         {
           "type": "text",
@@ -69,7 +69,7 @@
           "name": "show_zh_hk",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 繁體中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Traditional (zh-hk) only."
         },
         {
           "type": "text",
@@ -82,7 +82,7 @@
           "name": "show_ja_jp",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 日本語 only."
+          "description": "Off hides this item and everything under it in Japanese (ja-jp) only."
         },
         {
           "type": "text",
@@ -95,7 +95,7 @@
           "name": "show_pt_br",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in Português only."
+          "description": "Off hides this item and everything under it in Portuguese - Brazil (pt-br) only."
         },
         {
           "type": "text",
@@ -112,27 +112,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English",
+          "label": "English (en-uk)",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "简体中文",
+          "label": "Chinese - Simplified (zh-cn)",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "繁體中文",
+          "label": "Chinese - Traditional (zh-hk)",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "日本語",
+          "label": "Japanese (ja-jp)",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Português",
+          "label": "Portuguese - Brazil (pt-br)",
           "before": "show_pt_br"
         }
       ]
@@ -177,7 +177,7 @@
           "name": "show",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in English only."
+          "description": "Off hides this item and everything under it in English (en-uk) only."
         },
         {
           "type": "text",
@@ -191,7 +191,7 @@
           "name": "show_zh_cn",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 简体中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Simplified (zh-cn) only."
         },
         {
           "type": "text",
@@ -204,7 +204,7 @@
           "name": "show_zh_hk",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 繁體中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Traditional (zh-hk) only."
         },
         {
           "type": "text",
@@ -217,7 +217,7 @@
           "name": "show_ja_jp",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 日本語 only."
+          "description": "Off hides this item and everything under it in Japanese (ja-jp) only."
         },
         {
           "type": "text",
@@ -230,7 +230,7 @@
           "name": "show_pt_br",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in Português only."
+          "description": "Off hides this item and everything under it in Portuguese - Brazil (pt-br) only."
         },
         {
           "type": "text",
@@ -247,27 +247,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English",
+          "label": "English (en-uk)",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "简体中文",
+          "label": "Chinese - Simplified (zh-cn)",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "繁體中文",
+          "label": "Chinese - Traditional (zh-hk)",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "日本語",
+          "label": "Japanese (ja-jp)",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Português",
+          "label": "Portuguese - Brazil (pt-br)",
           "before": "show_pt_br"
         }
       ]
@@ -345,7 +345,7 @@
           "name": "show",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in English only."
+          "description": "Off hides this item and everything under it in English (en-uk) only."
         },
         {
           "type": "text",
@@ -372,7 +372,7 @@
           "name": "show_zh_cn",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 简体中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Simplified (zh-cn) only."
         },
         {
           "type": "text",
@@ -398,7 +398,7 @@
           "name": "show_zh_hk",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 繁體中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Traditional (zh-hk) only."
         },
         {
           "type": "text",
@@ -424,7 +424,7 @@
           "name": "show_ja_jp",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 日本語 only."
+          "description": "Off hides this item and everything under it in Japanese (ja-jp) only."
         },
         {
           "type": "text",
@@ -450,7 +450,7 @@
           "name": "show_pt_br",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in Português only."
+          "description": "Off hides this item and everything under it in Portuguese - Brazil (pt-br) only."
         },
         {
           "type": "text",
@@ -480,27 +480,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English",
+          "label": "English (en-uk)",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "简体中文",
+          "label": "Chinese - Simplified (zh-cn)",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "繁體中文",
+          "label": "Chinese - Traditional (zh-hk)",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "日本語",
+          "label": "Japanese (ja-jp)",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Português",
+          "label": "Portuguese - Brazil (pt-br)",
           "before": "show_pt_br"
         }
       ]
@@ -556,7 +556,7 @@
           "name": "show",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in English only."
+          "description": "Off hides this item and everything under it in English (en-uk) only."
         },
         {
           "type": "text",
@@ -583,7 +583,7 @@
           "name": "show_zh_cn",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 简体中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Simplified (zh-cn) only."
         },
         {
           "type": "text",
@@ -609,7 +609,7 @@
           "name": "show_zh_hk",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 繁體中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Traditional (zh-hk) only."
         },
         {
           "type": "text",
@@ -635,7 +635,7 @@
           "name": "show_ja_jp",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 日本語 only."
+          "description": "Off hides this item and everything under it in Japanese (ja-jp) only."
         },
         {
           "type": "text",
@@ -661,7 +661,7 @@
           "name": "show_pt_br",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in Português only."
+          "description": "Off hides this item and everything under it in Portuguese - Brazil (pt-br) only."
         },
         {
           "type": "text",
@@ -691,27 +691,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English",
+          "label": "English (en-uk)",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "简体中文",
+          "label": "Chinese - Simplified (zh-cn)",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "繁體中文",
+          "label": "Chinese - Traditional (zh-hk)",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "日本語",
+          "label": "Japanese (ja-jp)",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Português",
+          "label": "Portuguese - Brazil (pt-br)",
           "before": "show_pt_br"
         }
       ]
@@ -767,7 +767,7 @@
           "name": "show",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in English only."
+          "description": "Off hides this item and everything under it in English (en-uk) only."
         },
         {
           "type": "text",
@@ -799,7 +799,7 @@
           "name": "show_zh_cn",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 简体中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Simplified (zh-cn) only."
         },
         {
           "type": "text",
@@ -831,7 +831,7 @@
           "name": "show_zh_hk",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 繁體中文 only."
+          "description": "Off hides this item and everything under it in Chinese - Traditional (zh-hk) only."
         },
         {
           "type": "text",
@@ -863,7 +863,7 @@
           "name": "show_ja_jp",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in 日本語 only."
+          "description": "Off hides this item and everything under it in Japanese (ja-jp) only."
         },
         {
           "type": "text",
@@ -895,7 +895,7 @@
           "name": "show_pt_br",
           "label": "Show in this language",
           "defaultValue": true,
-          "description": "Off hides this item and everything under it in Português only."
+          "description": "Off hides this item and everything under it in Portuguese - Brazil (pt-br) only."
         },
         {
           "type": "text",
@@ -931,27 +931,27 @@
         },
         {
           "node": "tab-en-uk",
-          "label": "English",
+          "label": "English (en-uk)",
           "before": "show"
         },
         {
           "node": "tab-zh-cn",
-          "label": "简体中文",
+          "label": "Chinese - Simplified (zh-cn)",
           "before": "show_zh_cn"
         },
         {
           "node": "tab-zh-hk",
-          "label": "繁體中文",
+          "label": "Chinese - Traditional (zh-hk)",
           "before": "show_zh_hk"
         },
         {
           "node": "tab-ja-jp",
-          "label": "日本語",
+          "label": "Japanese (ja-jp)",
           "before": "show_ja_jp"
         },
         {
           "node": "tab-pt-br",
-          "label": "Português",
+          "label": "Portuguese - Brazil (pt-br)",
           "before": "show_pt_br"
         }
       ]

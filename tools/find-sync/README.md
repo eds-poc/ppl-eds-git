@@ -440,6 +440,7 @@ As on the live site, every find page has these in its head:
 | `og:title`, `twitter:title` | The row's `title` |
 | `og:description`, `twitter:description` | The row's `description` |
 | `og:heading`, `twitter:heading` | The row's `heading` |
+| Canonical (`<link rel="canonical">`) | `https://www.plazapremiumlounge.com` + the page's `path`, no query (the template's `canonical` tag, which Edge Delivery writes as the canonical link) |
 | `og:url`, `twitter:site` | `https://www.plazapremiumlounge.com` + the page's `path` |
 | `og:site_name`, `twitter:creator` | Plaza Premium Lounge |
 | `twitter:card` | `summary_large_image` |
@@ -447,7 +448,11 @@ As on the live site, every find page has these in its head:
 | `twitter:image:src` | The same image on `https://www.plazapremiumlounge.com` |
 | JSON-LD (`<script type="application/ld+json">`) | A schema.org `WebPage`: `name`, `description`, `headline` from the row's `schema`; `url` and `image` (the SEO image, else the default) on `https://www.plazapremiumlounge.com`, written by the template. In place of the live site's `itemprop` tags, which Edge Delivery drops from a template's head (the `heading` there is `headline` in schema.org) |
 
-A tag whose value is empty is left out.
+A tag whose value is empty is left out. The whole head comes from the location's fragment
+through the sheet and the template: the browser doesn't change it (Property Detail leaves find
+pages' heads alone). So a page whose SEO description is empty (in its language and in English)
+has no description: each sync lists those pages per language ("no description"), for authors to
+fill in the fragments' SEO description.
 
 - **The default image** is `/content/dam/ppl-eds/metadata/meta_image_default.jpg`, written in the
   template's three "no image" sections (the two image tags and the JSON-LD), and nowhere else.
@@ -459,11 +464,15 @@ A tag whose value is empty is left out.
   The sync publishes each SEO image in use on its site before the pages, so
   run the ppl-eds site's sync first when a new image is picked (ppl-eds-git's pages use ppl-eds's
   copy). The production domain in `og:url`, `twitter:site`, `twitter:image:src` and the
-  JSON-LD's `url` and `image` is written out in the template: it answers once the domain points at Edge Delivery. At go-live, the page
+  JSON-LD's `url` and `image` and the canonical is written out in the template: it answers once
+  the domain points at Edge Delivery. At go-live, the page
   image host can move to the production domain too (the two `image` tags).
-- **Lounges:** the SEO title, else the lounge's name + " | Plaza Premium Lounge", so `og:title`
-  is set (Property Detail then leaves the title as it is, and doesn't replace the page image
-  on find pages).
+- **Lounges:** the SEO title, else the lounge's name + " | Plaza Premium Lounge". The lounge's
+  name and details on the page still come from the properties service; its head doesn't.
+- **Other Property Detail pages** (the shared `/<lang>/find/lounge?propertycode=…` page,
+  authored pages with a `property-code`): Property Detail still fills their title, description
+  and image from the lounge when they have none authored. Their canonical is Edge Delivery's
+  own, the page's address without its query (no `?propertycode=`).
 
 As on the source pages, the page holds the block alone: the block shows the breadcrumb, the names
 and the lounges from the properties service (so the template has no heading of its own). A change

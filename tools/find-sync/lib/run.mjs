@@ -186,6 +186,10 @@ export async function runSync({
     out(`\n${language.site}: ${rows.length} rows, ${info.pages} pages; ${diff.added.length} new, ${diff.changed.length} changed, ${diff.removed.length} removed`);
     if (info.hidden.length) out(`  hidden here: ${info.hidden.join(', ')}`);
     if (info.fallbacks.length) out(`  no ${language.site} text, English used: ${info.fallbacks.length}`);
+    if (info.noDescription.length) {
+      out(`  no description (fill the fragment's SEO description): ${info.noDescription.length} page(s)`);
+      info.noDescription.forEach((p) => out(`    ${p}`));
+    }
     diff.publish.forEach((p) => out(`  publish   ${p}`));
     diff.unpublish.forEach((p) => out(`  unpublish ${p}`));
     onSheet(language.site, rows);

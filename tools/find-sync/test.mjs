@@ -481,6 +481,36 @@ await test('sheets: the JSON-LD text (schema), escaped for JSON, and unsafe SEO 
   assert.deepEqual(good.report.problems, []);
 });
 
+await test('sheets: pages without a description are reported, per language', () => {
+  const lounges = fragments.filter((f) => f.path.includes(`${BEIJING}/`) && f.model.endsWith('-lounge'));
+  const end = lounges[0].path.slice(lounges[0].path.indexOf(BEIJING));
+  const before = build().report.languages;
+  // no SEO description in any language: listed in every language
+  const none = build(edit(end, (f) => {
+    const out = { ...f };
+    Object.keys(out).filter((k) => k.startsWith('seoDescription')).forEach((k) => { out[k] = ''; });
+    return out;
+  })).report.languages;
+  sites.forEach((site) => {
+    const added = none[site].noDescription.filter((p) => !before[site].noDescription.includes(p));
+    assert.equal(added.length, 1, site);
+    assert.ok(added[0].endsWith(end.split('/').pop()), site);
+  });
+  // English only: every language falls back to it, so none is listed
+  const english = build(edit(end, (f) => {
+    const out = { ...f };
+    Object.keys(out).filter((k) => k.startsWith('seoDescription_')).forEach((k) => { out[k] = ''; });
+    return out;
+  })).report.languages;
+  sites.forEach((site) => {
+    assert.deepEqual(english[site].noDescription, before[site].noDescription, site);
+  });
+  // regions and countries have no page: never listed
+  const rows = build().sheets.get('en-uk');
+  const noPage = new Set(rows.filter((r) => !PAGE_TYPES.includes(r.type)).map((r) => r.path));
+  assert.ok(before['en-uk'].noDescription.every((p) => !noPage.has(p)));
+});
+
 await test('import read-back: fragment ids (which a CSV has none of) are not a difference', async () => {
   const { readBack } = await import('./lib/import-run.mjs');
   const after = buildSheets(seedFragments({ items: seed.items }, settings), settings).sheets;

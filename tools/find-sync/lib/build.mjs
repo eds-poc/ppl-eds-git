@@ -349,6 +349,10 @@ export function buildSheets(fragments, settings) {
       pages: result.rows.filter((r) => PAGE_TYPES.includes(r.type)).length,
       hidden: result.hidden,
       fallbacks: result.fallbacks,
+      // pages with no description (the SEO description empty in this language and in English):
+      // reported, so authors can fill it in; nothing else fills it
+      noDescription: result.rows
+        .filter((r) => PAGE_TYPES.includes(r.type) && !text(r.description)).map((r) => r.path),
     };
   });
   return { sheets, report, roots };

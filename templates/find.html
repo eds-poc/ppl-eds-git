@@ -8,8 +8,10 @@
   metadata block in the body would stay on the page as text, since JSON2HTML pages are markup.
 
   Social tags (as the live site's): og:/twitter: title, description and heading from the row;
-  og:url and twitter:site on the production domain, www.plazapremiumlounge.com (written out in 6
-  places below, the JSON-LD's 2 included). No tag is written with empty content.
+  og:url, twitter:site and the canonical on the production domain, www.plazapremiumlounge.com
+  (written out in 7 places below, the JSON-LD's 2 included; the canonical is the page path, no
+  query). No tag is written with empty content. The browser doesn't change this head (Property
+  Detail leaves find pages alone).
 
   The page image: the row's `image` (the fragment's SEO image, a DAM path), else the default image
   /content/dam/ppl-eds/metadata/meta_image_default.jpg (in the 3 "no image" sections, the
@@ -36,6 +38,7 @@
     <meta name="twitter:description" content="{{description}}">{{/description}}
     {{#heading}}<meta property="og:heading" content="{{heading}}">
     <meta name="twitter:heading" content="{{heading}}">{{/heading}}
+    <meta name="canonical" content="https://www.plazapremiumlounge.com{{path}}">
     <meta property="og:url" content="https://www.plazapremiumlounge.com{{path}}">
     <meta name="twitter:site" content="https://www.plazapremiumlounge.com{{path}}">
     <meta property="og:site_name" content="Plaza Premium Lounge">

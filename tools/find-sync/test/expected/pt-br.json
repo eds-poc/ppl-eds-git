@@ -12,6 +12,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": "2"
  },
  {
@@ -27,6 +30,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -42,6 +48,9 @@
   "title": "Busan (PUS) | Plaza Premium Lounge",
   "description": "Busan (PUS)",
   "keywords": "",
+  "heading": "Salas VIP em Busan (PUS)",
+  "image": "",
+  "schema": "\"name\":\"Busan (PUS) | Plaza Premium Lounge\",\"description\":\"Busan (PUS)\",\"headline\":\"Salas VIP em Busan (PUS)\",",
   "order": ""
  },
  {
@@ -57,6 +66,9 @@
   "title": "Aeroporto Internacional de Gimhae (PUS) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Gimhae (PUS)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Gimhae (PUS)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Gimhae (PUS) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Gimhae (PUS)\",\"headline\":\"Aeroporto Internacional de Gimhae (PUS)\",",
   "order": ""
  },
  {
@@ -72,6 +84,9 @@
   "title": "N Skyhub Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge",
   "description": "N Skyhub Lounge (Embarque Internacional, Terminal Internacional)",
   "keywords": "",
+  "heading": "N Skyhub Lounge (Embarque Internacional, Terminal Internacional)",
+  "image": "",
+  "schema": "\"name\":\"N Skyhub Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge\",\"description\":\"N Skyhub Lounge (Embarque Internacional, Terminal Internacional)\",\"headline\":\"N Skyhub Lounge (Embarque Internacional, Terminal Internacional)\",",
   "order": ""
  },
  {
@@ -87,6 +102,9 @@
   "title": "Skyhub Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge",
   "description": "Skyhub Lounge (Embarque Internacional, Terminal Internacional)",
   "keywords": "",
+  "heading": "Skyhub Lounge (Embarque Internacional, Terminal Internacional)",
+  "image": "",
+  "schema": "\"name\":\"Skyhub Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge\",\"description\":\"Skyhub Lounge (Embarque Internacional, Terminal Internacional)\",\"headline\":\"Skyhub Lounge (Embarque Internacional, Terminal Internacional)\",",
   "order": ""
  },
  {
@@ -102,6 +120,9 @@
   "title": "Seul (ICN/GMP) (GMP) | Plaza Premium Lounge",
   "description": "Seul (ICN/GMP)",
   "keywords": "",
+  "heading": "Salas VIP em Seul (ICN/GMP)",
+  "image": "",
+  "schema": "\"name\":\"Seul (ICN/GMP) (GMP) | Plaza Premium Lounge\",\"description\":\"Seul (ICN/GMP)\",\"headline\":\"Salas VIP em Seul (ICN/GMP)\",",
   "order": ""
  },
  {
@@ -117,6 +138,9 @@
   "title": "Aeroporto Internacional de Gimpo (GMP) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Gimpo (GMP)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Gimpo (GMP)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Gimpo (GMP) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Gimpo (GMP)\",\"headline\":\"Aeroporto Internacional de Gimpo (GMP)\",",
   "order": ""
  },
  {
@@ -132,6 +156,9 @@
   "title": "Sky Hub Lounge Premium (Embarque Internacional) | Plaza Premium Lounge",
   "description": "Sky Hub Lounge Premium",
   "keywords": "",
+  "heading": "Sky Hub Lounge Premium (Embarque Internacional)",
+  "image": "",
+  "schema": "\"name\":\"Sky Hub Lounge Premium (Embarque Internacional) | Plaza Premium Lounge\",\"description\":\"Sky Hub Lounge Premium\",\"headline\":\"Sky Hub Lounge Premium (Embarque Internacional)\",",
   "order": ""
  },
  {
@@ -147,6 +174,9 @@
   "title": "Skyhub Lounge (Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "Skyhub Lounge (Embarque Internacional, Terminal 1)",
   "keywords": "",
+  "heading": "Skyhub Lounge (Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Skyhub Lounge (Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Skyhub Lounge (Embarque Internacional, Terminal 1)\",\"headline\":\"Skyhub Lounge (Embarque Internacional, Terminal 1)\",",
   "order": ""
  },
  {
@@ -162,6 +192,9 @@
   "title": "Aeroporto Internacional de Incheon (ICN) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Incheon (ICN)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Incheon (ICN)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Incheon (ICN) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Incheon (ICN)\",\"headline\":\"Aeroporto Internacional de Incheon (ICN)\",",
   "order": ""
  },
  {
@@ -177,6 +210,9 @@
   "title": "Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1)",
   "keywords": "",
+  "heading": "Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1)\",\"headline\":\"Matina Lounge (Ala Leste, Embarque Internacional, Terminal 1)\",",
   "order": ""
  },
  {
@@ -192,6 +228,9 @@
   "title": "Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1)",
   "keywords": "",
+  "heading": "Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1)\",\"headline\":\"Skyhub Lounge (Ala Leste, Embarque Internacional, Terminal 1)\",",
   "order": ""
  },
  {
@@ -207,6 +246,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -222,6 +264,9 @@
   "title": "Bangkok (BKK/DMK) (BKK) | Plaza Premium Lounge",
   "description": "Bangkok (BKK/DMK)",
   "keywords": "",
+  "heading": "Salas VIP em Bangkok (BKK/DMK)",
+  "image": "",
+  "schema": "\"name\":\"Bangkok (BKK/DMK) (BKK) | Plaza Premium Lounge\",\"description\":\"Bangkok (BKK/DMK)\",\"headline\":\"Salas VIP em Bangkok (BKK/DMK)\",",
   "order": ""
  },
  {
@@ -237,6 +282,9 @@
   "title": "Aeroporto Internacional Don Mueang (DMK) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional Don Mueang (DMK)",
   "keywords": "",
+  "heading": "Aeroporto Internacional Don Mueang (DMK)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional Don Mueang (DMK) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional Don Mueang (DMK)\",\"headline\":\"Aeroporto Internacional Don Mueang (DMK)\",",
   "order": ""
  },
  {
@@ -252,6 +300,9 @@
   "title": "The Coral Executive Lounge (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge",
   "description": "The Coral Executive Lounge (Embarque Doméstico, Terminal 2)",
   "keywords": "",
+  "heading": "The Coral Executive Lounge (Embarque Doméstico, Terminal 2)",
+  "image": "",
+  "schema": "\"name\":\"The Coral Executive Lounge (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge\",\"description\":\"The Coral Executive Lounge (Embarque Doméstico, Terminal 2)\",\"headline\":\"The Coral Executive Lounge (Embarque Doméstico, Terminal 2)\",",
   "order": ""
  },
  {
@@ -267,6 +318,9 @@
   "title": "The Coral Executive Lounge (Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "The Coral Finest Business Class Lounge (Embarque Internacional, Terminal 1)",
   "keywords": "",
+  "heading": "The Coral Executive Lounge (Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"The Coral Executive Lounge (Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"The Coral Finest Business Class Lounge (Embarque Internacional, Terminal 1)\",\"headline\":\"The Coral Executive Lounge (Embarque Internacional, Terminal 1)\",",
   "order": ""
  },
  {
@@ -282,6 +336,9 @@
   "title": "Aeroporto Internacional Suvarnabhumi (BKK) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional Suvarnabhumi (BKK)",
   "keywords": "",
+  "heading": "Aeroporto Internacional Suvarnabhumi (BKK)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional Suvarnabhumi (BKK) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional Suvarnabhumi (BKK)\",\"headline\":\"Aeroporto Internacional Suvarnabhumi (BKK)\",",
   "order": ""
  },
  {
@@ -297,6 +354,9 @@
   "title": "The Coral Cosmo Lounge (Embarque Internacional) | Plaza Premium Lounge",
   "description": "The Coral Lounge Suvarnabhumi oferece um conceito descolado de pratos “Oriente encontra Ocidente”, onde você pode desfrutar de uma variedade de autêntica comida tailandesa, pratos ocidentais acompanhados de um criativo menu de mixologia, café importado premium e chá.",
   "keywords": "",
+  "heading": "The Coral Cosmo Lounge (Embarque Internacional)",
+  "image": "",
+  "schema": "\"name\":\"The Coral Cosmo Lounge (Embarque Internacional) | Plaza Premium Lounge\",\"description\":\"The Coral Lounge Suvarnabhumi oferece um conceito descolado de pratos “Oriente encontra Ocidente”, onde você pode desfrutar de uma variedade de autêntica comida tailandesa, pratos ocidentais acompanhados de um criativo menu de mixologia, café importado premium e chá.\",\"headline\":\"The Coral Cosmo Lounge (Embarque Internacional)\",",
   "order": ""
  },
  {
@@ -312,6 +372,9 @@
   "title": "The Coral First Class Lounge (Embarque Internacional) | Plaza Premium Lounge",
   "description": "Reserve seu acesso ao lounge do Aeroporto Internacional Suvarnabhumi e receba confirmação imediata. The Coral First Class Lounge está convenientemente localizado no 3º andar, em frente ao Portão D1A, Concourse D Internacional, Área restrita - Embarque Internacional, Aeroporto Internacional Suvarnabhumi.",
   "keywords": "",
+  "heading": "The Coral First Class Lounge (Embarque Internacional)",
+  "image": "",
+  "schema": "\"name\":\"The Coral First Class Lounge (Embarque Internacional) | Plaza Premium Lounge\",\"description\":\"Reserve seu acesso ao lounge do Aeroporto Internacional Suvarnabhumi e receba confirmação imediata. The Coral First Class Lounge está convenientemente localizado no 3º andar, em frente ao Portão D1A, Concourse D Internacional, Área restrita - Embarque Internacional, Aeroporto Internacional Suvarnabhumi.\",\"headline\":\"The Coral First Class Lounge (Embarque Internacional)\",",
   "order": ""
  },
  {
@@ -327,6 +390,9 @@
   "title": "Phuket (HKT) | Plaza Premium Lounge",
   "description": "Phuket (HKT)",
   "keywords": "",
+  "heading": "Salas VIP em Phuket (HKT)",
+  "image": "",
+  "schema": "\"name\":\"Phuket (HKT) | Plaza Premium Lounge\",\"description\":\"Phuket (HKT)\",\"headline\":\"Salas VIP em Phuket (HKT)\",",
   "order": ""
  },
  {
@@ -342,6 +408,9 @@
   "title": "Aeroporto Internacional de Phuket (HKT) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Phuket (HKT)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Phuket (HKT)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Phuket (HKT) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Phuket (HKT)\",\"headline\":\"Aeroporto Internacional de Phuket (HKT)\",",
   "order": ""
  },
  {
@@ -357,6 +426,9 @@
   "title": "Coral Executive Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge",
   "description": "The Coral Executive Lounge (Embarque Internacional)",
   "keywords": "",
+  "heading": "Coral Executive Lounge (Embarque Internacional, Terminal Internacional)",
+  "image": "",
+  "schema": "\"name\":\"Coral Executive Lounge (Embarque Internacional, Terminal Internacional) | Plaza Premium Lounge\",\"description\":\"The Coral Executive Lounge (Embarque Internacional)\",\"headline\":\"Coral Executive Lounge (Embarque Internacional, Terminal Internacional)\",",
   "order": ""
  },
  {
@@ -372,6 +444,9 @@
   "title": "Coral Executive Lounge (Beach) (Embarque Doméstico, Terminal 1) | Plaza Premium Lounge",
   "description": "The Coral Beach Lounge (Embarque Doméstico)",
   "keywords": "",
+  "heading": "Coral Executive Lounge (Beach) (Embarque Doméstico, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Coral Executive Lounge (Beach) (Embarque Doméstico, Terminal 1) | Plaza Premium Lounge\",\"description\":\"The Coral Beach Lounge (Embarque Doméstico)\",\"headline\":\"Coral Executive Lounge (Beach) (Embarque Doméstico, Terminal 1)\",",
   "order": ""
  },
  {
@@ -387,6 +462,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": "1"
  },
  {
@@ -402,6 +480,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -417,6 +498,9 @@
   "title": "Aeroporto Internacional de Hong Kong (HKG) | Plaza Premium Lounge",
   "description": "Hong Kong (HKG)",
   "keywords": "",
+  "heading": "Salas VIP em Hong Kong (HKG)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Hong Kong (HKG) | Plaza Premium Lounge\",\"description\":\"Hong Kong (HKG)\",\"headline\":\"Salas VIP em Hong Kong (HKG)\",",
   "order": ""
  },
  {
@@ -432,6 +516,9 @@
   "title": "Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK) | Plaza Premium Lounge",
   "description": "Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK)",
   "keywords": "",
+  "heading": "Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK)",
+  "image": "",
+  "schema": "\"name\":\"Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK) | Plaza Premium Lounge\",\"description\":\"Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK)\",\"headline\":\"Estação West Kowloon do Trem de Alta Velocidade de Hong Kong (WEK)\",",
   "order": ""
  },
  {
@@ -447,6 +534,9 @@
   "title": "Plaza Premium Lounge (Estação West Kowloon) | Plaza Premium Lounge",
   "description": "Plaza Premium Lounge (Estação West Kowloon)",
   "keywords": "",
+  "heading": "Plaza Premium Lounge (Estação West Kowloon)",
+  "image": "",
+  "schema": "\"name\":\"Plaza Premium Lounge (Estação West Kowloon) | Plaza Premium Lounge\",\"description\":\"Plaza Premium Lounge (Estação West Kowloon)\",\"headline\":\"Plaza Premium Lounge (Estação West Kowloon)\",",
   "order": ""
  },
  {
@@ -462,6 +552,9 @@
   "title": "Aeroporto Internacional de Hong Kong (HKG) | Plaza Premium Lounge",
   "description": "Reserve aqui um de nossos lounges no Aeroporto Internacional de Hong Kong (HKG). Incluímos recentemente WeChat Pay* e Alipay* como novos métodos de pagamento online.",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Hong Kong (HKG)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Hong Kong (HKG) | Plaza Premium Lounge\",\"description\":\"Reserve aqui um de nossos lounges no Aeroporto Internacional de Hong Kong (HKG). Incluímos recentemente WeChat Pay* e Alipay* como novos métodos de pagamento online.\",\"headline\":\"Aeroporto Internacional de Hong Kong (HKG)\",",
   "order": ""
  },
  {
@@ -477,6 +570,9 @@
   "title": "Plaza Premium Lounge (Próximo ao Portão 1, Embarque) | Plaza Premium Lounge",
   "description": "Reserve seu acesso ao lounge do Aeroporto de Hong Kong e receba confirmação imediata. O Plaza Premium Lounge (Próximo ao Portão 1, Embarque), no Aeroporto Internacional de Hong Kong, convida os viajantes a relaxar em nosso ambiente amplo e acolhedor, convenientemente localizado próximo ao Portão 1 do HKIA. O lounge é bem mobiliado, com assentos confortáveis, chuveiros, área de refeições, Wi-Fi e canais de TV internacionais.",
   "keywords": "",
+  "heading": "Plaza Premium Lounge (Próximo ao Portão 1, Embarque)",
+  "image": "",
+  "schema": "\"name\":\"Plaza Premium Lounge (Próximo ao Portão 1, Embarque) | Plaza Premium Lounge\",\"description\":\"Reserve seu acesso ao lounge do Aeroporto de Hong Kong e receba confirmação imediata. O Plaza Premium Lounge (Próximo ao Portão 1, Embarque), no Aeroporto Internacional de Hong Kong, convida os viajantes a relaxar em nosso ambiente amplo e acolhedor, convenientemente localizado próximo ao Portão 1 do HKIA. O lounge é bem mobiliado, com assentos confortáveis, chuveiros, área de refeições, Wi-Fi e canais de TV internacionais.\",\"headline\":\"Plaza Premium Lounge (Próximo ao Portão 1, Embarque)\",",
   "order": ""
  },
  {
@@ -492,6 +588,9 @@
   "title": "Plaza Premium Lounge (Próximo ao Portão 60, Embarque, Terminal 1) | Plaza Premium Lounge",
   "description": "Reserve seu acesso ao lounge do Aeroporto de Hong Kong e receba confirmação imediata. O Plaza Premium Lounge (Próximo ao Portão 60, Embarque), no Aeroporto Internacional de Hong Kong, convida os viajantes a relaxar em nosso ambiente acolhedor, convenientemente localizado próximo ao Portão 60 do HKIA. O lounge está equipado com assentos confortáveis, chuveiros com amenidades, área de refeições, Wi-Fi gratuito e uma bela vista da pista.",
   "keywords": "",
+  "heading": "Plaza Premium Lounge (Próximo ao Portão 60, Embarque, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Plaza Premium Lounge (Próximo ao Portão 60, Embarque, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Reserve seu acesso ao lounge do Aeroporto de Hong Kong e receba confirmação imediata. O Plaza Premium Lounge (Próximo ao Portão 60, Embarque), no Aeroporto Internacional de Hong Kong, convida os viajantes a relaxar em nosso ambiente acolhedor, convenientemente localizado próximo ao Portão 60 do HKIA. O lounge está equipado com assentos confortáveis, chuveiros com amenidades, área de refeições, Wi-Fi gratuito e uma bela vista da pista.\",\"headline\":\"Plaza Premium Lounge (Próximo ao Portão 60, Embarque, Terminal 1)\",",
   "order": ""
  },
  {
@@ -507,6 +606,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -522,6 +624,9 @@
   "title": "Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge",
   "description": "Pequim (PEK/PKX)",
   "keywords": "",
+  "heading": "Salas VIP em Pequim (PEK/PKX)",
+  "image": "",
+  "schema": "\"name\":\"Pequim (PEK/PKX) (PKX) | Plaza Premium Lounge\",\"description\":\"Pequim (PEK/PKX)\",\"headline\":\"Salas VIP em Pequim (PEK/PKX)\",",
   "order": ""
  },
  {
@@ -537,6 +642,9 @@
   "title": "Aeroporto Internacional de Pequim Capital (PEK) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Pequim Capital (PEK)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Pequim Capital (PEK)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Pequim Capital (PEK) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Pequim Capital (PEK)\",\"headline\":\"Aeroporto Internacional de Pequim Capital (PEK)\",",
   "order": ""
  },
  {
@@ -552,6 +660,9 @@
   "title": "Joy Lounge (Embarque Internacional, Terminal 3E) | Plaza Premium Lounge",
   "description": "Joy Lounge (Embarque Internacional, Terminal 3E)",
   "keywords": "",
+  "heading": "Joy Lounge (Embarque Internacional, Terminal 3E)",
+  "image": "",
+  "schema": "\"name\":\"Joy Lounge (Embarque Internacional, Terminal 3E) | Plaza Premium Lounge\",\"description\":\"Joy Lounge (Embarque Internacional, Terminal 3E)\",\"headline\":\"Joy Lounge (Embarque Internacional, Terminal 3E)\",",
   "order": ""
  },
  {
@@ -567,6 +678,9 @@
   "title": "V2 China Eastern Lounge (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge",
   "description": "Lounge próprio operado pela China Eastern Airlines, oferecemos a você uma experiência de 2 horas no lounge, onde você pode relaxar ou trabalhar. Para criar um ambiente silencioso e confortável, não haverá anúncios de embarque dentro do lounge.",
   "keywords": "",
+  "heading": "V2 China Eastern Lounge (Embarque Doméstico, Terminal 2)",
+  "image": "",
+  "schema": "\"name\":\"V2 China Eastern Lounge (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge\",\"description\":\"Lounge próprio operado pela China Eastern Airlines, oferecemos a você uma experiência de 2 horas no lounge, onde você pode relaxar ou trabalhar. Para criar um ambiente silencioso e confortável, não haverá anúncios de embarque dentro do lounge.\",\"headline\":\"V2 China Eastern Lounge (Embarque Doméstico, Terminal 2)\",",
   "order": ""
  },
  {
@@ -582,6 +696,9 @@
   "title": "Aeroporto Internacional de Pequim Daxing (PKX) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Pequim Daxing (PKX)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Pequim Daxing (PKX)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Pequim Daxing (PKX) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Pequim Daxing (PKX)\",\"headline\":\"Aeroporto Internacional de Pequim Daxing (PKX)\",",
   "order": ""
  },
  {
@@ -597,6 +714,9 @@
   "title": "China Eastern V2 VIP Lounge (Embarque Doméstico, Terminal Principal) | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "China Eastern V2 VIP Lounge (Embarque Doméstico, Terminal Principal)",
+  "image": "",
+  "schema": "\"name\":\"China Eastern V2 VIP Lounge (Embarque Doméstico, Terminal Principal) | Plaza Premium Lounge\",\"headline\":\"China Eastern V2 VIP Lounge (Embarque Doméstico, Terminal Principal)\",",
   "order": ""
  },
  {
@@ -612,6 +732,9 @@
   "title": "China Eastern V5 VIP Lounge (Embarque Internacional, Terminal Principal) | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "China Eastern V5 VIP Lounge (Embarque Internacional, Terminal Principal)",
+  "image": "",
+  "schema": "\"name\":\"China Eastern V5 VIP Lounge (Embarque Internacional, Terminal Principal) | Plaza Premium Lounge\",\"headline\":\"China Eastern V5 VIP Lounge (Embarque Internacional, Terminal Principal)\",",
   "order": ""
  },
  {
@@ -627,6 +750,9 @@
   "title": "Xangai (PVG/SHA) (PVG) | Plaza Premium Lounge",
   "description": "Xangai (PVG/SHA)",
   "keywords": "",
+  "heading": "Salas VIP em Shanghai (PVG/SHA)",
+  "image": "",
+  "schema": "\"name\":\"Xangai (PVG/SHA) (PVG) | Plaza Premium Lounge\",\"description\":\"Xangai (PVG/SHA)\",\"headline\":\"Salas VIP em Shanghai (PVG/SHA)\",",
   "order": ""
  },
  {
@@ -642,6 +768,9 @@
   "title": "Aeroporto Internacional de Xangai Hongqiao (SHA) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Xangai Hongqiao (SHA)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Xangai Hongqiao (SHA)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Xangai Hongqiao (SHA) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Xangai Hongqiao (SHA)\",\"headline\":\"Aeroporto Internacional de Xangai Hongqiao (SHA)\",",
   "order": ""
  },
  {
@@ -657,6 +786,9 @@
   "title": "Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1)",
   "keywords": "",
+  "heading": "Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1)\",\"headline\":\"Lounge VIP Internacional V01 (Embarque Internacional, Terminal 1)\",",
   "order": ""
  },
  {
@@ -672,6 +804,9 @@
   "title": "Lounge VIP V1 (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge",
   "description": "Lounge VIP V1 (Embarque Doméstico, Terminal 2)",
   "keywords": "",
+  "heading": "Lounge VIP V1 (Embarque Doméstico, Terminal 2)",
+  "image": "",
+  "schema": "\"name\":\"Lounge VIP V1 (Embarque Doméstico, Terminal 2) | Plaza Premium Lounge\",\"description\":\"Lounge VIP V1 (Embarque Doméstico, Terminal 2)\",\"headline\":\"Lounge VIP V1 (Embarque Doméstico, Terminal 2)\",",
   "order": ""
  },
  {
@@ -687,6 +822,9 @@
   "title": "Aeroporto Internacional de Xangai Pudong (PVG) | Plaza Premium Lounge",
   "description": "Aeroporto Internacional de Xangai Pudong (PVG)",
   "keywords": "",
+  "heading": "Aeroporto Internacional de Xangai Pudong (PVG)",
+  "image": "",
+  "schema": "\"name\":\"Aeroporto Internacional de Xangai Pudong (PVG) | Plaza Premium Lounge\",\"description\":\"Aeroporto Internacional de Xangai Pudong (PVG)\",\"headline\":\"Aeroporto Internacional de Xangai Pudong (PVG)\",",
   "order": ""
  },
  {
@@ -702,6 +840,9 @@
   "title": "Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2) | Plaza Premium Lounge",
   "description": "Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2)",
   "keywords": "",
+  "heading": "Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2)",
+  "image": "",
+  "schema": "\"name\":\"Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2) | Plaza Premium Lounge\",\"description\":\"Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2)\",\"headline\":\"Lounge nº 77 da China Eastern (Embarque Internacional, Terminal 2)\",",
   "order": ""
  },
  {
@@ -717,6 +858,9 @@
   "title": "Lounge nº 36 da China Eastern (Embarque Internacional, Terminal 1) | Plaza Premium Lounge",
   "description": "Lounge próprio operado pela China Eastern Airlines, oferecemos a você uma experiência de 2 horas no lounge, onde você pode relaxar ou trabalhar. Para criar um ambiente silencioso e confortável, não haverá anúncios de embarque dentro do lounge.",
   "keywords": "",
+  "heading": "Lounge nº 36 da China Eastern (Embarque Internacional, Terminal 1)",
+  "image": "",
+  "schema": "\"name\":\"Lounge nº 36 da China Eastern (Embarque Internacional, Terminal 1) | Plaza Premium Lounge\",\"description\":\"Lounge próprio operado pela China Eastern Airlines, oferecemos a você uma experiência de 2 horas no lounge, onde você pode relaxar ou trabalhar. Para criar um ambiente silencioso e confortável, não haverá anúncios de embarque dentro do lounge.\",\"headline\":\"Lounge nº 36 da China Eastern (Embarque Internacional, Terminal 1)\",",
   "order": ""
  }
 ]

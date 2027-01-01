@@ -87,6 +87,17 @@ export function edgeClient({ org, site, ref }, { token, contentSourceToken, log 
       return Array.isArray(json.data) ? json.data : [];
     },
 
+    /**
+     * Whether a path answers on the live site (e.g. a DAM image, which redirects to its media
+     * file once published).
+     * @param {string} path
+     * @returns {Promise<boolean>}
+     */
+    async isLive(path) {
+      const resp = await fetch(`${live}${path}`, { method: 'HEAD', cache: 'no-store' });
+      return resp.ok;
+    },
+
     /** Previews then publishes one path (a sheet). */
     async previewAndPublish(path) {
       await admin('POST', `/preview/${org}/${site}/${ref}${path}`, undefined, await sourceAuth());

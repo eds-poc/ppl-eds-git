@@ -1482,14 +1482,16 @@ function buildDetails(lounge) {
 }
 
 /**
- * The page's title, description and canonical address. The template page: from the lounge (the
- * page itself isn't indexed; its canonical keeps just the lounge, not the booking choices). A
- * lounge's own page: its authored Title and Description (page metadata) when it has them, else
- * the lounge's; its canonical is the page itself, without the address's choices (as the source).
+ * The page's title, description and image from the lounge. The template page: always the
+ * lounge's. A lounge's own page: its authored Title and Description (page metadata) when it has
+ * them, else the lounge's. A find page (`find-type`): nothing, its head comes from the find
+ * template (the location's fragment). The canonical is never changed here: Edge Delivery's (the
+ * page's address, without its query) or the find template's.
  * @param {Object} lounge
  * @param {Node} description The lounge's description (its text becomes the page description)
  */
 function setHead(lounge, description) {
+  if (getMetadata('find-type')) return;
   const own = !isTemplatePage();
   const authoredTitle = own && getMetadata('og:title');
   const authoredText = own && getMetadata('description');
@@ -1510,15 +1512,6 @@ function setHead(lounge, description) {
     meta('property', 'og:description', text);
   }
   if (lounge.images[0]) meta('property', 'og:image', lounge.images[0].src);
-  let canonical = document.head.querySelector('link[rel="canonical"]');
-  if (!canonical) {
-    canonical = el('link');
-    canonical.rel = 'canonical';
-    document.head.append(canonical);
-  }
-  const url = new URL(window.location.pathname, window.location.origin);
-  if (!own) url.searchParams.set('propertycode', lounge.code);
-  canonical.href = url.href;
 }
 
 /**

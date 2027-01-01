@@ -18,7 +18,7 @@ export const PAGE_TYPES = ['city', 'airport', 'lounge'];
 // the sheet's columns, in order
 export const COLUMNS = [
   'type', 'path', 'parent', 'name', 'code', 'iataCode', 'cityCode', 'propertyCode', 'icon',
-  'title', 'description', 'keywords', 'order', 'id',
+  'title', 'description', 'keywords', 'heading', 'image', 'schema', 'order', 'id',
 ];
 // columns no page shows: a change to them alone doesn't republish a page (`id`: the fragment's
 // ID, the name of its location tag, for the Property Filter block)
@@ -27,6 +27,15 @@ const dirname = (path) => path.slice(0, path.lastIndexOf('/')) || '';
 const basename = (path) => path.slice(path.lastIndexOf('/') + 1);
 const text = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(value ?? '').trim());
+
+// the page image on city, airport and lounge pages (the SEO image's DAM path; empty: the find
+// template's default image)
+export const IMAGE_FIELD = 'seoImage';
+// an SEO image path the find template can write as it is (in a URL and in JSON): no spaces,
+// quotes, backslashes or angle brackets
+const SAFE_IMAGE = /^\/content\/dam\/[^\s"\\<>]+$/;
+// a lounge's page title without an SEO title (the language's loungeTitle, else this)
+const LOUNGE_TITLE = '{name} | Plaza Premium Lounge';
 
 /**
  * A URL part: lower case, letters and digits joined by dashes.
@@ -183,17 +192,34 @@ function fill(pattern, name) {
 }
 
 /**
+ * The text part of a find page's JSON-LD (schema.org WebPage): name, description and headline as
+ * JSON members, each followed by a comma, for the find template to put between its own `{` and
+ * its url and image (the template's escaping is for HTML, so the JSON is escaped here; `<` too,
+ * so no text can close the script). Empty values are left out.
+ * @param {{title: string, description: string, heading: string}} row
+ * @returns {string} e.g. `"name":"…","headline":"…",`
+ */
+export function schemaMembers(row) {
+  return [['name', row.title], ['description', row.description], ['headline', row.heading]]
+    .filter(([, value]) => text(value))
+    .map(([key, value]) => `"${key}":${JSON.stringify(text(value)).replace(/</g, '\\u003c')},`)
+    .join('');
+}
+
+/**
  * One language's rows: every item shown in that language, top down, regions first.
  * @param {Object[]} roots From buildTree
  * @param {{site: string, fields?: string, missing?: string, cityTitle?: string,
- *   airportTitle?: string}} language English has no `fields` suffix
+ *   airportTitle?: string, loungeTitle?: string}} language English has no `fields` suffix
  * @param {string} [findFolder] The address folder, `find`
- * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[]}}
+ * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[],
+ *   badImages: string[]}} badImages: SEO images left out (see SAFE_IMAGE)
  */
 export function languageRows(roots, language, findFolder = 'find') {
   const rows = [];
   const hidden = [];
   const fallbacks = [];
+  const badImages = [];
   const visit = (item, parentRow, parentPath, cityCode) => {
     const { fields } = item.fragment;
     const path = `${parentPath}/${urlPart(item)}`;
@@ -231,6 +257,12 @@ export function languageRows(roots, language, findFolder = 'find') {
       title: own('seoTitle'),
       description: own('seoDescription'),
       keywords: item.level === 'lounge' ? own('seoKeywords') : '',
+      // the page's heading (og:heading): as the page's built title (city: "Lounges in {name}"),
+      // else the name
+      heading: name,
+      // the picked SEO image only: the template has the default
+      image: PAGE_TYPES.includes(item.level) ? text(fields[IMAGE_FIELD]) : '',
+      schema: '',
       order: fields.order === undefined || fields.order === null || fields.order === '' ? '' : String(fields.order),
       id: text(item.fragment.id).toLowerCase(),
     };
@@ -238,17 +270,31 @@ export function languageRows(roots, language, findFolder = 'find') {
     if (item.level === 'city') {
       ownCity = text(fields.cityCode).toUpperCase();
       row.cityCode = ownCity;
-      row.title = row.title || fill(language.cityTitle, name);
+      row.heading = fill(language.cityTitle, name) || name;
+      row.title = row.title || row.heading;
     } else if (item.level === 'airport') {
       row.cityCode = cityCode;
-      row.title = row.title || fill(language.airportTitle, name);
+      row.heading = fill(language.airportTitle, name) || name;
+      row.title = row.title || row.heading;
+    } else if (item.level === 'lounge') {
+      // this language's own name when it has one (the sheet's name falls back to English)
+      row.heading = text(lang.displayName) || text(lang.seoTitle).replace(/\s+\|[^|]*$/, '') || name;
+      row.title = row.title || fill(language.loungeTitle || LOUNGE_TITLE, row.heading);
+    } else row.heading = '';
+    // an image path the template can't write as it is: left out (the page gets the default)
+    if (row.image && !SAFE_IMAGE.test(row.image)) {
+      badImages.push(`${item.key}: SEO image "${row.image}" has a space, quote, backslash or angle bracket; the default image is used. Rename the image (or pick another) and publish the fragment`);
+      row.image = '';
     }
+    if (PAGE_TYPES.includes(item.level)) row.schema = schemaMembers(row);
     rows.push(row);
     item.children.forEach((child) => visit(child, row, path, ownCity));
   };
   const top = `/${language.site}/${findFolder}`;
   roots.forEach((root) => visit(root, null, top, ''));
-  return { rows, hidden, fallbacks };
+  return {
+    rows, hidden, fallbacks, badImages,
+  };
 }
 
 /**
@@ -295,15 +341,41 @@ export function buildSheets(fragments, settings) {
   };
   settings.languages.forEach((language) => {
     const result = languageRows(roots, language, settings.findFolder);
+    // (the same image is in every language: reported once)
+    result.badImages.forEach((p) => { if (!problems.includes(p)) problems.push(p); });
     sheets.set(language.site, result.rows);
     report.languages[language.site] = {
       rows: result.rows.length,
       pages: result.rows.filter((r) => PAGE_TYPES.includes(r.type)).length,
       hidden: result.hidden,
       fallbacks: result.fallbacks,
+      // pages with no description (the SEO description empty in this language and in English):
+      // reported, so authors can fill it in; nothing else fills it
+      noDescription: result.rows
+        .filter((r) => PAGE_TYPES.includes(r.type) && !text(r.description)).map((r) => r.path),
     };
   });
   return { sheets, report, roots };
+}
+
+/**
+ * The page images to check before the pages are published: each SEO image in use. A page's
+ * preview downloads its image from the live site (templates/find.html), so they must be live
+ * first. (The default image is the template's alone: it is published once, by hand.) An image
+ * already in a published sheet was published then; `all` checks them all (e.g. after an image
+ * file was replaced).
+ * @param {{rows: Object[], before: Object[]}[]} plans Per language: the new and published rows
+ * @param {boolean} [all]
+ * @returns {{used: string[], check: string[]}}
+ */
+export function pageImages(plans, all = false) {
+  const used = new Set();
+  const known = new Set();
+  plans.forEach(({ rows, before }) => {
+    rows.forEach((r) => { if (text(r.image)) used.add(text(r.image)); });
+    before.forEach((r) => { if (text(r.image)) known.add(text(r.image)); });
+  });
+  return { used: [...used], check: [...used].filter((image) => all || !known.has(image)) };
 }
 
 /**

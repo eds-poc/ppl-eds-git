@@ -3,7 +3,8 @@
  * reading and checking it, and turning rows into seed items and back. No network.
  *
  * Columns: where the location sits (region, country, city, airport, lounge: the last one filled
- * in is its level), its Details (code, page name, icon, order, active), then per language
+ * in is its level), its Details (code, page name, icon, order, active, seo image), then per
+ * language
  * "<site> show", "<site> name", "<site> seo title", "<site> seo description",
  * "<site> seo keywords".
  */
@@ -14,9 +15,16 @@ import { LEVELS, levelOf } from './build.mjs';
 export const CODE_FIELDS = {
   region: 'regionCode', country: 'countryCode', city: 'cityCode', airport: 'iataCode', lounge: 'propertyCode',
 };
-const SHARED_COLUMNS = ['code', 'page name', 'icon', 'order', 'active'];
+const SHARED_COLUMNS = ['code', 'page name', 'icon', 'order', 'active', 'seo image'];
 // columns a CSV may leave out (older files): their cells count as empty
-const OPTIONAL_COLUMNS = ['page name'];
+const OPTIONAL_COLUMNS = ['page name', 'seo image'];
+// optional columns whose field a CSV without the column leaves as it is on Author (instead of
+// clearing it): the column and the field it fills
+export const KEPT_COLUMNS = [['seo image', 'seoImage']];
+// the levels with a page (and so an SEO image)
+const PAGE_LEVELS = ['city', 'airport', 'lounge'];
+// an SEO image: an image in the site's DAM folder
+const DAM_IMAGE = /^\/content\/dam\/ppl-eds\/\S+\.(jpe?g|png|gif|webp)$/i;
 // a language's columns and the text field each fills
 const TEXT_COLUMNS = [
   ['name', 'displayName'], ['seo title', 'seoTitle'], ['seo description', 'seoDescription'], ['seo keywords', 'seoKeywords'],
@@ -173,9 +181,16 @@ export function csvToItems(rows, settings, { known = new Set() } = {}) {
     const order = get('order');
     if (order && !Number.isFinite(Number(order))) bad(`order "${order}" is not a number`);
     else if (order) shared.order = Number(order);
+    const image = get('seo image');
+    if (image && !PAGE_LEVELS.includes(level)) bad('seo image is only for city, airport and lounge rows');
+    else if (image && !DAM_IMAGE.test(image)) bad(`seo image "${image}" must be an image path in AEM Assets, e.g. /content/dam/ppl-eds/metadata/beijing.jpg`);
+    else if (image) shared.seoImage = image;
     const item = {
       level, key: level === 'lounge' ? address : `${address}/${parts[depth - 1]}`, shared, text: {}, row: n,
     };
+    // a column the file hasn't got: its field stays as it is on Author
+    const keep = KEPT_COLUMNS.filter(([c]) => !header.includes(c)).map(([, f]) => f);
+    if (keep.length) item.keep = keep;
     if (!yesNo('active')) item.active = false;
     settings.languages.forEach((language) => {
       if (!yesNo(`${language.site} show`)) item.show = { ...item.show, [language.seedKey]: false };
@@ -240,6 +255,7 @@ export function itemsToCsv(items, settings) {
     cell.icon = item.level === 'city' ? (item.shared.icon || 'none') : '';
     cell.order = item.shared.order ?? '';
     cell.active = item.active === false ? 'no' : 'yes';
+    cell['seo image'] = item.shared.seoImage || '';
     settings.languages.forEach((language) => {
       const text = item.text[language.seedKey] || {};
       cell[`${language.site} show`] = item.show?.[language.seedKey] === false ? 'no' : 'yes';
@@ -248,6 +264,27 @@ export function itemsToCsv(items, settings) {
     return columns.map((c) => String(cell[c] ?? ''));
   });
   return [columns, ...rows];
+}
+
+/**
+ * The fields of columns a CSV hasn't got (an item's `keep`, e.g. seoImage from an older file):
+ * taken from the location on Author, so the import leaves them as they are.
+ * @param {Object[]} items Seed items (csvToItems or mergeItems)
+ * @param {Object[]} current From fragmentsToItems
+ * @returns {Object[]} The items, without `keep`
+ */
+export function keepFields(items, current) {
+  const byKey = new Map(current.map((item) => [item.key, item]));
+  return items.map(({ keep, ...item }) => {
+    const found = byKey.get(item.key);
+    if (!keep || !found) return item;
+    const shared = { ...item.shared };
+    keep.forEach((name) => {
+      if (found.shared[name] !== undefined) shared[name] = found.shared[name];
+      else delete shared[name];
+    });
+    return { ...item, shared };
+  });
 }
 
 /**
@@ -262,7 +299,7 @@ export function mergeItems(current, rows) {
   const byKey = new Map(rows.map((item) => [item.key, item]));
   const merged = current.map(({ fragment, ...item }) => byKey.get(item.key) || item);
   const onAuthor = new Set(current.map((item) => item.key));
-  return [...merged, ...rows.filter((item) => !onAuthor.has(item.key))];
+  return keepFields([...merged, ...rows.filter((item) => !onAuthor.has(item.key))], current);
 }
 
 /**
@@ -288,6 +325,7 @@ export function fragmentsToItems(fragments, settings) {
     if (text(fields.pageName)) shared.pageName = text(fields.pageName);
     if (level === 'city') shared.icon = text(fields.icon) || 'none';
     if (text(fields.order)) shared.order = Number(fields.order);
+    if (text(fields.seoImage)) shared.seoImage = text(fields.seoImage);
     const item = {
       level, key, shared, text: {}, fragment,
     };

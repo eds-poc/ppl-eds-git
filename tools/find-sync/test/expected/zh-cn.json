@@ -12,6 +12,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": "2"
  },
  {
@@ -27,6 +30,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -42,6 +48,9 @@
   "title": "釜山 (PUS) | Plaza Premium Lounge",
   "description": "釜山 (PUS)",
   "keywords": "",
+  "heading": "釜山 (PUS)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"釜山 (PUS) | Plaza Premium Lounge\",\"description\":\"釜山 (PUS)\",\"headline\":\"釜山 (PUS)机场贵宾室\",",
   "order": ""
  },
  {
@@ -57,6 +66,9 @@
   "title": "金海国际机场 (PUS) | Plaza Premium Lounge",
   "description": "金海国际机场 (PUS)",
   "keywords": "",
+  "heading": "金海国际机场 (PUS)",
+  "image": "",
+  "schema": "\"name\":\"金海国际机场 (PUS) | Plaza Premium Lounge\",\"description\":\"金海国际机场 (PUS)\",\"headline\":\"金海国际机场 (PUS)\",",
   "order": ""
  },
  {
@@ -72,6 +84,9 @@
   "title": "N Skyhub 贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge",
   "description": "N Skyhub 贵宾室（国际出发，国际航站楼）",
   "keywords": "",
+  "heading": "N Skyhub 贵宾室（国际出发，国际航站楼）",
+  "image": "",
+  "schema": "\"name\":\"N Skyhub 贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge\",\"description\":\"N Skyhub 贵宾室（国际出发，国际航站楼）\",\"headline\":\"N Skyhub 贵宾室（国际出发，国际航站楼）\",",
   "order": ""
  },
  {
@@ -87,6 +102,9 @@
   "title": "Skyhub 贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge",
   "description": "Skyhub 贵宾室（国际出发，国际航站楼）",
   "keywords": "",
+  "heading": "Skyhub 贵宾室（国际出发，国际航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Skyhub 贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge\",\"description\":\"Skyhub 贵宾室（国际出发，国际航站楼）\",\"headline\":\"Skyhub 贵宾室（国际出发，国际航站楼）\",",
   "order": ""
  },
  {
@@ -102,6 +120,9 @@
   "title": "首尔 (ICN/GMP) (GMP) | Plaza Premium Lounge",
   "description": "首尔 (ICN/GMP)",
   "keywords": "",
+  "heading": "首爾 (ICN/GMP)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"首尔 (ICN/GMP) (GMP) | Plaza Premium Lounge\",\"description\":\"首尔 (ICN/GMP)\",\"headline\":\"首爾 (ICN/GMP)机场贵宾室\",",
   "order": ""
  },
  {
@@ -117,6 +138,9 @@
   "title": "金浦国际机场 (GMP) | Plaza Premium Lounge",
   "description": "金浦国际机场 (GMP)",
   "keywords": "",
+  "heading": "金浦国际机场 (GMP)",
+  "image": "",
+  "schema": "\"name\":\"金浦国际机场 (GMP) | Plaza Premium Lounge\",\"description\":\"金浦国际机场 (GMP)\",\"headline\":\"金浦国际机场 (GMP)\",",
   "order": ""
  },
  {
@@ -132,6 +156,9 @@
   "title": "Sky Hub Lounge Premium（国际出发） | Plaza Premium Lounge",
   "description": "Sky Hub Lounge Premium",
   "keywords": "",
+  "heading": "Sky Hub Lounge Premium（国际出发）",
+  "image": "",
+  "schema": "\"name\":\"Sky Hub Lounge Premium（国际出发） | Plaza Premium Lounge\",\"description\":\"Sky Hub Lounge Premium\",\"headline\":\"Sky Hub Lounge Premium（国际出发）\",",
   "order": ""
  },
  {
@@ -147,6 +174,9 @@
   "title": "Skyhub 贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "Skyhub 贵宾室（国际出发，1号航站楼）",
   "keywords": "",
+  "heading": "Skyhub 贵宾室（国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Skyhub 贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"Skyhub 贵宾室（国际出发，1号航站楼）\",\"headline\":\"Skyhub 贵宾室（国际出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -162,6 +192,9 @@
   "title": "仁川国际机场 (ICN) | Plaza Premium Lounge",
   "description": "仁川国际机场 (ICN)",
   "keywords": "",
+  "heading": "仁川国际机场 (ICN)",
+  "image": "",
+  "schema": "\"name\":\"仁川国际机场 (ICN) | Plaza Premium Lounge\",\"description\":\"仁川国际机场 (ICN)\",\"headline\":\"仁川国际机场 (ICN)\",",
   "order": ""
  },
  {
@@ -177,6 +210,9 @@
   "title": "Matina 贵宾室（东翼，国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "Matina 贵宾室（东翼，国际出发，1号航站楼）",
   "keywords": "",
+  "heading": "Matina 贵宾室（东翼，国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Matina 贵宾室（东翼，国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"Matina 贵宾室（东翼，国际出发，1号航站楼）\",\"headline\":\"Matina 贵宾室（东翼，国际出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -192,6 +228,9 @@
   "title": "Skyhub 贵宾室（东翼，国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "Skyhub 贵宾室（东翼，国际出发，1号航站楼）",
   "keywords": "",
+  "heading": "Skyhub 贵宾室（东翼，国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Skyhub 贵宾室（东翼，国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"Skyhub 贵宾室（东翼，国际出发，1号航站楼）\",\"headline\":\"Skyhub 贵宾室（东翼，国际出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -207,6 +246,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -222,6 +264,9 @@
   "title": "曼谷 (BKK/DMK) (BKK) | Plaza Premium Lounge",
   "description": "曼谷 (BKK/DMK)",
   "keywords": "",
+  "heading": "曼谷 (BKK/DMK)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"曼谷 (BKK/DMK) (BKK) | Plaza Premium Lounge\",\"description\":\"曼谷 (BKK/DMK)\",\"headline\":\"曼谷 (BKK/DMK)机场贵宾室\",",
   "order": ""
  },
  {
@@ -237,6 +282,9 @@
   "title": "廊曼国际机场 (DMK) | Plaza Premium Lounge",
   "description": "廊曼国际机场 (DMK)",
   "keywords": "",
+  "heading": "廊曼国际机场 (DMK)",
+  "image": "",
+  "schema": "\"name\":\"廊曼国际机场 (DMK) | Plaza Premium Lounge\",\"description\":\"廊曼国际机场 (DMK)\",\"headline\":\"廊曼国际机场 (DMK)\",",
   "order": ""
  },
  {
@@ -252,6 +300,9 @@
   "title": "The Coral 行政贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge",
   "description": "The Coral 行政贵宾室（国内出发，2号航站楼）",
   "keywords": "",
+  "heading": "The Coral 行政贵宾室（国内出发，2号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"The Coral 行政贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge\",\"description\":\"The Coral 行政贵宾室（国内出发，2号航站楼）\",\"headline\":\"The Coral 行政贵宾室（国内出发，2号航站楼）\",",
   "order": ""
  },
  {
@@ -267,6 +318,9 @@
   "title": "The Coral 行政贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "The Coral Finest 商务舱贵宾室（国际出发，1号航站楼）",
   "keywords": "",
+  "heading": "The Coral 行政贵宾室（国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"The Coral 行政贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"The Coral Finest 商务舱贵宾室（国际出发，1号航站楼）\",\"headline\":\"The Coral 行政贵宾室（国际出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -282,6 +336,9 @@
   "title": "素万那普国际机场 (BKK) | Plaza Premium Lounge",
   "description": "素万那普国际机场 (BKK)",
   "keywords": "",
+  "heading": "素万那普国际机场 (BKK)",
+  "image": "",
+  "schema": "\"name\":\"素万那普国际机场 (BKK) | Plaza Premium Lounge\",\"description\":\"素万那普国际机场 (BKK)\",\"headline\":\"素万那普国际机场 (BKK)\",",
   "order": ""
  },
  {
@@ -297,6 +354,9 @@
   "title": "The Coral Cosmo 贵宾室（国际出发） | Plaza Premium Lounge",
   "description": "The Coral Lounge 素万那普贵宾室以“东西合璧”为餐饮理念，您可以品尝多种地道泰国美食和西式佳肴，搭配创意调酒单、进口优质咖啡及茗茶。",
   "keywords": "",
+  "heading": "The Coral Cosmo 贵宾室（国际出发）",
+  "image": "",
+  "schema": "\"name\":\"The Coral Cosmo 贵宾室（国际出发） | Plaza Premium Lounge\",\"description\":\"The Coral Lounge 素万那普贵宾室以“东西合璧”为餐饮理念，您可以品尝多种地道泰国美食和西式佳肴，搭配创意调酒单、进口优质咖啡及茗茶。\",\"headline\":\"The Coral Cosmo 贵宾室（国际出发）\",",
   "order": ""
  },
  {
@@ -312,6 +372,9 @@
   "title": "The Coral 头等舱贵宾室（国际出发） | Plaza Premium Lounge",
   "description": "预订素万那普国际机场贵宾室服务，即时确认。The Coral 头等舱贵宾室位于素万那普国际机场D 国际候机廊空侧3楼，D1A号登机口对面（国际出发），交通便利。",
   "keywords": "",
+  "heading": "The Coral 头等舱贵宾室（国际出发）",
+  "image": "",
+  "schema": "\"name\":\"The Coral 头等舱贵宾室（国际出发） | Plaza Premium Lounge\",\"description\":\"预订素万那普国际机场贵宾室服务，即时确认。The Coral 头等舱贵宾室位于素万那普国际机场D 国际候机廊空侧3楼，D1A号登机口对面（国际出发），交通便利。\",\"headline\":\"The Coral 头等舱贵宾室（国际出发）\",",
   "order": ""
  },
  {
@@ -327,6 +390,9 @@
   "title": "普吉 (HKT) | Plaza Premium Lounge",
   "description": "普吉 (HKT)",
   "keywords": "",
+  "heading": "布吉 (HKT)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"普吉 (HKT) | Plaza Premium Lounge\",\"description\":\"普吉 (HKT)\",\"headline\":\"布吉 (HKT)机场贵宾室\",",
   "order": ""
  },
  {
@@ -342,6 +408,9 @@
   "title": "普吉国际机场 (HKT) | Plaza Premium Lounge",
   "description": "普吉国际机场 (HKT)",
   "keywords": "",
+  "heading": "普吉国际机场 (HKT)",
+  "image": "",
+  "schema": "\"name\":\"普吉国际机场 (HKT) | Plaza Premium Lounge\",\"description\":\"普吉国际机场 (HKT)\",\"headline\":\"普吉国际机场 (HKT)\",",
   "order": ""
  },
  {
@@ -357,6 +426,9 @@
   "title": "Coral 行政贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge",
   "description": "The Coral 行政贵宾室（国际出发）",
   "keywords": "",
+  "heading": "Coral 行政贵宾室（国际出发，国际航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Coral 行政贵宾室（国际出发，国际航站楼） | Plaza Premium Lounge\",\"description\":\"The Coral 行政贵宾室（国际出发）\",\"headline\":\"Coral 行政贵宾室（国际出发，国际航站楼）\",",
   "order": ""
  },
  {
@@ -372,6 +444,9 @@
   "title": "Coral 行政贵宾室（Beach）（国内出发，1号航站楼） | Plaza Premium Lounge",
   "description": "The Coral Beach 贵宾室（国内出发）",
   "keywords": "",
+  "heading": "Coral 行政贵宾室（Beach）（国内出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Coral 行政贵宾室（Beach）（国内出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"The Coral Beach 贵宾室（国内出发）\",\"headline\":\"Coral 行政贵宾室（Beach）（国内出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -387,6 +462,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": "1"
  },
  {
@@ -402,6 +480,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -417,6 +498,9 @@
   "title": "香港国际机场 (HKG) | Plaza Premium Lounge",
   "description": "香港 (HKG)",
   "keywords": "",
+  "heading": "香港 (HKG)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"香港国际机场 (HKG) | Plaza Premium Lounge\",\"description\":\"香港 (HKG)\",\"headline\":\"香港 (HKG)机场贵宾室\",",
   "order": ""
  },
  {
@@ -432,6 +516,9 @@
   "title": "高铁香港西九龙站 (WEK) | Plaza Premium Lounge",
   "description": "高铁香港西九龙站 (WEK)",
   "keywords": "",
+  "heading": "高铁香港西九龙站 (WEK)",
+  "image": "",
+  "schema": "\"name\":\"高铁香港西九龙站 (WEK) | Plaza Premium Lounge\",\"description\":\"高铁香港西九龙站 (WEK)\",\"headline\":\"高铁香港西九龙站 (WEK)\",",
   "order": ""
  },
  {
@@ -447,6 +534,9 @@
   "title": "环亚机场贵宾室（西九龙站） | Plaza Premium Lounge",
   "description": "环亚机场贵宾室（西九龙站）",
   "keywords": "",
+  "heading": "环亚机场贵宾室（西九龙站）",
+  "image": "",
+  "schema": "\"name\":\"环亚机场贵宾室（西九龙站） | Plaza Premium Lounge\",\"description\":\"环亚机场贵宾室（西九龙站）\",\"headline\":\"环亚机场贵宾室（西九龙站）\",",
   "order": ""
  },
  {
@@ -462,6 +552,9 @@
   "title": "香港国际机场 (HKG) | Plaza Premium Lounge",
   "description": "在此预订我们位于香港国际机场 (HKG) 的贵宾室。我们最近新增了微信支付*和支付宝*作为在线支付方式。",
   "keywords": "",
+  "heading": "香港国际机场 (HKG)",
+  "image": "",
+  "schema": "\"name\":\"香港国际机场 (HKG) | Plaza Premium Lounge\",\"description\":\"在此预订我们位于香港国际机场 (HKG) 的贵宾室。我们最近新增了微信支付*和支付宝*作为在线支付方式。\",\"headline\":\"香港国际机场 (HKG)\",",
   "order": ""
  },
  {
@@ -477,6 +570,9 @@
   "title": "环亚机场贵宾室（1号登机口附近，出发） | Plaza Premium Lounge",
   "description": "预订香港机场贵宾室服务，即时确认。位于香港国际机场的环亚机场贵宾室（1号登机口附近，出发）邀请旅客在宽敞温馨的环境中放松身心，贵宾室邻近香港国际机场1号登机口，交通便利。贵宾室设施完善，配备舒适座椅、淋浴间、用餐区、Wi-Fi 及国际电视频道。",
   "keywords": "",
+  "heading": "环亚机场贵宾室（1号登机口附近，出发）",
+  "image": "",
+  "schema": "\"name\":\"环亚机场贵宾室（1号登机口附近，出发） | Plaza Premium Lounge\",\"description\":\"预订香港机场贵宾室服务，即时确认。位于香港国际机场的环亚机场贵宾室（1号登机口附近，出发）邀请旅客在宽敞温馨的环境中放松身心，贵宾室邻近香港国际机场1号登机口，交通便利。贵宾室设施完善，配备舒适座椅、淋浴间、用餐区、Wi-Fi 及国际电视频道。\",\"headline\":\"环亚机场贵宾室（1号登机口附近，出发）\",",
   "order": ""
  },
  {
@@ -492,6 +588,9 @@
   "title": "环亚机场贵宾室（60号登机口附近，出发，1号航站楼） | Plaza Premium Lounge",
   "description": "预订香港机场贵宾室服务，即时确认。位于香港国际机场的环亚机场贵宾室（60号登机口附近，出发）邀请旅客在温馨的环境中放松身心，贵宾室邻近香港国际机场60号登机口，交通便利。贵宾室配备舒适座椅、附设洗浴用品的淋浴间、用餐区、免费 Wi-Fi，并可欣赏迷人的停机坪景致。",
   "keywords": "",
+  "heading": "环亚机场贵宾室（60号登机口附近，出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"环亚机场贵宾室（60号登机口附近，出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"预订香港机场贵宾室服务，即时确认。位于香港国际机场的环亚机场贵宾室（60号登机口附近，出发）邀请旅客在温馨的环境中放松身心，贵宾室邻近香港国际机场60号登机口，交通便利。贵宾室配备舒适座椅、附设洗浴用品的淋浴间、用餐区、免费 Wi-Fi，并可欣赏迷人的停机坪景致。\",\"headline\":\"环亚机场贵宾室（60号登机口附近，出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -507,6 +606,9 @@
   "title": "",
   "description": "",
   "keywords": "",
+  "heading": "",
+  "image": "",
+  "schema": "",
   "order": ""
  },
  {
@@ -522,6 +624,9 @@
   "title": "北京 (PEK/PKX) (PKX) | Plaza Premium Lounge",
   "description": "北京 (PEK/PKX)",
   "keywords": "",
+  "heading": "北京 (PEK/PKX)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"北京 (PEK/PKX) (PKX) | Plaza Premium Lounge\",\"description\":\"北京 (PEK/PKX)\",\"headline\":\"北京 (PEK/PKX)机场贵宾室\",",
   "order": ""
  },
  {
@@ -537,6 +642,9 @@
   "title": "北京首都国际机场 (PEK) | Plaza Premium Lounge",
   "description": "北京首都国际机场 (PEK)",
   "keywords": "",
+  "heading": "北京首都国际机场 (PEK)",
+  "image": "",
+  "schema": "\"name\":\"北京首都国际机场 (PEK) | Plaza Premium Lounge\",\"description\":\"北京首都国际机场 (PEK)\",\"headline\":\"北京首都国际机场 (PEK)\",",
   "order": ""
  },
  {
@@ -552,6 +660,9 @@
   "title": "Joy 贵宾室（国际出发，3E 航站楼） | Plaza Premium Lounge",
   "description": "Joy 贵宾室（国际出发，3E 航站楼）",
   "keywords": "",
+  "heading": "Joy 贵宾室（国际出发，3E 航站楼）",
+  "image": "",
+  "schema": "\"name\":\"Joy 贵宾室（国际出发，3E 航站楼） | Plaza Premium Lounge\",\"description\":\"Joy 贵宾室（国际出发，3E 航站楼）\",\"headline\":\"Joy 贵宾室（国际出发，3E 航站楼）\",",
   "order": ""
  },
  {
@@ -567,6 +678,9 @@
   "title": "中国东方航空 V2 贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge",
   "description": "由中国东方航空自营的机场贵宾室，我们将为您提供2小时的贵宾室体验，您可在此休憩放松或处理工作。为营造安静舒适的环境，贵宾室内不设登机广播。",
   "keywords": "",
+  "heading": "中国东方航空 V2 贵宾室（国内出发，2号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"中国东方航空 V2 贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge\",\"description\":\"由中国东方航空自营的机场贵宾室，我们将为您提供2小时的贵宾室体验，您可在此休憩放松或处理工作。为营造安静舒适的环境，贵宾室内不设登机广播。\",\"headline\":\"中国东方航空 V2 贵宾室（国内出发，2号航站楼）\",",
   "order": ""
  },
  {
@@ -582,6 +696,9 @@
   "title": "北京大兴国际机场 (PKX) | Plaza Premium Lounge",
   "description": "北京大兴国际机场 (PKX)",
   "keywords": "",
+  "heading": "北京大兴国际机场 (PKX)",
+  "image": "",
+  "schema": "\"name\":\"北京大兴国际机场 (PKX) | Plaza Premium Lounge\",\"description\":\"北京大兴国际机场 (PKX)\",\"headline\":\"北京大兴国际机场 (PKX)\",",
   "order": ""
  },
  {
@@ -597,6 +714,9 @@
   "title": "中国东方航空 V2 贵宾室（国内出发，主航站楼） | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "中国东方航空 V2 贵宾室（国内出发，主航站楼）",
+  "image": "",
+  "schema": "\"name\":\"中国东方航空 V2 贵宾室（国内出发，主航站楼） | Plaza Premium Lounge\",\"headline\":\"中国东方航空 V2 贵宾室（国内出发，主航站楼）\",",
   "order": ""
  },
  {
@@ -612,6 +732,9 @@
   "title": "中国东方航空 V5 贵宾室（国际出发，主航站楼） | Plaza Premium Lounge",
   "description": "",
   "keywords": "",
+  "heading": "中国东方航空 V5 贵宾室（国际出发，主航站楼）",
+  "image": "",
+  "schema": "\"name\":\"中国东方航空 V5 贵宾室（国际出发，主航站楼） | Plaza Premium Lounge\",\"headline\":\"中国东方航空 V5 贵宾室（国际出发，主航站楼）\",",
   "order": ""
  },
  {
@@ -627,6 +750,9 @@
   "title": "上海 (PVG/SHA) (PVG) | Plaza Premium Lounge",
   "description": "上海 (PVG/SHA)",
   "keywords": "",
+  "heading": "上海 (PVG/SHA)机场贵宾室",
+  "image": "",
+  "schema": "\"name\":\"上海 (PVG/SHA) (PVG) | Plaza Premium Lounge\",\"description\":\"上海 (PVG/SHA)\",\"headline\":\"上海 (PVG/SHA)机场贵宾室\",",
   "order": ""
  },
  {
@@ -642,6 +768,9 @@
   "title": "上海虹桥国际机场 (SHA) | Plaza Premium Lounge",
   "description": "上海虹桥国际机场 (SHA)",
   "keywords": "",
+  "heading": "上海虹桥国际机场 (SHA)",
+  "image": "",
+  "schema": "\"name\":\"上海虹桥国际机场 (SHA) | Plaza Premium Lounge\",\"description\":\"上海虹桥国际机场 (SHA)\",\"headline\":\"上海虹桥国际机场 (SHA)\",",
   "order": ""
  },
  {
@@ -657,6 +786,9 @@
   "title": "V01国际贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "V01国际贵宾室（国际出发，1号航站楼）",
   "keywords": "",
+  "heading": "V01国际贵宾室（国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"V01国际贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"V01国际贵宾室（国际出发，1号航站楼）\",\"headline\":\"V01国际贵宾室（国际出发，1号航站楼）\",",
   "order": ""
  },
  {
@@ -672,6 +804,9 @@
   "title": "V1贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge",
   "description": "V1贵宾室（国内出发，2号航站楼）",
   "keywords": "",
+  "heading": "V1贵宾室（国内出发，2号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"V1贵宾室（国内出发，2号航站楼） | Plaza Premium Lounge\",\"description\":\"V1贵宾室（国内出发，2号航站楼）\",\"headline\":\"V1贵宾室（国内出发，2号航站楼）\",",
   "order": ""
  },
  {
@@ -687,6 +822,9 @@
   "title": "上海浦东国际机场 (PVG) | Plaza Premium Lounge",
   "description": "上海浦东国际机场 (PVG)",
   "keywords": "",
+  "heading": "上海浦东国际机场 (PVG)",
+  "image": "",
+  "schema": "\"name\":\"上海浦东国际机场 (PVG) | Plaza Premium Lounge\",\"description\":\"上海浦东国际机场 (PVG)\",\"headline\":\"上海浦东国际机场 (PVG)\",",
   "order": ""
  },
  {
@@ -702,6 +840,9 @@
   "title": "中国东方航空77号贵宾室（国际出发，2号航站楼） | Plaza Premium Lounge",
   "description": "中国东方航空77号贵宾室（国际出发，2号航站楼）",
   "keywords": "",
+  "heading": "中国东方航空77号贵宾室（国际出发，2号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"中国东方航空77号贵宾室（国际出发，2号航站楼） | Plaza Premium Lounge\",\"description\":\"中国东方航空77号贵宾室（国际出发，2号航站楼）\",\"headline\":\"中国东方航空77号贵宾室（国际出发，2号航站楼）\",",
   "order": ""
  },
  {
@@ -717,6 +858,9 @@
   "title": "中国东方航空36号贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge",
   "description": "由中国东方航空自营的机场贵宾室，我们将为您提供2小时的贵宾室体验，您可在此休憩放松或处理工作。为营造安静舒适的环境，贵宾室内不设登机广播。",
   "keywords": "",
+  "heading": "中国东方航空36号贵宾室（国际出发，1号航站楼）",
+  "image": "",
+  "schema": "\"name\":\"中国东方航空36号贵宾室（国际出发，1号航站楼） | Plaza Premium Lounge\",\"description\":\"由中国东方航空自营的机场贵宾室，我们将为您提供2小时的贵宾室体验，您可在此休憩放松或处理工作。为营造安静舒适的环境，贵宾室内不设登机广播。\",\"headline\":\"中国东方航空36号贵宾室（国际出发，1号航站楼）\",",
   "order": ""
  }
 ]

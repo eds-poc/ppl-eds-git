@@ -241,7 +241,8 @@ In the **Content Fragments console** (Experience Cloud → AEM → Content Fragm
 **Locations CSV** button above the list opens a dialog:
 
 1. **Download the locations (CSV)**: every location as a CSV, one row per location (the columns
-   are in `tools/find-sync/README.md`, "Locations from a CSV").
+   are in `tools/find-sync/README.md`, "Locations from a CSV"; `seo image` holds each city's,
+   airport's and lounge's SEO image path).
 2. Open it in Excel. **Keep only the rows to change or add** (or all of them), edit them, and save
    with **File → Save As → "CSV UTF-8 (Comma delimited)"**. A new lounge only needs its own row
    when its airport is already there. An **empty cell clears** its field.

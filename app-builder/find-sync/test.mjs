@@ -169,6 +169,7 @@ function fakeClients(fragments, { live = {} } = {}) {
   };
   const edge = (site, key) => ({
     publishedRows: async (sheet) => live[`${key}${sheet}`] || [],
+    isLive: async (path) => { calls.push(['isLive', key, path]); return true; },
     previewAndPublish: async (path) => calls.push(['sheet', key, path]),
     publishPages: async (paths, { goLive }) => { calls.push(['pages', key, paths.length, goLive]); return { ok: paths, failed: [] }; },
     unpublishPages: async () => ({ ok: [], failed: [] }),
@@ -457,6 +458,43 @@ await test('unchanged: a run with nothing to change writes and publishes nothing
   });
   assert.deepEqual(first.calls.filter((c) => c[0] !== 'pages'), []);
   assert.equal(lines.filter((l) => l === '  sheet unchanged').length, 5);
+});
+
+await test('page images: the SEO images in use are published before the pages', async () => {
+  const image = '/content/dam/ppl-eds/metadata/beijing.jpg';
+  const city = trial.find((f) => f.path.endsWith('/mainland-china/beijing/beijing'));
+  const withImage = trial.map((f) => (f === city
+    ? { ...f, fields: { ...f.fields, seoImage: image } } : f));
+  const fake = fakeClients(withImage);
+  const live = {};
+  // the city's image isn't live yet (the default image is the template's: not checked)
+  const base = fake.edge(settings.sites['ppl-eds'], 'ppl-eds');
+  const edge = {
+    ...base,
+    isLive: async (path) => { fake.calls.push(['isLive', path]); return false; },
+    publishPages: async (paths, opts = {}) => { fake.calls.push(['pages', paths]); return base.publishPages(paths, { goLive: true, ...opts }); },
+  };
+  const lines = [];
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: fake.author, edge, opts: { published: true }, out: (l) => lines.push(l), onSheet: (lang, rows) => { live[`/data/find-locations-${lang}`] = rows; },
+  });
+  const order = fake.calls.filter((c) => c[0] === 'isLive' || (c[0] === 'pages' && Array.isArray(c[1])));
+  assert.deepEqual(order.slice(0, 2), [['isLive', image], ['pages', [image]]]);
+  assert.ok(order.slice(2).every((c) => c[0] === 'pages' && !c[1].some((p) => p.startsWith('/content/dam/'))));
+  assert.ok(lines.some((l) => /^\nPage images: 1 SEO image\(s\) in use/.test(l)));
+  // next time, the image is in the published sheets: nothing is checked
+  fake.calls.length = 0;
+  const changed = withImage.map((f) => (f.path === city.path ? { ...f, fields: { ...f.fields, displayName: 'Beijing!' } } : f));
+  const again = fakeClients(changed);
+  const edge2 = {
+    ...again.edge(settings.sites['ppl-eds'], 'ppl-eds'),
+    publishedRows: async (sheet) => live[sheet] || [],
+    isLive: async (path) => { again.calls.push(['isLive', path]); return true; },
+  };
+  await runSync({
+    settings, siteKey: 'ppl-eds', author: again.author, edge: edge2, opts: { published: true }, out: () => {},
+  });
+  assert.deepEqual(again.calls.filter((c) => c[0] === 'isLive'), []);
 });
 
 /* ---------- the locations CSV jobs (the Content Fragments console button) ---------- */

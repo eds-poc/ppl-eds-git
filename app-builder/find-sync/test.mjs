@@ -461,7 +461,9 @@ await test('unchanged: a run with nothing to change writes and publishes nothing
 });
 
 await test('page images: the SEO images in use are published before the pages', async () => {
-  const image = '/content/dam/ppl-eds/metadata/beijing.jpg';
+  // checked at its Edge Delivery address, published by its DAM path
+  const image = '/content/dam/ppl-eds/metadata/Beijing_City.jpg';
+  const web = '/content/dam/ppl-eds/metadata/beijing-city.jpg';
   const city = trial.find((f) => f.path.endsWith('/mainland-china/beijing/beijing'));
   const withImage = trial.map((f) => (f === city
     ? { ...f, fields: { ...f.fields, seoImage: image } } : f));
@@ -479,7 +481,8 @@ await test('page images: the SEO images in use are published before the pages', 
     settings, siteKey: 'ppl-eds', author: fake.author, edge, opts: { published: true }, out: (l) => lines.push(l), onSheet: (lang, rows) => { live[`/data/find-locations-${lang}`] = rows; },
   });
   const order = fake.calls.filter((c) => c[0] === 'isLive' || (c[0] === 'pages' && Array.isArray(c[1])));
-  assert.deepEqual(order.slice(0, 2), [['isLive', image], ['pages', [image]]]);
+  assert.deepEqual(order.slice(0, 2), [['isLive', web], ['pages', [image]]]);
+  assert.ok(Object.values(live).flat().some((r) => r.image === web));
   assert.ok(order.slice(2).every((c) => c[0] === 'pages' && !c[1].some((p) => p.startsWith('/content/dam/'))));
   assert.ok(lines.some((l) => /^\nPage images: 1 SEO image\(s\) in use/.test(l)));
   // next time, the image is in the published sheets: nothing is checked

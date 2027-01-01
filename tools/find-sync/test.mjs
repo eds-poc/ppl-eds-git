@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  buildSheets, COLUMNS, diffRows, PAGE_TYPES, schemaMembers, UNSHOWN_COLUMNS,
+  buildSheets, COLUMNS, diffRows, PAGE_TYPES, schemaMembers, UNSHOWN_COLUMNS, webPath,
 } from './lib/build.mjs';
 import { seedFragments, seedRequests, titleOf } from './lib/seed.mjs';
 import { fieldName } from './lib/models.mjs';
@@ -448,6 +448,18 @@ await test('sheets: the SEO image path (empty when none is picked), headings and
   // a picked image is a page change: that page is published again
   const changed = diffRows(build().sheets.get('en-uk'), build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: image }))).sheets.get('en-uk'));
   assert.deepEqual(changed.publish, [city(en).path]);
+});
+
+await test('sheets: an SEO image as its Edge Delivery address (the DAM path kept to publish it)', () => {
+  assert.equal(webPath('/content/dam/ppl-eds/metadata/meta_image_default.jpg'), '/content/dam/ppl-eds/metadata/meta-image-default.jpg');
+  assert.equal(webPath('/content/dam/ppl-eds/My_Folder/Beijing Café__2.JPG'), '/content/dam/ppl-eds/My_Folder/beijing-cafe-2.JPG');
+  assert.equal(webPath('/content/dam/ppl-eds/metadata/beijing.jpg'), '/content/dam/ppl-eds/metadata/beijing.jpg');
+  const dam = '/content/dam/ppl-eds/metadata/Beijing_City.jpg';
+  const web = '/content/dam/ppl-eds/metadata/beijing-city.jpg';
+  const result = build(edit(`${BEIJING}/beijing`, (f) => ({ ...f, seoImage: dam })));
+  sites.forEach((site) => assert.equal(result.sheets.get(site).find((r) => r.type === 'city' && r.image).image, web));
+  assert.deepEqual([...result.images], [[web, dam]]);
+  assert.deepEqual(result.report.problems, build().report.problems);
 });
 
 await test('sheets: the JSON-LD text (schema), escaped for JSON, and unsafe SEO image paths', () => {

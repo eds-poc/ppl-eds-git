@@ -297,7 +297,7 @@ folder on Author, like `/data/area-of-service`), with one row per item shown in 
 | `icon` | City badge: `railway-lounge` or `airport-dining` |
 | `title`, `description`, `keywords` | SEO text (cities, airports and lounges fall back to `cityTitle` / `airportTitle` / `loungeTitle`) |
 | `heading` | The page heading for `og:heading`: a city's `cityTitle` wording ("Lounges in Beijing"), an airport's `airportTitle` (its name), a lounge's name in this language |
-| `image` | The SEO image's DAM path; **empty when none is picked** (the template then uses the default image). A path with a space, quote, backslash or angle bracket is left out and reported (the template writes it into a URL and JSON as it is) |
+| `image` | The SEO image's Edge Delivery address (its DAM path with the file name lowercased and other characters as hyphens: `Beijing_City.jpg` is `beijing-city.jpg`); **empty when none is picked** (the template then uses the default image). A path with a space, quote, backslash or angle bracket is left out and reported (the template writes it into a URL and JSON as it is) |
 | `schema` | Pages only: the text of the page's JSON-LD, `"name":…,"description":…,"headline":…,` (the title, description and heading, escaped for JSON; empty ones left out). The template adds the rest |
 | `order` | From the Details tab |
 | `id` | The fragment's ID (lower case): the name of its location tag. No page shows it, so a change to it alone republishes no page |
@@ -454,10 +454,17 @@ pages' heads alone). So a page whose SEO description is empty (in its language a
 has no description: each sync lists those pages per language ("no description"), for authors to
 fill in the fragments' SEO description.
 
-- **The default image** is `/content/dam/ppl-eds/metadata/meta_image_default.jpg`, written in the
+- **The default image** is the DAM file `/content/dam/ppl-eds/metadata/meta_image_default.jpg`,
+  which Edge Delivery serves as `/content/dam/ppl-eds/metadata/meta-image-default.jpg` (it
+  lowercases file names and turns other characters into hyphens). That address is written in the
   template's three "no image" sections (the two image tags and the JSON-LD), and nowhere else.
-  It must be published on Edge Delivery once, by hand (the sync doesn't publish it). To change
-  it: publish the new image, change those three places, then sync with `--all`.
+  It must be published on Edge Delivery once, by hand, by its DAM path (the sync doesn't publish
+  it). To change it: publish the new image, put its Edge Delivery address in those three places,
+  then sync with `--all`.
+- **SEO image addresses:** the sheet holds each SEO image's Edge Delivery address, and the sync
+  checks that address and publishes the image by its DAM path. Two DAM files with one address
+  (`Beijing_City.jpg` and `beijing-city.jpg` in one folder) are reported, and the second gets the
+  default image.
 - **Why `image` and not `og:image`:** on preview, Edge Delivery downloads the page image and
   serves it from the site itself, so its address has to answer at preview time. The template
   gives the ppl-eds site's published copy (`https://main--ppl-eds--…aem.live/content/dam/…`).

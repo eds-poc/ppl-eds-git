@@ -11,6 +11,8 @@
  *   node tools/find-sync/seed.mjs --region china-regions     one region
  *   node tools/find-sync/seed.mjs                            every region (seed/trial.json)
  *   node tools/find-sync/seed.mjs --seed seed/other.json
+ *   node tools/find-sync/seed.mjs --models-only [--dry-run]  the models only (new fields, tabs):
+ *                                                            no folder or fragment is made
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -23,13 +25,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 function args(argv) {
   const out = {
-    dryRun: false, region: '', seed: join(here, 'seed/trial.json'),
+    dryRun: false, modelsOnly: false, region: '', seed: join(here, 'seed/trial.json'),
   };
   // anything unknown (e.g. --help) stops here, before any call to Author
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--dry-run') out.dryRun = true;
-    else if (a === '--region' && argv[i + 1]) { out.region = argv[i + 1]; i += 1; } else if (a === '--seed' && argv[i + 1]) { out.seed = resolve(argv[i + 1]); i += 1; } else throw new Error(`Unknown option ${a}. Options: --dry-run, --region <folder>, --seed <file>`);
+    else if (a === '--models-only') out.modelsOnly = true;
+    else if (a === '--region' && argv[i + 1]) { out.region = argv[i + 1]; i += 1; } else if (a === '--seed' && argv[i + 1]) { out.seed = resolve(argv[i + 1]); i += 1; } else throw new Error(`Unknown option ${a}. Options: --dry-run, --models-only, --region <folder>, --seed <file>`);
   }
   return out;
 }
@@ -110,6 +113,11 @@ async function main() {
       // eslint-disable-next-line no-await-in-loop
       await author.addTabs(found[model.technicalName].path, model.tabs);
     }
+  }
+  // the models only (e.g. a new field on models already in use): no folders, no fragments
+  if (opts.modelsOnly) {
+    console.log(opts.dryRun ? 'Dry run, nothing written (models only)' : 'Done (models only): no folder or fragment made');
+    return;
   }
   const models = {};
   LEVELS.forEach((level) => {

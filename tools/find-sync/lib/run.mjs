@@ -106,7 +106,10 @@ export async function runSync({
   }
 
   // 2. the rows per language (the master is needed even for one language)
-  const { sheets, report } = buildSheets(published.fragments, { ...settings, languages });
+  const { sheets, report, images: imagePaths } = buildSheets(
+    published.fragments,
+    { ...settings, languages },
+  );
   report.skipped.forEach((p) => out(`  skipped (not a location or find fragment under the find folder): ${p}`));
   report.problems.forEach((p) => out(`  problem: ${p}`));
   out(`Regions: ${report.regions.join(', ') || 'none'}`);
@@ -167,8 +170,11 @@ export async function runSync({
         missing.push(...batch.filter((path, j) => !live[j]));
       }
     }
-    missing.forEach((path) => out(`  publish   ${path}`));
-    const done = missing.length ? await edge.publishPages(missing) : { ok: [], failed: [] };
+    // checked at its Edge Delivery address, published by its DAM path (meta_image.jpg is live
+    // as meta-image.jpg)
+    const publish = missing.map((path) => imagePaths.get(path) || path);
+    publish.forEach((path) => out(`  publish   ${path}`));
+    const done = publish.length ? await edge.publishPages(publish) : { ok: [], failed: [] };
     imageFailed = done.failed;
     imageFailed.forEach((f) => out(`  FAILED ${f} (its pages show no image until it is published)`));
     out(`  ${done.ok.length} published, ${images.check.length - missing.length} already live`);

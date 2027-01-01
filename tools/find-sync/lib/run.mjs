@@ -148,13 +148,13 @@ export async function runSync({
     }
   }
 
-  // 5. the page images (the SEO images in use, the default image): live before any page is
+  // 5. the page images (the SEO images in use): live before any page is
   // previewed, as a page's preview downloads its image from the live site. Published even in a
   // preview-only run (an image isn't a page).
   const images = pageImages(plans, opts.all);
   const toPreview = plans.some((p) => p.diff.publish.length);
   let imageFailed = [];
-  out(`\nPage images: ${images.used.length} in use (the default one too); ${images.check.length} to check${toPreview ? '' : ' (no page to publish: not checked)'}`);
+  out(`\nPage images: ${images.used.length} SEO image(s) in use; ${images.check.length} to check${toPreview ? '' : ' (no page to publish: not checked)'}`);
   if (write && toPreview && images.check.length) {
     let missing = images.check;
     if (!opts.all) {

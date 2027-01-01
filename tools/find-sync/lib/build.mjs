@@ -31,9 +31,6 @@ const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(va
 // the page image on city, airport and lounge pages (the SEO image's DAM path; empty: the find
 // template's default image)
 export const IMAGE_FIELD = 'seoImage';
-// the page image when a location has no SEO image: as in templates/find.html (the template
-// writes it; the sync only makes sure it is published)
-export const DEFAULT_IMAGE = '/content/dam/ppl-eds/metadata/meta_image_default.jpg';
 // a lounge's page title without an SEO title (the language's loungeTitle, else this)
 const LOUNGE_TITLE = '{name} | Plaza Premium Lounge';
 
@@ -327,16 +324,17 @@ export function buildSheets(fragments, settings) {
 }
 
 /**
- * The page images to check before the pages are published: each SEO image in use and the
- * default image. A page's preview downloads its image from the live site (templates/find.html),
- * so they must be live first. An image already in a published sheet was published then; `all`
- * checks them all (e.g. after an image file was replaced).
+ * The page images to check before the pages are published: each SEO image in use. A page's
+ * preview downloads its image from the live site (templates/find.html), so they must be live
+ * first. (The default image is the template's alone: it is published once, by hand.) An image
+ * already in a published sheet was published then; `all` checks them all (e.g. after an image
+ * file was replaced).
  * @param {{rows: Object[], before: Object[]}[]} plans Per language: the new and published rows
  * @param {boolean} [all]
  * @returns {{used: string[], check: string[]}}
  */
 export function pageImages(plans, all = false) {
-  const used = new Set([DEFAULT_IMAGE]);
+  const used = new Set();
   const known = new Set();
   plans.forEach(({ rows, before }) => {
     rows.forEach((r) => { if (text(r.image)) used.add(text(r.image)); });

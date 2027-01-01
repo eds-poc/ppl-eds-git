@@ -449,12 +449,13 @@ As on the live site, every find page has these in its head:
 A tag whose value is empty is left out.
 
 - **The default image** is `/content/dam/ppl-eds/metadata/meta_image_default.jpg`, written in the
-  template's two "no image" tags (and `DEFAULT_IMAGE` in `lib/build.mjs`, so the sync publishes
-  it). To change it, change those lines, then sync with `--all`.
+  template's two "no image" tags, and nowhere else. It must be published on Edge Delivery once,
+  by hand (the sync doesn't publish it). To change it: publish the new image, change those two
+  lines, then sync with `--all`.
 - **Why `image` and not `og:image`:** on preview, Edge Delivery downloads the page image and
   serves it from the site itself, so its address has to answer at preview time. The template
   gives the ppl-eds site's published copy (`https://main--ppl-eds--…aem.live/content/dam/…`).
-  The sync publishes each SEO image in use and the default image on its site before the pages, so
+  The sync publishes each SEO image in use on its site before the pages, so
   run the ppl-eds site's sync first when a new image is picked (ppl-eds-git's pages use ppl-eds's
   copy). The production domain in `og:url`, `twitter:site` and `twitter:image:src` is written
   out in the template: it answers once the domain points at Edge Delivery. At go-live, the page

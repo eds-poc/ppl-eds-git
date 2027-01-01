@@ -31,6 +31,23 @@ const isOff = (value) => value === false || /^(false|off|no|0)$/i.test(String(va
 // the page image on city, airport and lounge pages (the SEO image's DAM path; empty: the find
 // template's default image)
 export const IMAGE_FIELD = 'seoImage';
+
+/**
+ * A DAM asset's Edge Delivery address: its file name lowercased, accents dropped, any other run
+ * of characters a hyphen (as Edge Delivery names it; the folders and extension stay). The sheet
+ * holds this (the template writes it); the asset is previewed and published by its DAM path.
+ * @param {string} path e.g. /content/dam/ppl-eds/metadata/Meta_Image.jpg
+ * @returns {string} e.g. /content/dam/ppl-eds/metadata/meta-image.jpg
+ */
+export function webPath(path) {
+  const slash = path.lastIndexOf('/') + 1;
+  const dot = path.lastIndexOf('.');
+  const base = dot < slash ? path.slice(slash) : path.slice(slash, dot);
+  const name = base.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${path.slice(0, slash)}${name}${dot < slash ? '' : path.slice(dot)}`;
+}
 // an SEO image path the find template can write as it is (in a URL and in JSON): no spaces,
 // quotes, backslashes or angle brackets
 const SAFE_IMAGE = /^\/content\/dam\/[^\s"\\<>]+$/;
@@ -213,13 +230,15 @@ export function schemaMembers(row) {
  *   airportTitle?: string, loungeTitle?: string}} language English has no `fields` suffix
  * @param {string} [findFolder] The address folder, `find`
  * @returns {{rows: Object<string, string>[], hidden: string[], fallbacks: string[],
- *   badImages: string[]}} badImages: SEO images left out (see SAFE_IMAGE)
+ *   badImages: string[], images: Map<string, string>}} badImages: SEO images left out (see
+ *   SAFE_IMAGE); images: each SEO image's Edge Delivery address (the rows' image) to its DAM path
  */
 export function languageRows(roots, language, findFolder = 'find') {
   const rows = [];
   const hidden = [];
   const fallbacks = [];
   const badImages = [];
+  const images = new Map();
   const visit = (item, parentRow, parentPath, cityCode) => {
     const { fields } = item.fragment;
     const path = `${parentPath}/${urlPart(item)}`;
@@ -286,6 +305,16 @@ export function languageRows(roots, language, findFolder = 'find') {
       badImages.push(`${item.key}: SEO image "${row.image}" has a space, quote, backslash or angle bracket; the default image is used. Rename the image (or pick another) and publish the fragment`);
       row.image = '';
     }
+    // the row holds the image's Edge Delivery address (the DAM file meta_image.jpg answers as
+    // meta-image.jpg); two DAM files with one address: the second is left out
+    if (row.image) {
+      const dam = row.image;
+      row.image = webPath(dam);
+      if (images.has(row.image) && images.get(row.image) !== dam) {
+        badImages.push(`${item.key}: SEO image "${dam}" has the same Edge Delivery address as "${images.get(row.image)}" (${row.image}); the default image is used. Rename one of them`);
+        row.image = '';
+      } else images.set(row.image, dam);
+    }
     if (PAGE_TYPES.includes(item.level)) row.schema = schemaMembers(row);
     rows.push(row);
     item.children.forEach((child) => visit(child, row, path, ownCity));
@@ -293,7 +322,7 @@ export function languageRows(roots, language, findFolder = 'find') {
   const top = `/${language.site}/${findFolder}`;
   roots.forEach((root) => visit(root, null, top, ''));
   return {
-    rows, hidden, fallbacks, badImages,
+    rows, hidden, fallbacks, badImages, images,
   };
 }
 
@@ -326,8 +355,9 @@ export function sameAddress(roots, root) {
  * @param {Fragment[]} fragments
  * @param {{root: string, modelPrefix?: string, findFolder?: string, languages: Object[]}} settings
  *   From languages.json
- * @returns {{sheets: Map<string, Object[]>, report: Object, roots: Object[]}} roots: the tree
- *   (buildTree), for the location tags
+ * @returns {{sheets: Map<string, Object[]>, report: Object, roots: Object[],
+ *   images: Map<string, string>}} roots: the tree (buildTree), for the location tags; images:
+ *   each SEO image's Edge Delivery address (as in the rows) to its DAM path, to publish it by
  */
 export function buildSheets(fragments, settings) {
   const {
@@ -336,6 +366,7 @@ export function buildSheets(fragments, settings) {
   const { roots, problems } = buildTree(items);
   errors.push(...sameAddress(roots, settings.root));
   const sheets = new Map();
+  const images = new Map();
   const report = {
     skipped, problems, errors, regions, languages: {},
   };
@@ -344,6 +375,7 @@ export function buildSheets(fragments, settings) {
     // (the same image is in every language: reported once)
     result.badImages.forEach((p) => { if (!problems.includes(p)) problems.push(p); });
     sheets.set(language.site, result.rows);
+    result.images.forEach((dam, web) => images.set(web, dam));
     report.languages[language.site] = {
       rows: result.rows.length,
       pages: result.rows.filter((r) => PAGE_TYPES.includes(r.type)).length,
@@ -355,7 +387,9 @@ export function buildSheets(fragments, settings) {
         .filter((r) => PAGE_TYPES.includes(r.type) && !text(r.description)).map((r) => r.path),
     };
   });
-  return { sheets, report, roots };
+  return {
+    sheets, report, roots, images,
+  };
 }
 
 /**
@@ -366,7 +400,8 @@ export function buildSheets(fragments, settings) {
  * file was replaced).
  * @param {{rows: Object[], before: Object[]}[]} plans Per language: the new and published rows
  * @param {boolean} [all]
- * @returns {{used: string[], check: string[]}}
+ * @returns {{used: string[], check: string[]}} Edge Delivery addresses (buildSheets' images
+ *   has the DAM path each is published by)
  */
 export function pageImages(plans, all = false) {
   const used = new Set();

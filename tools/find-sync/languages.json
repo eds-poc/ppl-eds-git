@@ -26,7 +26,7 @@
       "site": "en-uk",
       "seedKey": "en",
       "fields": "",
-      "tab": "English",
+      "tab": "English (en-uk)",
       "missing": "fallback",
       "cityTitle": "Lounges in {name}",
       "airportTitle": "{name}"
@@ -36,7 +36,7 @@
       "tagLocale": "zh_cn",
       "seedKey": "zh-cn",
       "fields": "zh_cn",
-      "tab": "简体中文",
+      "tab": "Chinese - Simplified (zh-cn)",
       "missing": "fallback",
       "cityTitle": "{name}机场贵宾室",
       "airportTitle": "{name}"
@@ -46,7 +46,7 @@
       "tagLocale": "zh_hk",
       "seedKey": "zh-hk",
       "fields": "zh_hk",
-      "tab": "繁體中文",
+      "tab": "Chinese - Traditional (zh-hk)",
       "missing": "fallback",
       "cityTitle": "{name}機場貴賓室",
       "airportTitle": "{name}"
@@ -56,7 +56,7 @@
       "tagLocale": "ja",
       "seedKey": "ja-jp",
       "fields": "ja_jp",
-      "tab": "日本語",
+      "tab": "Japanese (ja-jp)",
       "missing": "fallback",
       "cityTitle": "{name}のラウンジ",
       "airportTitle": "{name}"
@@ -66,7 +66,7 @@
       "tagLocale": "pt_br",
       "seedKey": "pt-br",
       "fields": "pt_br",
-      "tab": "Português",
+      "tab": "Portuguese - Brazil (pt-br)",
       "missing": "fallback",
       "cityTitle": "Salas VIP em {name}",
       "airportTitle": "{name}"

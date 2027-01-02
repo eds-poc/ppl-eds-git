@@ -12,8 +12,9 @@
  */
 import { getMetadata } from './aem.js';
 import { DEFAULT_SITE, getSiteFolder } from './i18n.js';
-import { forgetMember } from './member.js';
-import { TOKEN_KEY, getToken, isAuthorInstance } from './utility.js';
+import {
+  TOKEN_KEY, forgetMember, getToken, isAuthorInstance,
+} from './utility.js';
 
 // the address parameter with the members' page to go back to after logging in
 const REDIRECT_PARAM = 'redirectUrl';
@@ -116,7 +117,7 @@ export function setToken(token) {
 }
 
 /**
- * Removes the token (logout), and the member's details kept with it (scripts/member.js), and tells
+ * Removes the token (logout), and the member's details kept with it (scripts/utility.js), and tells
  * the page (`auth:change`).
  */
 export function clearToken() {

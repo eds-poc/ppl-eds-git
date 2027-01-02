@@ -8,7 +8,7 @@
  * push carries the whole payload: the event, `web` and `_plazapremiumloungemanagementli` (page,
  * device, currency, login state and, for a logged-in member, the points and identities).
  *
- * A logged-in member's points and identities are the ones kept on login (scripts/member.js), so
+ * A logged-in member's points and identities are the ones kept on login (scripts/utility.js), so
  * no event waits for an API. A member without them (logged in before they were kept, or the
  * profile didn't answer then) gets events without them, and they're read once in the background
  * for the next pages.
@@ -20,10 +20,9 @@
  */
 import { getMetadata, loadScript } from './aem.js';
 import { isTokenValid } from './auth.js';
-import { getToken } from './utility.js';
+import { getToken, readMember, storeMember } from './utility.js';
 import { getCurrency } from './currency.js';
 import { getLanguage, getSiteFolder } from './i18n.js';
-import { readMember, storeMember } from './member.js';
 
 export const PAGE_VIEW = 'web.webPageDetails.pageViews';
 const BRAND = 'plaza premium lounge';

@@ -7,7 +7,7 @@
  *   else the body's `jwt`), and the member's `memberStatusCode`: other than 1028, the membership
  *   is inactive and the System Alert shows (scripts/member-status.js). Otherwise a `jwt` that
  *   is well formed and not expired (scripts/auth.js) logs the visitor in: the token is
- *   stored, the member's details for analytics are kept (scripts/member.js), the data layers get
+ *   stored, the member's details for analytics are kept (scripts/utility.js), the data layers get
  *   the login (Adobe's "login success", GA4's `login`: trackLogin), and the page
  *   reloads, its header then logged in (or the visitor goes to the page in the
  *   address's `redirectUrl`, the members' page they came from). A refusal answers `{ error: {
@@ -22,7 +22,7 @@ import { translate } from './i18n.js';
 import { isTokenValid, redirectTarget, setToken } from './auth.js';
 import { pushEvent } from './adobe-datalayer.js';
 import { pushGtagEvent, trackAllError } from './gtag-datalayer.js';
-import { storeMember } from './member.js';
+import { storeMember } from './utility.js';
 import { isInactiveMember, showInactiveMember } from './member-status.js';
 
 /**

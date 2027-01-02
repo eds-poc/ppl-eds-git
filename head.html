@@ -6,6 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <script nonce="aem" src="/scripts/aem.js" type="module"></script>
 <script nonce="aem" src="/scripts/scripts.js" type="module"></script>
+<!-- the scripts scripts.js imports on every page before the first section: fetched with it, not after it -->
+<link nonce="aem" rel="modulepreload" href="/scripts/i18n.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/auth.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/modal.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/video.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/cart-state.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/endpoints.js"/>
+<link nonce="aem" rel="modulepreload" href="/scripts/utility.js"/>
 <link href="https://assets-qa.plazapremiumlounge.com/images/favicon-16.png" type="image/png" rel="shortcut icon" sizes="16x16" />
 <link href="https://assets-qa.plazapremiumlounge.com/images/favicon-16.png" type="image/png" rel="icon" sizes="16x16" />
 <link rel="stylesheet" href="/styles/styles.css"/>
